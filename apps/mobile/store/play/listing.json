@@ -1,0 +1,119 @@
+{
+  "packageName": "app.piju.mobile",
+  "category": "PRODUCTIVITY",
+  "contactEmail": "hello@sentientcode.org",
+  "website": "https://piju.app/",
+  "privacyPolicyUrl": "https://piju.app/privacy/",
+  "locales": {
+    "en-US": {
+      "title": "PiJu: tasks, notes, planner",
+      "shortDescription": "Type a task as you would say it, plan the day, and keep working offline.",
+      "fullDescription": [
+        "PiJu holds your tasks, your notes and the plan for your day. Use it alone, or share a workspace with your team.",
+        "ADD A TASK BY TYPING IT\nWrite \"Call Anna tomorrow at 3pm\" or \"Water the plants every Monday\" and PiJu fills in the date, the time and the repeat. You can also share a link, a photo or a file from another app and make a task of it, or hold the PiJu icon and choose Add task.",
+        "SEE WHAT IS DUE\nHome lists what is late, what is due today and what other people are waiting for. My tasks collects everything assigned to you, whichever space it lives in. Three widgets put today's tasks, the latest tasks and your spaces on the home screen.",
+        "PLAN THE DAY\nPut tasks on the clock next to your calendar events. The calendars on your phone are read on the phone and never sent anywhere. When you start working, Focus times one task and keeps the timer in your notifications.",
+        "REMINDERS\nSet a reminder for a task and your phone tells you, even without a connection.",
+        "SPACES\nEach project gets a space, shown as a list, a day, a month or an agenda. Tasks have sub-tasks, labels, priorities, comments and attachments.",
+        "NOTES\nNotes sit beside the tasks they belong to, with headings, checklists and tables. You can link one note to another, or share one with a public link.",
+        "HABITS\nTick off the things you want to do regularly and see how long you have kept them going.",
+        "OFFLINE\nChanges are saved on the phone first and sent when you are back online.",
+        "AI, ONLY IF YOU WANT IT\nIf your workspace turns AI assist on, it can find the tasks in a document or a photographed page. It runs on Anthropic's models. PiJu asks for your permission before the first request.",
+        "There are no ads and no tracking. PiJu's code is open source under the AGPL, and your data is kept on a server in the EU. The same account works on the web and on the Mac."
+      ],
+      "graphics": [
+        {
+          "file": "icon-512.png",
+          "alt": "The PiJu mark, a letter P shaped like a cat"
+        },
+        {
+          "file": "feature-en.png",
+          "alt": "The PiJu mark, a letter P shaped like a cat, with the words Tasks, notes and your day"
+        },
+        {
+          "file": "screens/en/1-home.png",
+          "alt": "PiJu's home: one task late, four due today, the next event and the day's top priority"
+        },
+        {
+          "file": "screens/en/2-add.png",
+          "alt": "Typing \"Call Anna tomorrow at 3pm\": PiJu marks tomorrow and 3pm as the date and the time"
+        },
+        {
+          "file": "screens/en/3-plan.png",
+          "alt": "The day plan: tasks and a lunch placed on the clock, with the free time between them"
+        },
+        {
+          "file": "screens/en/4-space.png",
+          "alt": "A space called Product launch, with its tasks in three sections: To do, Doing and Done"
+        },
+        {
+          "file": "screens/en/5-note.png",
+          "alt": "A note with a checklist, a table of who does what and a short paragraph"
+        },
+        {
+          "file": "screens/en/6-habits.png",
+          "alt": "Three habits with this week's ticks and the length of each streak"
+        },
+        {
+          "file": "screens/en/7-focus.png",
+          "alt": "Focus: one task at a time, with a choice of 15, 25, 45 or 60 minutes"
+        }
+      ]
+    },
+    "it-IT": {
+      "title": "PiJu: attività, note, agenda",
+      "shortDescription": "Scrivi un'attività come la diresti, pianifica la giornata, lavora senza rete.",
+      "fullDescription": [
+        "PiJu tiene insieme le attività, le note e il piano della giornata. Puoi usarlo da solo o condividere un'area di lavoro con il tuo team.",
+        "AGGIUNGI UN'ATTIVITÀ SCRIVENDOLA\nScrivi \"Chiama Anna domani alle 15\" o \"Annaffia le piante ogni lunedì\" e PiJu compila data, ora e ripetizione. Puoi anche condividere un link, una foto o un file da un'altra app e farne un'attività, oppure tenere premuta l'icona di PiJu e aggiungerne una da lì.",
+        "VEDI COSA SCADE\nLa Home elenca ciò che è in ritardo, ciò che scade oggi e ciò che gli altri aspettano da te. Nelle tue attività trovi tutto quello che ti è stato assegnato, in qualunque spazio si trovi. Tre widget portano nella schermata Home del telefono le attività di oggi, le ultime attività e i tuoi spazi.",
+        "PIANIFICA LA GIORNATA\nMetti le attività sull'orologio, accanto agli impegni del calendario. I calendari del telefono vengono letti sul telefono e non sono inviati a nessuno. Quando inizi a lavorare, Focus cronometra una sola attività e tiene il timer tra le notifiche.",
+        "PROMEMORIA\nImposta un promemoria per un'attività e il telefono ti avvisa, anche senza connessione.",
+        "SPAZI\nOgni progetto ha il suo spazio, da vedere come elenco, giorno, mese o agenda. Le attività hanno sotto-attività, etichette, priorità, commenti e allegati.",
+        "NOTE\nLe note stanno accanto alle attività a cui si riferiscono, con titoli, liste di controllo e tabelle. Puoi collegarle tra loro o condividerne una con un link pubblico.",
+        "ABITUDINI\nSpunta le cose che vuoi fare con regolarità e guarda da quanto tempo le porti avanti.",
+        "SENZA RETE\nLe modifiche si salvano prima sul telefono e partono quando torni online.",
+        "AI, SOLO SE LA VUOI\nSe la tua area di lavoro attiva l'assistenza AI, PiJu può trovare le attività in un documento o nella foto di una pagina. Usa i modelli di Anthropic e chiede il tuo permesso prima della prima richiesta.",
+        "Non ci sono pubblicità né tracciamento. Il codice di PiJu è open source con licenza AGPL e i dati stanno su un server nell'Unione europea. Lo stesso account funziona sul web e sul Mac."
+      ],
+      "graphics": [
+        {
+          "file": "icon-512.png",
+          "alt": "Il simbolo di PiJu, una P a forma di gatto"
+        },
+        {
+          "file": "feature-it.png",
+          "alt": "Il simbolo di PiJu, una P a forma di gatto, con le parole Attività, note e giornata"
+        },
+        {
+          "file": "screens/it/1-home.png",
+          "alt": "La Home di PiJu: un'attività in ritardo, quattro in scadenza oggi, il prossimo impegno e la priorità"
+        },
+        {
+          "file": "screens/it/2-add.png",
+          "alt": "Scrivendo \"Chiama Anna domani alle 15\", PiJu riconosce domani e le 15 come data e ora"
+        },
+        {
+          "file": "screens/it/3-plan.png",
+          "alt": "Il piano della giornata: attività e un pranzo messi sull'orologio, con il tempo libero in mezzo"
+        },
+        {
+          "file": "screens/it/4-space.png",
+          "alt": "Lo spazio Lancio del prodotto, con le attività divise in tre sezioni: Da fare, In corso e Fatto"
+        },
+        {
+          "file": "screens/it/5-note.png",
+          "alt": "Una nota con una lista di controllo, una tabella su chi fa cosa e un breve paragrafo"
+        },
+        {
+          "file": "screens/it/6-habits.png",
+          "alt": "Tre abitudini con le spunte della settimana e la durata di ogni serie"
+        },
+        {
+          "file": "screens/it/7-focus.png",
+          "alt": "Focus: un'attività alla volta, con una durata a scelta di 15, 25, 45 o 60 minuti"
+        }
+      ]
+    }
+  }
+}
