@@ -1,0 +1,34 @@
+{
+  "name": "b5-l1-bare-caret",
+  "chrome": "description",
+  "seed": "alpha",
+  "steps": [
+    {
+      "select": "end"
+    },
+    {
+      "click": "[data-rich-do=\"link\"]"
+    },
+    {
+      "key": "Shift+Tab"
+    },
+    {
+      "type": "site"
+    },
+    {
+      "key": "Tab"
+    },
+    {
+      "type": "https://example.org"
+    },
+    {
+      "key": "Enter"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "blur": true
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "name": "b2-r3-guards",
+  "chrome": "description",
+  "seed": "",
+  "steps": [
+    {
+      "focus": true
+    },
+    {
+      "type": "see - this and # not"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "key": "Enter"
+    },
+    {
+      "type": "a 1. "
+    },
+    {
+      "wait": 60
+    },
+    {
+      "type": "no"
+    },
+    {
+      "blur": true
+    }
+  ]
+}

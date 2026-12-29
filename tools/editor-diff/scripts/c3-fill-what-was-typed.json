@@ -1,0 +1,21 @@
+{
+  "name": "c3-fill-what-was-typed",
+  "chrome": "description",
+  "seed": "a",
+  "steps": [
+    {
+      "select": "end"
+    },
+    {
+      "type": "b"
+    },
+    {
+      "fill": {
+        "md": "ab"
+      }
+    },
+    {
+      "blur": true
+    }
+  ]
+}

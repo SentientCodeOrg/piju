@@ -1,0 +1,27 @@
+{
+  "name": "p8-k2-y",
+  "chrome": "description",
+  "seed": "alpha beta",
+  "steps": [
+    {
+      "select": {
+        "text": "beta"
+      }
+    },
+    {
+      "key": "ControlOrMeta+b"
+    },
+    {
+      "key": "ControlOrMeta+z"
+    },
+    {
+      "key": "ControlOrMeta+y"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "blur": true
+    }
+  ]
+}

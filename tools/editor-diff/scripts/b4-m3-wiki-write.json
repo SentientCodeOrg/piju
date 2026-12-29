@@ -1,0 +1,25 @@
+{
+  "name": "b4-m3-wiki-write",
+  "chrome": "description",
+  "seed": "",
+  "steps": [
+    {
+      "focus": true
+    },
+    {
+      "type": "see [[Cash-up"
+    },
+    {
+      "wait": 400
+    },
+    {
+      "click": "[data-wiki-new]"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "blur": true
+    }
+  ]
+}

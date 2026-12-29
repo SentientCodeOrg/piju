@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSCalendarsFullAccessUsageDescription": "O PiJu mostra os eventos do calendário junto às suas tarefas. Ficam neste telefone: o PiJu nunca os envia nem os altera.",
+    "NSCalendarsUsageDescription": "O PiJu mostra os eventos do calendário junto às suas tarefas. Ficam neste telefone: o PiJu nunca os envia nem os altera.",
+    "NSCameraUsageDescription": "O PiJu utiliza a câmara para ler o código de associação no navegador e fotografar uma página para o planeamento com IA.",
+    "NSPhotoLibraryUsageDescription": "O PiJu só pede uma fotografia ou um vídeo quando o anexa a uma tarefa."
+  }
+}

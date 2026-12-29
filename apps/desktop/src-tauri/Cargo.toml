@@ -1,0 +1,78 @@
+[package]
+name = "piju-desktop"
+version = "0.1.36"
+description = "PiJu offline-first desktop client"
+authors = ["PiJu"]
+edition = "2024"
+
+[lib]
+name = "piju_desktop"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+base64 = "0.22"
+minisign-verify = "0.2"
+keyring = { version = "3", features = ["apple-native", "windows-native"] }
+rusqlite = { version = "0.32", features = ["bundled", "hooks"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# `release.rs`'s urgent_below compare; already in the tree through tauri-plugin-updater.
+semver = "1"
+# `macos-private-api` (with `app.macOSPrivateApi` in tauri.conf.json): the
+# transparent ⌃⌥T card. The App Store refuses private API — an App Store build
+# drops both and gives the card an opaque window (owner, 2026-09-24).
+tauri = { version = "2", features = ["tray-icon", "macos-private-api", "protocol-asset", "image-png"] }
+tauri-plugin-clipboard-manager = "2"
+tauri-plugin-deep-link = "2"
+tauri-plugin-dialog = "2"
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-notification = "2"
+tauri-plugin-opener = "2"
+tauri-plugin-updater = "2"
+tauri-plugin-single-instance = { version = "2", features = ["deep-link"] }
+tauri-plugin-autostart = "2"
+# `release.rs`'s stall watchdog. tokio is in the tree through tauri; `macros`
+# (select!) adds only tokio-macros, a build-time proc macro.
+tokio = { version = "1", features = ["macros", "sync", "time"] }
+url = "2"
+
+# ⌃⌥T's window made a non-activating panel (`lib.rs`'s `make_panel`). Already
+# in the tree through tao and wry: no new crate is built.
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = { version = "0.6", features = ["exception"] } # `reminders.rs`'s `guarded`: already on in the tree
+# The quarantine mark on a cached attachment (`mark_downloaded`); in the tree already.
+libc = "0.2"
+# S2b: task reminders through `UNUserNotificationCenter` (`reminders.rs`'s `mac`).
+# All three already in Cargo.lock (tao's iOS side names the binding): no new crate.
+objc2-user-notifications = { version = "0.3.2", default-features = false, features = [
+  "std", "block2", "UNUserNotificationCenter", "UNNotification", "UNNotificationRequest", "UNNotificationContent",
+  "UNNotificationTrigger", "UNNotificationCategory", "UNNotificationAction", "UNNotificationResponse", "UNNotificationSound",
+  "UNNotificationSettings",
+] }
+objc2-foundation = { version = "0.3.2", default-features = false, features = [
+  "std", "NSString", "NSArray", "NSSet", "NSError", "NSBundle", "NSCalendar", "NSDate", "NSNotification", "NSOperation", "NSTimeZone",
+  "NSUserActivity", "NSDictionary", "NSURL",
+] }
+# Notes and tasks in Spotlight (`spotlight.rs`): the binding alone, the one new crate.
+objc2-core-spotlight = { version = "0.3.2", default-features = false, features = [
+  "std", "block2", "CSSearchableIndex", "CSSearchableItem", "CSSearchableItemAttributeSet",
+  "CSSearchableItemAttributeSet_General", "CSSearchableItemAttributeSet_Documents",
+] }
+block2 = "0.6"
+# S1a: the Mac's calendars, read-only (`calendars.rs`). The one new crate: the
+# binding alone, no AppKit/MapKit/CoreLocation (`default-features = false`).
+objc2-event-kit = { version = "0.3.2", default-features = false, features = [
+  "std", "block2", "EKEventStore", "EKEvent", "EKCalendar", "EKCalendarItem", "EKObject", "EKSource", "EKTypes",
+  "EKReminder", "EKAlarm",
+] }
+
+# S2a: a reminder's Done and Snooze buttons (`reminders.rs`'s `ring`). Already
+# in the tree through tauri-plugin-notification's notify-rust: no new crate.
+[target.'cfg(windows)'.dependencies]
+tauri-winrt-notification = "0.7"
+
+[dev-dependencies]
+# `tauri::test`: the capability tests run the real ACL against a mock runtime.
+tauri = { version = "2", features = ["test"] }

@@ -1,0 +1,25 @@
+<?php
+
+return array (
+  'forgot_title' => 'Salasana unohtunut',
+  'forgot_lead' => 'Anna meille osoite, jolla kirjaudut sisään, niin lähetämme linkin.',
+  'forgot_action' => 'Lähetä linkki',
+  'forgot_link' => 'Unohditko salasanasi?',
+  'back_to_sign_in' => 'Takaisin kirjautumiseen',
+  'sent' => 'Jos tällä osoitteella on tili täällä, linkki on matkalla. Se on hyvä tunnin ajan.',
+  'reset_title' => 'Uusi salasana',
+  'reset_lead' => 'Valitse uusi salasana tälle tilille.',
+  'reset_action' => 'Aseta salasana',
+  'new_password' => 'Uusi salasana',
+  'confirm_password' => 'Vahvista salasana',
+  'reset_failed' => 'Tämä linkki ei ole enää voimassa. Pyydä uusi.',
+  'reset_done' => 'Salasanasi on asetettu. Kirjaudu sisään sillä.',
+  'mail_subject' => 'Palauta :app-salasanasi',
+  'mail_greeting' => 'Hei',
+  'mail_intro' => 'Joku pyysi vaihtamaan tämän tilin salasanan.',
+  'mail_intro_support' => 'Joku :app:n ylläpitäjä pyysi tätä linkkiä puolestasi, luultavasti siksi, että pyysit heiltä apua tilillesi pääsyn saamiseksi.',
+  'mail_action' => 'Valitse uusi salasana',
+  'mail_expires' => 'Linkki lakkaa toimimasta :minutes minuutissa.',
+  'mail_ignore' => 'Jos se et ollut sinä, mitään ei ole tapahtunut eikä tule tapahtumaan. Voit jättää tämän huomiotta.',
+  'mail_ignore_support' => 'Jos mikään tukipyyntösi ei selitä tätä, älä avaa linkkiä vaan kerro meille, sillä kenenkään ei pitäisi lähettää sinulle sellaista.',
+);

@@ -1,0 +1,11 @@
+{
+  "extends": "../../../tsconfig.json",
+  "compilerOptions": {
+    "types": ["vite/client", "node"]
+  },
+  "include": [
+    "*.ts",
+    "../../../resources/js/web/rich/globals.d.ts",
+    "../../../packages/ui/react-native-web.d.ts"
+  ]
+}

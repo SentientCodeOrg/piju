@@ -1,0 +1,21 @@
+{
+  "name": "b1-t1-bold-then-type",
+  "chrome": "description",
+  "seed": "alpha beta gamma",
+  "steps": [
+    {
+      "select": {
+        "text": "beta"
+      }
+    },
+    {
+      "click": "[data-rich-do=\"bold\"]"
+    },
+    {
+      "type": "X"
+    },
+    {
+      "blur": true
+    }
+  ]
+}

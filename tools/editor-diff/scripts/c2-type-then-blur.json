@@ -1,0 +1,16 @@
+{
+  "name": "c2-type-then-blur",
+  "chrome": "description",
+  "seed": "a",
+  "steps": [
+    {
+      "select": "end"
+    },
+    {
+      "type": "bc"
+    },
+    {
+      "blur": true
+    }
+  ]
+}

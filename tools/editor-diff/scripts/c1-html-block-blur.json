@@ -1,0 +1,13 @@
+{
+  "name": "c1-html-block-blur",
+  "chrome": "description",
+  "seed": "<div>x</div>",
+  "steps": [
+    {
+      "focus": true
+    },
+    {
+      "blur": true
+    }
+  ]
+}

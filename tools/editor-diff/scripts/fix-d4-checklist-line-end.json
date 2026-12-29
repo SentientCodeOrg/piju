@@ -1,0 +1,21 @@
+{
+  "name": "fix-d4-checklist-line-end",
+  "chrome": "description",
+  "seed": "- [x] done task\n  - [ ] nested",
+  "steps": [
+    {
+      "select": {
+        "text": "done task"
+      }
+    },
+    {
+      "key": "Shift+End"
+    },
+    {
+      "type": "!"
+    },
+    {
+      "blur": true
+    }
+  ]
+}

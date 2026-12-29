@@ -1,0 +1,21 @@
+{
+  "name": "b8-tables-template",
+  "template": true,
+  "about": "Copy to b8-tables-<row>.json, drop \"template\", and make it one §3 row: X1: a table from the / menu.",
+  "seed": "",
+  "chrome": "description",
+  "steps": [
+    {
+      "focus": true
+    },
+    {
+      "type": "/table"
+    },
+    {
+      "key": "Enter"
+    },
+    {
+      "blur": true
+    }
+  ]
+}

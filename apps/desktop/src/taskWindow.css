@@ -1,0 +1,25 @@
+@import './styles.css'; /* first, in this file: a JS import let the build load the shared sheet AFTER this one, and its rules won */
+/* A task in its own window (`taskWindow.tsx`): the centred sheet IS the window —
+   the OS frames, sizes and shadows it, so the backdrop's padding and the box's cap stand down. */
+html, body, #root { height: 100%; margin: 0; }
+.piju-task-panel-backdrop--centre { padding: 0; background: none; }
+.piju-task-panel-box--centre { width: 100%; max-height: none; height: 100%; border-radius: 0; border: 0; box-shadow: none; }
+
+/* A note in its own window (`noteWindow.tsx`, `Notes alone`): the pane fills the window and follows a
+   resize. NotePane's root is `flex: 1`, which needs a full-height flex column all the way up — the
+   shell and the `data-note-read` wrapper are plain blocks, so without this the note stops at its content. */
+html.piju-note-window #root { display: flex; flex-direction: column; }
+html.piju-note-window #root > .tasks-shell--page,
+html.piju-note-window #root > .tasks-shell--page > div {
+  flex: 1 1 0; min-height: 0; display: flex; flex-direction: column;
+}
+/* …and on down to the editor: the host View, `Notes.tsx`'s column div, RichBox's mount and the rich
+   box itself, so the input takes what the window has left and scrolls inside it — main's pane gets
+   the same reach from `[data-testid="notes-surface"]`'s vh rule (styles.css), absent in this window. */
+html.piju-note-window [data-testid="notes-pane-editor-host"],
+html.piju-note-window [data-testid="notes-pane-editor-host"] > div,
+html.piju-note-window [data-testid="notes-pane-editor-host"] > div > div,
+html.piju-note-window [data-testid="notes-pane-editor-host"] .tasks-rich {
+  flex: 1 1 0; min-height: 0; display: flex; flex-direction: column;
+}
+html.piju-note-window [data-testid="notes-pane-editor-host"] .tasks-rich-input { flex: 1 1 0; max-height: none; }

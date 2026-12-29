@@ -1,0 +1,4 @@
+"NSCalendarsFullAccessUsageDescription" = "PiJu は、選択したカレンダーのイベントをタスクと一緒に表示します。これらはこの Mac 上に残ります。PiJu はそれらを保存したりアップロードしたりすることはありません。";
+"NSCalendarsUsageDescription" = "PiJu は、選択したカレンダーのイベントをタスクと一緒に表示します。これらはこの Mac 上に残ります。PiJu はそれらを保存したりアップロードしたりすることはありません。";
+"NSRemindersFullAccessUsageDescription" = "PiJu は、選択したリストからリマインダーを読み取り、タスクとしてインポートします。リマインダーを完了としてマークしたり、リマインダー アプリを変更したりすることはありません。";
+"NSRemindersUsageDescription" = "PiJu は、選択したリストからリマインダーを読み取り、タスクとしてインポートします。リマインダーを完了としてマークしたり、リマインダー アプリを変更したりすることはありません。";

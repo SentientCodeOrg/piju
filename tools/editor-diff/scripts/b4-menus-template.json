@@ -1,0 +1,24 @@
+{
+  "name": "b4-menus-template",
+  "template": true,
+  "about": "Copy to b4-menus-<row>.json, drop \"template\", and make it one §3 row: M1: @ opens the people menu, Enter picks.",
+  "seed": "",
+  "chrome": "description",
+  "steps": [
+    {
+      "focus": true
+    },
+    {
+      "type": "@ni"
+    },
+    {
+      "wait": 50
+    },
+    {
+      "key": "Enter"
+    },
+    {
+      "blur": true
+    }
+  ]
+}

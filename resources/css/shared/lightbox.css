@@ -1,0 +1,183 @@
+/* Shared with `apps/desktop/src/styles.css` (the desktop's own thin host over
+   `resources/js/web/filePreview.ts` draws this exact markup, both there and
+   here) — moved out of `app.css` the way `shared/habits.css` was (339bc936),
+   so a page that imports only this file still gets a styled lightbox. */
+/* The lightbox lives on <body>, not in the drawer: nested there it would be
+   clipped by the off-canvas panel and scroll with it. z-index clears UIkit's
+   own off-canvas, which sits at 1010. */
+.tasks-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    background: rgba(17, 18, 22, .92);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3.2rem .5rem 1rem;
+}
+
+.tasks-lightbox[hidden] { display: none; }
+
+/* The page behind must not scroll while this is up — on a phone the backdrop
+   otherwise slides away under the picture. */
+body.tasks-lightbox-open { overflow: hidden; }
+
+.tasks-lightbox-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .5rem .75rem;
+    background: rgba(17, 18, 22, .75);
+    color: var(--on-accent);
+    font-size: .8rem;
+}
+
+.tasks-lightbox-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tasks-lightbox-action {
+    color: var(--on-accent);
+    text-decoration: underline;
+    flex: 0 0 auto;
+}
+
+.tasks-lightbox-action:hover { color: var(--on-accent); }
+
+.tasks-lightbox-close,
+.tasks-lightbox-step {
+    background: none;
+    border: 0;
+    color: var(--on-accent);
+    cursor: pointer;
+    padding: .5rem;
+    line-height: 1;
+}
+
+.tasks-lightbox-step {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 1.6rem;
+    /* 44px square: an arrow you cannot hit on a phone is not an arrow. */
+    min-width: 44px;
+    min-height: 44px;
+}
+
+.tasks-lightbox-step.is-prev { left: .25rem; }
+.tasks-lightbox-step.is-next { right: .25rem; }
+.tasks-lightbox-step[hidden] { display: none; }
+
+.tasks-lightbox-stage {
+    max-width: 100%;
+    max-height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+}
+
+.tasks-lightbox-image {
+    max-width: 100%;
+    /* Room for the bar above and the fallback line below, so a tall picture
+       does not push either off the screen. */
+    max-height: calc(100vh - 5rem);
+    object-fit: contain;
+    border-radius: 4px;
+}
+
+.tasks-lightbox-pdf {
+    width: min(90vw, 900px);
+    height: calc(100vh - 6rem);
+    border: 0;
+    background: var(--surface);
+    border-radius: 4px;
+}
+
+/* Text is fetched and set as textContent — never framed — so unlike the PDF
+   above it lands in OUR page and takes the page's own colours. A light card
+   rather than white-on-black: this is prose to read, not a picture to look at,
+   and reading paragraphs reversed out of a dark backdrop is tiring. */
+/* ⚠️ A MARKDOWN ATTACHMENT, RENDERED — the same card as the `<pre>` beside it
+   (width, height, scroll, paper), and prose type instead of mono: the file
+   asked to be formatted, and `tasks-markdown` on the same element is what
+   gives its headings and lists the shapes they have everywhere else in this
+   product. See `web/filePreview.ts`'s own `drawMarkdown()`. */
+.tasks-lightbox-md {
+    width: min(90vw, 900px);
+    max-height: calc(100vh - 6rem);
+    margin: 0;
+    padding: 1.15rem 1.35rem;
+    overflow: auto;
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: 4px;
+}
+
+.tasks-lightbox-md > :first-child { margin-top: 0; }
+.tasks-lightbox-md > :last-child { margin-bottom: 0; }
+
+.tasks-lightbox-md img {
+    max-width: 100%;
+    height: auto;
+}
+
+.tasks-lightbox-text {
+    width: min(90vw, 900px);
+    max-height: calc(100vh - 6rem);
+    margin: 0;
+    padding: 1rem 1.1rem;
+    overflow: auto;
+    background: var(--surface);
+    color: #1c1d21;
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: .8rem;
+    line-height: 1.55;
+    /* Long lines wrap rather than forcing the whole card sideways; a single
+       unbroken token — a URL, a base64 blob — breaks anywhere rather than
+       widening the card past the screen. */
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    tab-size: 4;
+}
+
+.tasks-lightbox-video {
+    max-width: min(90vw, 1100px);
+    max-height: calc(100vh - 6rem);
+    border-radius: 4px;
+    background: var(--shade);
+}
+
+/* A player has no picture to size itself against, so it needs a width stated —
+   the browser default is barely wider than the buttons. */
+.tasks-lightbox-audio {
+    width: min(90vw, 520px);
+}
+
+.tasks-lightbox-fallback { margin: 0; font-size: .8rem; }
+.tasks-lightbox-fallback a { color: var(--on-accent); text-decoration: underline; }
+
+@media (max-width: 640px) {
+    .tasks-lightbox { padding: 3rem .25rem .5rem; }
+    .tasks-lightbox-pdf { width: 100%; height: calc(100vh - 5rem); }
+    .tasks-lightbox-text { width: 100%; max-height: calc(100vh - 5rem); }
+    .tasks-lightbox-md { width: 100%; max-height: calc(100vh - 5rem); }
+    .tasks-lightbox-video { max-width: 100%; }
+    .tasks-lightbox-audio { width: 100%; }
+    /* The arrows overlap the picture on a narrow screen; a dark disc keeps them
+       legible over whatever is behind. */
+    .tasks-lightbox-step {
+        background: rgba(17, 18, 22, .6);
+        border-radius: 50%;
+    }
+}

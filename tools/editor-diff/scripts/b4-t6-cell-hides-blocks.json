@@ -1,0 +1,40 @@
+{
+  "name": "b4-t6-cell-hides-blocks",
+  "chrome": "description",
+  "seed": "",
+  "steps": [
+    {
+      "focus": true
+    },
+    {
+      "type": "/"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "click": "[data-insert-pick=\"table\"]"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "type": "/"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "click": "[data-insert-pick=\"emoji\"]"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "click": "[data-emoji-pick]"
+    },
+    {
+      "blur": true
+    }
+  ]
+}

@@ -1,0 +1,306 @@
+# PiJu — production stack, behind the Traefik that already fronts this host.
+#
+# The application code is bind-mounted from the host directory this file sits
+# in; it is put there by `git push` into the bare repo beside it and the
+# post-receive hook that follows. The image carries the runtime only, so an
+# ordinary deploy never rebuilds it.
+#
+# Usage, from /srv/docker/piju/app:
+#   docker compose -f docker-compose.prod.yml up -d
+#
+# Required in .env:
+#   APP_DOMAIN                  the application host           (web.piju.app)
+#   REDIS_PASSWORD              password for the redis instance below. It has
+#                               no default on purpose -- but note that `:?`
+#                               fires only on UNSET OR EMPTY, so the literal
+#                               `null` that .env.example ships would start redis
+#                               with `--requirepass null` while Laravel parses
+#                               "null" as no password at all. Keep it
+#                               [A-Za-z0-9]: the `command:` below is a folded
+#                               string split on whitespace.
+#   REDIS_HOST=redis            the compose SERVICE NAME. Inside piju-app,
+#   REDIS_PORT=6379             127.0.0.1 is the app container itself and
+#   REDIS_CLIENT=phpredis       nothing answers on 6379 there -- .env.example's
+#                               6380/predis/127.0.0.1 are the DEVELOPMENT
+#                               values and are wrong in this stack.
+#
+# Optional:
+#   AUTH_DOMAIN                 the sign-in host               (piju.app)
+#                               Unset, its router matches a name that does not
+#                               exist and everything is served from APP_DOMAIN
+#                               -- which is the single-host shape, and the one
+#                               to run in until the second name resolves.
+#   DB_PASSWORD                 password for the piju_app role
+#   DB_REPORTING_PASSWORD       password for piju_reporting
+#   DB_PROVISIONING_PASSWORD    password for piju_provisioning
+#   POSTGRES_ROOT_PASSWORD      password for the piju_root superuser
+#
+# ⚠️ APP_DOMAIN AND AUTH_DOMAIN ARE READ TWICE, BY TWO DIFFERENT THINGS, AND
+# THEY MUST AGREE. Traefik uses them here to decide which container answers a
+# name; the application uses APP_HOST/AUTH_HOST in the same .env to decide what
+# each name is allowed to serve. Set the Traefik pair without the application
+# pair and both hosts serve everything, including sign-in from the app host.
+
+# ⚠️ PINNED, so the stack survives the directory being renamed or moved. Without
+# it Compose derives the project name from the directory — which here is `app`,
+# giving `app-app` and `app_db_data`. The volume name is the part that matters:
+# it is derived from this, so CHANGING IT LATER POINTS THE DATABASE AT AN EMPTY
+# VOLUME and the application comes up perfectly, with nothing in it.
+name: piju
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.prod
+    container_name: piju-app
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - .:/var/www/html:cached
+    networks:
+      - proxy
+      - internal
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=proxy"
+
+      # The application host. Home is at its root, which is the address people
+      # bookmark.
+      - "traefik.http.routers.piju-app.rule=Host(`${APP_DOMAIN}`)"
+      - "traefik.http.routers.piju-app.entrypoints=websecure"
+      - "traefik.http.routers.piju-app.tls=true"
+      - "traefik.http.routers.piju-app.tls.certresolver=le"
+      - "traefik.http.routers.piju-app.middlewares=piju-buffering"
+      - "traefik.http.routers.piju-app.service=piju"
+
+      # The sign-in host. Same container: RouteByHost decides what it serves
+      # and redirects everything else to the application host.
+      #
+      # ⚠️ NOT THE ONLY ROUTER ON THIS NAME. The WordPress stack's `piju-wp`
+      # router (priority 100, repository `piju-wp`, production/compose.yaml)
+      # outranks this one and takes every path it does not exclude, so this
+      # rule only ever sees the sign-in paths and the files their pages load.
+      # See docs/handbook/routing/hosts.md.
+      - "traefik.http.routers.piju-auth.rule=Host(`${AUTH_DOMAIN:-_disabled.invalid}`)"
+      - "traefik.http.routers.piju-auth.entrypoints=websecure"
+      - "traefik.http.routers.piju-auth.tls=true"
+      - "traefik.http.routers.piju-auth.tls.certresolver=le"
+      - "traefik.http.routers.piju-auth.middlewares=piju-buffering"
+      - "traefik.http.routers.piju-auth.service=piju"
+
+
+      # ⚠️ EXPLICIT `.service` ON EVERY ROUTER, and it has to be: this container
+      # exposes two services (the app and Reverb below). Traefik will not guess
+      # which one an unlabelled router meant — it drops the router outright, and
+      # the host 404s with nothing in the logs naming the cause.
+      - "traefik.http.services.piju.loadbalancer.server.port=80"
+
+      - "traefik.http.middlewares.piju-buffering.buffering.maxRequestBodyBytes=67108864"
+      - "traefik.http.middlewares.piju-buffering.buffering.memRequestBodyBytes=67108864"
+      - "traefik.http.middlewares.piju-buffering.buffering.maxResponseBodyBytes=104857600"
+      - "traefik.http.middlewares.piju-buffering.buffering.memResponseBodyBytes=104857600"
+
+      # ⚠️ THE TRAILING SLASH IS LOAD-BEARING AND MUST STAY. Reverb serves the
+      # WebSocket handshake under /app/{key} and its HTTP PUBLISH API under
+      # /apps/{id}/events — anyone who can POST to the second can push an
+      # arbitrary notification into any signed-in person's browser. `/app/` does
+      # not match `/apps/`; `/app` without the slash does. This router publishes
+      # the socket and nothing else, and the publish API stays reachable only
+      # from inside the container, which is where the application posts to it.
+      - "traefik.http.routers.piju-reverb.rule=Host(`${APP_DOMAIN}`) && PathPrefix(`/app/`)"
+      - "traefik.http.routers.piju-reverb.entrypoints=websecure"
+      - "traefik.http.routers.piju-reverb.tls=true"
+      - "traefik.http.routers.piju-reverb.tls.certresolver=le"
+      - "traefik.http.routers.piju-reverb.service=piju-reverb"
+      - "traefik.http.services.piju-reverb.loadbalancer.server.port=8080"
+      # ⚠️ AND NO BUFFERING MIDDLEWARE ON THIS ONE, unlike the two routers
+      # above. Buffering holds a response until it is complete, which for a
+      # WebSocket is never — the connection would appear to hang at the
+      # handshake. Traefik performs the upgrade itself and needs nothing else.
+
+      # The collaboration server (docs/handbook/collab/server.md). Same shape as the
+      # Reverb router: a longer rule than `piju-app`'s bare Host() wins for /collab/, an
+      # explicit `.service`, and NO buffering middleware (it would hold a WebSocket forever).
+      #
+      # ⚠️ THE NODE PORT HAS NO `ports:` MAPPING AND MUST NOT GET ONE. This router is the
+      # only way in, and it publishes the socket path only; the process answers plain HTTP
+      # with 404 (and 200 on /collab/health). Its internal Laravel endpoints
+      # (/api/v1/internal/collab/*) are NOT behind this router: they live on the app router
+      # and refuse any request Traefik stamped with X-Forwarded-For.
+      #
+      # ⚠️ RECREATING `piju-app` TO PICK THIS UP TAKES THE APP DOWN BRIEFLY. One-off,
+      # together with the image rebuild that bakes `[program:collab]` in.
+      - "traefik.http.routers.piju-collab.rule=Host(`${APP_DOMAIN}`) && PathPrefix(`/collab/`)"
+      - "traefik.http.routers.piju-collab.entrypoints=websecure"
+      - "traefik.http.routers.piju-collab.tls=true"
+      - "traefik.http.routers.piju-collab.tls.certresolver=le"
+      - "traefik.http.routers.piju-collab.service=piju-collab"
+      - "traefik.http.services.piju-collab.loadbalancer.server.port=13720"
+
+  # The release host: desktop update feed and downloads, as plain files.
+  #
+  # ⚠️ NOT THE APPLICATION, ON PURPOSE. An update check must keep working when
+  # Laravel is down, mid-deploy or migrating, and a download must not hold a PHP
+  # worker for the length of a DMG. apps/desktop/scripts/publish-static.py
+  # writes the tree on the host; nginx only reads it (`:ro`).
+  #
+  #   /srv/docker/piju/releases/latest.json                  the updater feed
+  #   /srv/docker/piju/releases/desktop/releases/<tag>/<file> the artifacts
+  #   /srv/docker/piju/releases/desktop/latest -> releases/<tag> the website's link
+  #
+  # The feed is published at /api/desktop/releases/latest, the path the
+  # application served it on, so UPDATER_ENDPOINT keeps its shape. Anything
+  # outside those three paths is 404.
+  releases:
+    image: nginx:1.30.9-alpine
+    container_name: piju-releases
+    restart: unless-stopped
+    volumes:
+      - ../releases:/srv/releases:ro
+    configs:
+      - source: releases_nginx
+        target: /etc/nginx/conf.d/default.conf
+    networks:
+      - proxy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=proxy"
+      - "traefik.http.routers.piju-releases.rule=Host(`releases.piju.app`)"
+      - "traefik.http.routers.piju-releases.entrypoints=websecure"
+      - "traefik.http.routers.piju-releases.tls=true"
+      - "traefik.http.routers.piju-releases.tls.certresolver=le"
+      - "traefik.http.services.piju-releases.loadbalancer.server.port=80"
+
+  db:
+    image: postgres:17
+    container_name: piju-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: piju
+      POSTGRES_USER: piju_root
+      POSTGRES_PASSWORD: ${POSTGRES_ROOT_PASSWORD}
+      # Read by docker/postgres/init-prod/01-roles.sh, on the first boot only.
+      PIJU_APP_PASSWORD: ${DB_PASSWORD}
+      PIJU_REPORTING_PASSWORD: ${DB_REPORTING_PASSWORD}
+      PIJU_PROVISIONING_PASSWORD: ${DB_PROVISIONING_PASSWORD}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      - ./docker/postgres/init-prod:/docker-entrypoint-initdb.d:ro
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U piju_root -d piju"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  # The cache and the queue, which were Postgres until 2026-09-07 — every cache
+  # hit a row read, and the worker polling `jobs` around the clock. See
+  # dev-docs/2026-09-07-pijuapp-database-capacity.md.
+  #
+  # ⚠️ SESSIONS ARE NOT HERE, AND THAT IS DELIBERATE. They were the largest
+  # single win and they are held back: changing a password is supposed to sign
+  # every other browser out, and the only thing implementing that deletes rows
+  # from the `sessions` TABLE. Moving them without wiring AuthenticateSession
+  # first would leave that a silent no-op while the product still tells the
+  # person it happened. §5 and §7 of the doc above.
+  #
+  # ⚠️ `internal` ONLY, AND NEVER A PUBLISHED PORT. Nothing outside this compose
+  # project can route to it, which is most of the defence; `--requirepass` is
+  # the rest, because "nothing else is on this network" is a claim that stops
+  # being true the first time somebody attaches a container to debug something.
+  redis:
+    image: redis:7-alpine
+    container_name: piju-redis
+    restart: unless-stopped
+    # ⚠️ THE THREE FLAGS ARE EACH LOAD-BEARING AND EACH SILENT WHEN WRONG.
+    #
+    #  --appendonly yes    The queue and the sessions live here now. Without
+    #                      AOF, a restart — and Watchtower restarts containers
+    #                      unattended — drops every queued job and signs
+    #                      everybody out, with nothing in any log saying so.
+    #  --maxmemory-policy  `noeviction`, NOT the `allkeys-lru` that is right for
+    #                      a pure cache. Eviction under pressure would delete
+    #                      queued jobs and live sessions as readily as a cache
+    #                      key. noeviction turns the same pressure into a loud
+    #                      write error instead.
+    #  --maxmemory 256mb   Roughly 30x the measured working set (163 sessions,
+    #                      88 cache entries on 2026-09-07). It exists to bound
+    #                      the blast radius on a 7GB host shared with Moodle,
+    #                      not to be reached. When the CACHE grows into it, the
+    #                      answer is a SECOND redis with allkeys-lru — the
+    #                      policy is server-wide, so one instance cannot hold
+    #                      both an evictable cache and an inevictable queue.
+    command: >
+      redis-server
+      --appendonly yes
+      --maxmemory 256mb
+      --maxmemory-policy noeviction
+      --requirepass ${REDIS_PASSWORD:?REDIS_PASSWORD must be set}
+    volumes:
+      - redis_data:/data
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+
+configs:
+  releases_nginx:
+    content: |
+      server {
+          listen 80 default_server;
+          root /srv/releases;
+          server_tokens off;
+          autoindex off;
+
+          # ⚠️ NO-STORE ON THE FEED, IMMUTABLE ON THE ARTIFACTS. The feed is
+          # replaced in place on every release; an artifact never is, since
+          # publish-static.py refuses to overwrite a published file.
+          location = /api/desktop/releases/latest {
+              default_type application/json;
+              add_header Cache-Control "no-store" always;
+              try_files /latest.json =404;
+          }
+
+          location /desktop/releases/ {
+              add_header Cache-Control "public, max-age=31536000, immutable";
+              try_files $$uri =404;
+          }
+
+          # The website's permanent link: publish-static.py swaps the
+          # desktop/latest symlink to the tag the feed names.
+          location /desktop/latest/ {
+              add_header Cache-Control "no-store" always;
+              try_files $$uri =404;
+          }
+
+          location / {
+              return 404;
+          }
+      }
+
+networks:
+  proxy:
+    external: true
+  internal:
+    driver: bridge
+
+volumes:
+  db_data:
+    driver: local
+  redis_data:
+    driver: local

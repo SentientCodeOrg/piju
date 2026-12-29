@@ -1,0 +1,25 @@
+<?php
+
+return array (
+  'forgot_title' => 'Zapomenuté heslo',
+  'forgot_lead' => 'Dejte nám adresu, pomocí které se přihlašujete, a my vám zašleme odkaz.',
+  'forgot_action' => 'Pošlete odkaz',
+  'forgot_link' => 'Zapomněli jste heslo?',
+  'back_to_sign_in' => 'Zpět k přihlášení',
+  'sent' => 'Pokud má tato adresa účet zde, odkaz je na cestě. Je to dobré na hodinu.',
+  'reset_title' => 'Nové heslo',
+  'reset_lead' => 'Zvolte nové heslo pro tento účet.',
+  'reset_action' => 'Nastavte heslo',
+  'new_password' => 'Nové heslo',
+  'confirm_password' => 'Potvrďte heslo',
+  'reset_failed' => 'Tento odkaz již není platný. Požádejte o nový.',
+  'reset_done' => 'Vaše heslo je nastaveno. Přihlaste se s ním.',
+  'mail_subject' => 'Resetujte své heslo :app',
+  'mail_greeting' => ': Dobrý den',
+  'mail_intro' => 'Někdo požádal o resetování hesla k tomuto účtu.',
+  'mail_intro_support' => 'Někdo, kdo provozuje :app, požádal o tento odkaz vaším jménem, pravděpodobně proto, že jste jej požádali o pomoc s obnovením vašeho účtu.',
+  'mail_action' => 'Vyberte si nové heslo',
+  'mail_expires' => 'Odkaz přestane fungovat za :minutes minut.',
+  'mail_ignore' => 'Pokud jsi to nebyl ty, nic se nestalo a nic nestane. Můžete to ignorovat.',
+  'mail_ignore_support' => 'Pokud to nevysvětluje žádná vaše žádost o podporu, odkaz neotevírejte – místo toho nám to řekněte, protože by vám jej nikdo neměl posílat.',
+);

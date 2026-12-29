@@ -1,0 +1,16 @@
+{
+  "name": "fix-d3-code-blank-line-kept",
+  "chrome": "description",
+  "seed": "```\nabc\n\n```",
+  "steps": [
+    {
+      "select": "end"
+    },
+    {
+      "type": "d"
+    },
+    {
+      "blur": true
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "c1-italic-blur",
+  "chrome": "description",
+  "seed": "*i*",
+  "steps": [
+    {
+      "focus": true
+    },
+    {
+      "blur": true
+    }
+  ]
+}

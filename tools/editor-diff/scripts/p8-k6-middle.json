@@ -1,0 +1,30 @@
+{
+  "chrome": "description",
+  "seed": "- [x] onetwo",
+  "steps": [
+    {
+      "select": {
+        "text": "two"
+      }
+    },
+    {
+      "key": "ArrowLeft"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "key": "Enter"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "type": "X"
+    },
+    {
+      "blur": true
+    }
+  ],
+  "name": "p8-k6-middle"
+}

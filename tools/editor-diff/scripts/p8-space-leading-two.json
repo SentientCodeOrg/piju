@@ -1,0 +1,22 @@
+{
+  "name": "p8-space-leading-two",
+  "chrome": "description",
+  "seed": "first",
+  "steps": [
+    {
+      "select": "end"
+    },
+    {
+      "key": "Enter"
+    },
+    {
+      "type": "  indented"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "blur": true
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "name": "b1-t1-italic",
+  "chrome": "description",
+  "seed": "alpha beta gamma",
+  "steps": [
+    {
+      "select": {
+        "text": "beta"
+      }
+    },
+    {
+      "click": "[data-rich-do=\"italic\"]"
+    },
+    {
+      "blur": true
+    }
+  ]
+}

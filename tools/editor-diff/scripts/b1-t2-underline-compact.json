@@ -1,0 +1,21 @@
+{
+  "name": "b1-t2-underline-compact",
+  "chrome": "comment",
+  "seed": "alpha beta gamma",
+  "steps": [
+    {
+      "select": {
+        "text": "beta"
+      }
+    },
+    {
+      "click": "[data-rich-formats]"
+    },
+    {
+      "click": "[data-rich-do=\"underline\"]"
+    },
+    {
+      "blur": true
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "name": "p8-se-para",
+  "chrome": "description",
+  "seed": "alpha",
+  "steps": [
+    {
+      "select": "end"
+    },
+    {
+      "key": "Shift+Enter"
+    },
+    {
+      "type": "beta"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "blur": true
+    }
+  ]
+}

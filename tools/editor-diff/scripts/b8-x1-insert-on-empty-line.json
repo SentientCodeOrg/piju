@@ -1,0 +1,15 @@
+{
+  "name": "b8-x1-insert-on-empty-line",
+  "seed": "",
+  "chrome": "description",
+  "steps": [
+    { "focus": true },
+    { "click": "[data-rich-insert]" },
+    { "wait": 60 },
+    { "click": "[data-insert-pick=\"table\"]" },
+    { "wait": 60 },
+    { "type": "h" },
+    { "wait": 60 },
+    { "blur": true }
+  ]
+}

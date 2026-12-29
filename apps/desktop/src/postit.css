@@ -1,0 +1,21 @@
+@import '../../../resources/css/tokens.css';
+@import '../../../public/assets/fontawesome/css/all.min.css';
+/* The editor's own sheet, in main's order (`styles.css`): its box, bar, menus and
+   the `outline: none` that keeps WebKit's focus ring off the prose. */
+@import '../../../resources/css/app-drawer.css';
+@import '../../../resources/css/shared/rich.css';
+@import '../../../resources/css/shared/postit.css';
+@import '../../../resources/css/shared/appearance.css';
+
+/* A native post-it (N2, `postit.ts`): the box IS the window — the OS moves,
+   sizes and shadows it, so the page's own clamp, width and phone rule stand down. */
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--note-paper); }
+.tasks-postits { display: block !important; }
+.tasks-postit { inset: 0 !important; width: auto !important; height: auto !important; max-width: none; border: 0; border-radius: 0; box-shadow: none; }
+/* Match lib.rs's native floor, including when rolled up. The bar never shrinks. */
+.tasks-postit-bar { box-sizing: border-box; min-width: 280px; min-height: 40px; flex-shrink: 0; border-radius: 0; cursor: default; }
+.tasks-postit-size { display: none; }
+/* The window is the size somebody chose: the prose fills all of it, with no cap. */
+.tasks-postit .tasks-rich-input,
+.tasks-postit .tasks-postit-read { flex: 1 1 auto; min-height: 0; max-height: none !important; }
+.tasks-postit [contenteditable]:focus { outline: none; }

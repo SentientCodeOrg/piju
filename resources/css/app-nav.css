@@ -1,0 +1,451 @@
+/**
+ * Module Navigation - Reusable navigation bar for all modules
+ * Used across: Newsletter, Forms, Petitions, etc.
+ */
+
+/* Mobile Module Title - shown only on mobile */
+.app-nav-mobile-title {
+    display: none;
+    padding: 0.75rem 1rem 0.5rem 1rem;
+    text-align: center;
+    max-width: 1400px;
+    margin-left: auto;
+    margin-right: auto;
+    border-bottom: 1px solid var(--line-soft);
+}
+
+/* Shown only below the rail's 960px breakpoint (app-sidebar.css hides the
+   rail — and its .app-sidebar-title — at max-width: 959px, and the bottom
+   bar appears there). The two hand off at the same width so the module name is
+   never dark in the 481–959px band. */
+@media (max-width: 959px) {
+    .app-nav-mobile-title {
+        display: block;
+    }
+}
+
+.app-nav-title {
+    margin: 0;
+    padding: 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.app-nav-title i {
+    color: var(--accent);
+    font-size: 1rem;
+}
+
+/* Navigation Container */
+.app-nav {
+    background: transparent;
+    padding: 0.75rem 2rem;
+    margin-bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 1400px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.app-nav-menu {
+    display: flex;
+    gap: 0.5rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.app-nav-item {
+    position: relative;
+    /* A tab is one unit: the row wraps by moving whole tabs to the next line,
+       never by breaking a label in half ("All / subscribers"). Without this
+       the items shrink to fit and the text breaks instead. */
+    flex: 0 0 auto;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   THE PRODUCT'S TAB STRIP — ONE LOOK, THREE MARKUPS.
+
+   The product draws tabs in three places and, until this rule, in three
+   looks: flat rounded rectangles under the app bar (/system and the account
+   pages, this file's own `.app-nav-link`, drawn again for a React screen by
+   resources/js/web/chrome/Subnav.tsx), folder tabs astride a line in the
+   workspace section (`.tasks-subnav` — its own markup, because every tab
+   there has to carry `?workspace=`), and pills in a space's settings
+   (`.tasks-settings-tab` — buttons rather than links, because the panes are
+   on the page already). Three markups is a decision each of those made for
+   a reason of its own; three looks was not a decision at all, and the three
+   strips stand a screen apart: the account's tabs and a space's settings are
+   two taps from each other on a phone.
+
+   The pill is the one the product keeps. The other two strips are NAMED HERE
+   rather than restyled in their own files, because a look copied into three
+   stylesheets is a look that drifts apart again the first time one of them is
+   touched — app.css and workspace.css keep the geometry of their own strip,
+   the row and the line under it, and nothing about how a tab is painted.
+
+   ⚠️ THIS FILE HAS TO BE THE ONE THAT SAYS IT. `.tasks-subnav .uk-subnav >
+   .uk-active > a` here is (0,3,1) — the same weight as uikit-theme.css's own
+   `.uk-subnav-pill > .uk-active > a`, which paints an active pill in the
+   accent — and the two are separated only by load order: uikit-theme.css is
+   named in <head> by layouts/admin.blade.php, this file in the
+   `head-styles` stack under it. The workspace strip also drops
+   `uk-subnav-pill` from its markup, so that rule no longer matches at all.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+.app-nav.app-subnav .app-nav-link,
+.tasks-subnav .uk-subnav > * > a,
+.tasks-settings-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .35rem .7rem;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--muted);
+    /* ⚠️ `font: inherit` AND NOTHING AFTER IT ABOUT LINE HEIGHT. Two of these
+       three are <button> and <a>: a button takes the browser's own font
+       otherwise, and the shorthand brings the inherited line height with it,
+       which the size below does not rescale. */
+    font: inherit;
+    font-size: .78rem;
+    font-weight: 700;
+    text-decoration: none;
+    /* UIkit's subnav uppercases and letter-spaces its links, which turns
+       "Danger zone" into a label rather than a place. */
+    text-transform: none;
+    letter-spacing: 0;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color .16s ease, background .16s ease, border-color .16s ease;
+}
+
+/* ⚠️ 40 ON A THUMB. The padding above gives a tab 28px with a mouse, which is
+   a density chosen for a pointer that lands where it is aimed — and on a phone
+   these strips ARE the navigation of every section, since app-section.css
+   hides the sidebar there. Height only: they sit in a row, and the space
+   between them is what stops a press reaching the tab next door. */
+@media (pointer: coarse) {
+    .app-nav.app-subnav .app-nav-link,
+    .tasks-subnav .uk-subnav > * > a,
+    .tasks-settings-tab { min-height: 40px; }
+}
+
+.app-nav.app-subnav .app-nav-link:hover,
+.tasks-subnav .uk-subnav > * > a:hover,
+.tasks-settings-tab:hover {
+    background: var(--surface-2);
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.app-nav.app-subnav .app-nav-link:focus-visible,
+.tasks-subnav .uk-subnav > * > a:focus-visible,
+.tasks-settings-tab:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.app-nav.app-subnav .app-nav-link.active,
+.tasks-subnav .uk-subnav > .uk-active > a,
+.tasks-settings-tab.is-on {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+}
+
+.app-nav.app-subnav .app-nav-link i,
+.tasks-subnav .uk-subnav > * > a i,
+.tasks-settings-tab i {
+    /* The gap above is the space between the icon and the word; a margin here
+       would be that space twice. */
+    margin-right: 0;
+    font-size: .8em;
+    opacity: .8;
+}
+
+.app-nav.app-subnav .app-nav-link.active i,
+.tasks-subnav .uk-subnav > .uk-active > a i,
+.tasks-settings-tab.is-on i { opacity: 1; }
+
+/* The row itself: the tabs are close enough together to read as one strip. */
+.app-nav.app-subnav .app-nav-menu { gap: .2rem; }
+
+/* Count pill on a secondary tab: how many rows are waiting behind it.
+   Sized off the label rather than fixed, so a three-digit count widens the
+   pill instead of spilling out of it. */
+.app-nav-badge {
+    display: inline-block;
+    margin-left: 0.5rem;
+    padding: 0 0.4em;
+    min-width: 1.5em;
+    border-radius: 999px;
+    background: var(--muted);
+    color: var(--on-accent);
+    font-size: 0.75em;
+    font-weight: 600;
+    line-height: 1.6;
+    text-align: center;
+}
+
+/* ⚠️ ON AN ACTIVE TAB THE BADGE IS ON THE ACCENT, NOT BESIDE IT. The tab was
+   a pale rectangle and the badge went dark on it; the tab is the accent now,
+   and a dark pill on it reads as a hole rather than a count. */
+.app-nav-link.active .app-nav-badge {
+    background: var(--on-accent);
+    color: var(--accent-deep);
+}
+
+/* Page Container - shared module layout */
+.app-page {
+    padding: 0 2rem 2rem 2rem;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+/* Simple Clean Page Header */
+.app-page-header {
+    background: transparent;
+    color: var(--ink);
+    padding: 1.5rem 0 1rem 0;
+    margin-bottom: 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 1px solid var(--line-soft);
+}
+
+.app-page-header h1 {
+    margin: 0 0 0.25rem 0;
+    color: var(--ink);
+    font-size: 1.5rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.app-page-header h1 i {
+    color: var(--accent);
+    font-size: 1.25rem;
+}
+
+.app-page-header p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.app-page-header .uk-button-primary {
+    background: var(--accent);
+    border: none;
+    color: white;
+}
+
+.app-page-header .uk-button-primary:hover {
+    background: var(--accent-deep);
+    color: white;
+}
+
+.app-page-header .uk-button-default {
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    color: var(--ink-soft);
+}
+
+.app-page-header .uk-button-default:hover {
+    background: var(--surface-2);
+    color: var(--ink);
+    border-color: var(--line-strong);
+}
+
+/* Header Actions container */
+.app-header-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: flex-end;
+}
+
+/* Section Container */
+.app-section {
+    background: white;
+    border-radius: 12px;
+    padding: 2rem;
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--shade) 10%, transparent);
+    margin-bottom: 2rem;
+}
+
+.app-section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--line-soft);
+}
+
+.app-section-header h2,
+.app-section-header h3 {
+    margin: 0;
+    font-size: 1.25rem;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* Card Components */
+.app-card {
+    background: white;
+    padding: 1rem;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--shade) 10%, transparent);
+    transition: transform 0.2s, box-shadow 0.2s;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.app-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px color-mix(in srgb, var(--shade) 15%, transparent);
+}
+
+/* Empty State */
+.app-empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: var(--muted);
+}
+
+.app-empty-state > i {
+    font-size: 3rem;
+    color: var(--faint);
+    margin-bottom: 1rem;
+    display: block;
+}
+
+.app-empty-state h3 {
+    color: var(--ink);
+    margin-bottom: 0.5rem;
+}
+
+/* Data Row */
+.app-data-row {
+    padding: 1rem;
+    border-bottom: 1px solid var(--line-soft);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 1rem;
+    align-items: center;
+}
+
+.app-data-row:last-child {
+    border-bottom: none;
+}
+
+.app-data-row.header {
+    font-weight: 600;
+    color: var(--muted);
+    background: var(--surface-2);
+    border-radius: 8px 8px 0 0;
+    border-bottom: 1px solid var(--line-soft);
+}
+
+/* Mobile Responsiveness */
+@media (max-width: 480px) {
+    .app-page {
+        padding: 0 1rem 1rem 1rem;
+    }
+
+    .app-page-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+        padding: 1rem 0;
+    }
+
+    .app-page-header > div {
+        width: 100%;
+    }
+
+    /* Stack header actions full-width on phones. A row of flex:1 buttons made
+       multi-word labels (e.g. "Audience Growth") wrap mid-label into tall,
+       uneven buttons; full-width stacking keeps each label on one line and
+       gives uniform, comfortable tap targets. */
+    .app-header-actions {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        margin-top: 0.5rem;
+    }
+
+    .app-header-actions .uk-button {
+        width: 100%;
+    }
+
+    /* A dropdown trigger (Actions menu) is wrapped in .uk-inline; make the
+       wrapper and its button fill the width so it stacks like the others. */
+    .app-header-actions > .uk-inline {
+        width: 100%;
+    }
+
+    .app-header-actions > .uk-inline > .uk-button {
+        width: 100%;
+    }
+
+    .app-section {
+        padding: 1.25rem;
+    }
+
+    .app-section-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+
+    .app-section-header > a,
+    .app-section-header .uk-button {
+        width: 100%;
+    }
+
+    .app-nav {
+        padding: 0.5rem 1rem;
+        overflow-x: auto;
+        /* Centring a scroll container puts the overflow on BOTH sides, and the
+           left half is then unreachable — no scroll position exposes it. The
+           auto margins below re-centre the row while it still fits. */
+        justify-content: flex-start;
+    }
+
+    .app-nav-menu {
+        gap: 0.25rem;
+        justify-content: center;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    /* ⚠️ NO PHONE SIZE OF ITS OWN FOR A TAB ANY MORE. This shrank the flat
+       tabs to 0.8rem here while the workspace strip and a space's settings
+       kept their own size — three strips, three sizes, on the surface where
+       they are most likely to be seen one after the other. The pill above is
+       .78rem everywhere, and `min-height: 40px` on a coarse pointer is what
+       makes it a thumb's target rather than the type scale. */
+
+    .app-data-row {
+        grid-template-columns: 1fr;
+        gap: 0.5rem;
+    }
+}
+

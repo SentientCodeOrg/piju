@@ -1,0 +1,22 @@
+{
+  "name": "p8-se-code",
+  "chrome": "description",
+  "seed": "```\nconst a = 1;\n```",
+  "steps": [
+    {
+      "select": "end"
+    },
+    {
+      "key": "Shift+Enter"
+    },
+    {
+      "type": "b"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "blur": true
+    }
+  ]
+}

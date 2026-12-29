@@ -1,0 +1,13 @@
+{
+  "name": "c3-fill-same-text",
+  "chrome": "description",
+  "seed": "a",
+  "steps": [
+    {
+      "fill": {
+        "md": "a",
+        "editable": false
+      }
+    }
+  ]
+}

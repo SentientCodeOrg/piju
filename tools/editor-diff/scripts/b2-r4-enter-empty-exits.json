@@ -1,0 +1,31 @@
+{
+  "name": "b2-r4-enter-empty-exits",
+  "chrome": "description",
+  "seed": "",
+  "steps": [
+    {
+      "focus": true
+    },
+    {
+      "type": "- "
+    },
+    {
+      "wait": 60
+    },
+    {
+      "type": "a"
+    },
+    {
+      "key": "Enter"
+    },
+    {
+      "key": "Enter"
+    },
+    {
+      "type": "b"
+    },
+    {
+      "blur": true
+    }
+  ]
+}

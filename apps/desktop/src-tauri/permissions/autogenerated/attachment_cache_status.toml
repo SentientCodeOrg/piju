@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-attachment-cache-status"
+description = "Enables the attachment_cache_status command without any pre-configured scope."
+commands.allow = ["attachment_cache_status"]
+
+[[permission]]
+identifier = "deny-attachment-cache-status"
+description = "Denies the attachment_cache_status command without any pre-configured scope."
+commands.deny = ["attachment_cache_status"]

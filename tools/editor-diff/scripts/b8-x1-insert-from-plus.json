@@ -1,0 +1,16 @@
+{
+  "name": "b8-x1-insert-from-plus",
+  "seed": "alpha beta",
+  "chrome": "description",
+  "steps": [
+    { "select": { "text": "alpha" } },
+    { "key": "ArrowRight" },
+    { "click": "[data-rich-insert]" },
+    { "wait": 60 },
+    { "click": "[data-insert-pick=\"table\"]" },
+    { "wait": 60 },
+    { "type": "h" },
+    { "wait": 60 },
+    { "blur": true }
+  ]
+}

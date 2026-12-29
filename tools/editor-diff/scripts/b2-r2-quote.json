@@ -1,0 +1,22 @@
+{
+  "name": "b2-r2-quote",
+  "chrome": "description",
+  "seed": "",
+  "steps": [
+    {
+      "focus": true
+    },
+    {
+      "type": "> "
+    },
+    {
+      "wait": 60
+    },
+    {
+      "type": "q"
+    },
+    {
+      "blur": true
+    }
+  ]
+}

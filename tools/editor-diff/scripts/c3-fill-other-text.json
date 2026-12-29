@@ -1,0 +1,12 @@
+{
+  "name": "c3-fill-other-text",
+  "chrome": "description",
+  "seed": "a",
+  "steps": [
+    {
+      "fill": {
+        "md": "**z**"
+      }
+    }
+  ]
+}

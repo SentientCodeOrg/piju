@@ -1,0 +1,31 @@
+{
+  "name": "b7-g2-plus-line-below",
+  "chrome": "note",
+  "seed": "one\n\ntwo",
+  "steps": [
+    {
+      "click": "[data-rich-input]>:nth-child(1)"
+    },
+    {
+      "hover": "[data-rich-input]>:nth-child(1)"
+    },
+    {
+      "click": "[data-rich-plus]"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "click": "[data-insert-pick=\"h2\"]"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "type": "mid"
+    },
+    {
+      "blur": true
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "name": "b4-m2-heading",
+  "chrome": "description",
+  "seed": "",
+  "steps": [
+    {
+      "focus": true
+    },
+    {
+      "type": "/head"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "key": "Enter"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "type": "T"
+    },
+    {
+      "blur": true
+    }
+  ]
+}

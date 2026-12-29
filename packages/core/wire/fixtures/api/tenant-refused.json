@@ -1,0 +1,9 @@
+{
+    "captured_from": "piju:tests/Feature/CaptureWireFixturesTest.php",
+    "status": 403,
+    "headers": [],
+    "body": {
+        "success": false,
+        "error": "That workspace is not one of yours."
+    }
+}

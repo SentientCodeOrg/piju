@@ -1,0 +1,1030 @@
+{
+    "generated_by": "App\\Services\\TaskActivityFeed, App\\Http\\Controllers\\ActivityController, App\\Services\\ActivityScreen, piju",
+    "regenerate": "PIJU_WIRE_FIXTURES=packages/core/view/fixtures php vendor/bin/phpunit tests/Unit/Tasks/CaptureActivityFixtureTest.php",
+    "bundle_window": 3600,
+    "unseen_cap": 9,
+    "page": 40,
+    "kinds": {
+        "done": [
+            "completed",
+            "reopened",
+            "approval"
+        ],
+        "said": [
+            "commented",
+            "comment_pinned",
+            "described"
+        ],
+        "when": [
+            "due_date",
+            "time_logged"
+        ],
+        "who": [
+            "assigned",
+            "unassigned",
+            "follower",
+            "member_joined"
+        ],
+        "where": [
+            "moved",
+            "space_link",
+            "home_changed",
+            "converted_to_note",
+            "converted_from_note",
+            "converted_to_space"
+        ],
+        "new": [
+            "created",
+            "email_inbound",
+            "deleted"
+        ]
+    },
+    "bundles": [
+        {
+            "name": "one actor on one task within the hour is one bundle, the edge included",
+            "rows": [
+                {
+                    "id": 1,
+                    "task_id": 10,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 7,
+                    "at": "2026-09-24T12:00:00+00:00"
+                },
+                {
+                    "id": 2,
+                    "task_id": 10,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 7,
+                    "at": "2026-09-24T11:30:00+00:00"
+                },
+                {
+                    "id": 3,
+                    "task_id": 10,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 7,
+                    "at": "2026-09-24T11:00:00+00:00"
+                }
+            ],
+            "bundles": [
+                [
+                    1,
+                    2,
+                    3
+                ]
+            ]
+        },
+        {
+            "name": "a second past the hour opens a new bundle",
+            "rows": [
+                {
+                    "id": 1,
+                    "task_id": 10,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 7,
+                    "at": "2026-09-24T12:00:00+00:00"
+                },
+                {
+                    "id": 2,
+                    "task_id": 10,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 7,
+                    "at": "2026-09-24T10:59:59+00:00"
+                }
+            ],
+            "bundles": [
+                [
+                    1
+                ],
+                [
+                    2
+                ]
+            ]
+        },
+        {
+            "name": "the window is measured from the head, not the previous row",
+            "rows": [
+                {
+                    "id": 1,
+                    "task_id": 10,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 7,
+                    "at": "2026-09-24T12:00:00+00:00"
+                },
+                {
+                    "id": 2,
+                    "task_id": 10,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 7,
+                    "at": "2026-09-24T11:10:00+00:00"
+                },
+                {
+                    "id": 3,
+                    "task_id": 10,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 7,
+                    "at": "2026-09-24T10:20:00+00:00"
+                }
+            ],
+            "bundles": [
+                [
+                    1,
+                    2
+                ],
+                [
+                    3
+                ]
+            ]
+        },
+        {
+            "name": "interleaving does not close a bundle",
+            "rows": [
+                {
+                    "id": 1,
+                    "task_id": 10,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 7,
+                    "at": "2026-09-24T12:00:00+00:00"
+                },
+                {
+                    "id": 2,
+                    "task_id": 11,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:59:00+00:00"
+                },
+                {
+                    "id": 3,
+                    "task_id": 10,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 7,
+                    "at": "2026-09-24T11:58:00+00:00"
+                },
+                {
+                    "id": 4,
+                    "task_id": 11,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:57:00+00:00"
+                }
+            ],
+            "bundles": [
+                [
+                    1,
+                    3
+                ],
+                [
+                    2,
+                    4
+                ]
+            ]
+        },
+        {
+            "name": "two actors on one task are two bundles",
+            "rows": [
+                {
+                    "id": 1,
+                    "task_id": 10,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 7,
+                    "at": "2026-09-24T12:00:00+00:00"
+                },
+                {
+                    "id": 2,
+                    "task_id": 10,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:59:00+00:00"
+                }
+            ],
+            "bundles": [
+                [
+                    1
+                ],
+                [
+                    2
+                ]
+            ]
+        },
+        {
+            "name": "board rows are keyed by their board",
+            "rows": [
+                {
+                    "id": 1,
+                    "task_id": null,
+                    "space_id": 5,
+                    "tenant_id": 1,
+                    "actor_id": 7,
+                    "at": "2026-09-24T12:00:00+00:00"
+                },
+                {
+                    "id": 2,
+                    "task_id": null,
+                    "space_id": 6,
+                    "tenant_id": 1,
+                    "actor_id": 7,
+                    "at": "2026-09-24T11:59:00+00:00"
+                },
+                {
+                    "id": 3,
+                    "task_id": null,
+                    "space_id": 5,
+                    "tenant_id": 1,
+                    "actor_id": 7,
+                    "at": "2026-09-24T11:58:00+00:00"
+                }
+            ],
+            "bundles": [
+                [
+                    1,
+                    3
+                ],
+                [
+                    2
+                ]
+            ]
+        },
+        {
+            "name": "workspace rows are keyed by their workspace",
+            "rows": [
+                {
+                    "id": 1,
+                    "task_id": null,
+                    "space_id": null,
+                    "tenant_id": 1,
+                    "actor_id": 7,
+                    "at": "2026-09-24T12:00:00+00:00"
+                },
+                {
+                    "id": 2,
+                    "task_id": null,
+                    "space_id": null,
+                    "tenant_id": 2,
+                    "actor_id": 7,
+                    "at": "2026-09-24T11:59:00+00:00"
+                },
+                {
+                    "id": 3,
+                    "task_id": null,
+                    "space_id": null,
+                    "tenant_id": 1,
+                    "actor_id": 7,
+                    "at": "2026-09-24T11:58:00+00:00"
+                }
+            ],
+            "bundles": [
+                [
+                    1,
+                    3
+                ],
+                [
+                    2
+                ]
+            ]
+        },
+        {
+            "name": "no actor is actor 0",
+            "rows": [
+                {
+                    "id": 1,
+                    "task_id": 10,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": null,
+                    "at": "2026-09-24T12:00:00+00:00"
+                },
+                {
+                    "id": 2,
+                    "task_id": 10,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": null,
+                    "at": "2026-09-24T11:59:00+00:00"
+                },
+                {
+                    "id": 3,
+                    "task_id": 10,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 7,
+                    "at": "2026-09-24T11:58:00+00:00"
+                }
+            ],
+            "bundles": [
+                [
+                    1,
+                    2
+                ],
+                [
+                    3
+                ]
+            ]
+        }
+    ],
+    "unseen": [
+        {
+            "name": "three bundles of other people",
+            "rows": [
+                {
+                    "id": 1,
+                    "task_id": 10,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T12:00:00+00:00"
+                },
+                {
+                    "id": 2,
+                    "task_id": 10,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:59:00+00:00"
+                },
+                {
+                    "id": 3,
+                    "task_id": 11,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:58:30+00:00"
+                },
+                {
+                    "id": 4,
+                    "task_id": null,
+                    "space_id": 5,
+                    "tenant_id": 1,
+                    "actor_id": 9,
+                    "at": "2026-09-24T11:58:20+00:00"
+                }
+            ],
+            "since": "2026-09-24T11:00:00+00:00",
+            "reader": 7,
+            "count": 3
+        },
+        {
+            "name": "the reader's own acts are not news",
+            "rows": [
+                {
+                    "id": 1,
+                    "task_id": 10,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 7,
+                    "at": "2026-09-24T12:00:00+00:00"
+                },
+                {
+                    "id": 2,
+                    "task_id": 11,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:59:00+00:00"
+                }
+            ],
+            "since": "2026-09-24T11:00:00+00:00",
+            "reader": 7,
+            "count": 1
+        },
+        {
+            "name": "only what is after the mark",
+            "rows": [
+                {
+                    "id": 1,
+                    "task_id": 10,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T12:00:00+00:00"
+                },
+                {
+                    "id": 2,
+                    "task_id": 11,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T10:00:00+00:00"
+                }
+            ],
+            "since": "2026-09-24T11:00:00+00:00",
+            "reader": 7,
+            "count": 1
+        },
+        {
+            "name": "ten bundles say the cap",
+            "rows": [
+                {
+                    "id": 1,
+                    "task_id": 101,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:59:50+00:00"
+                },
+                {
+                    "id": 2,
+                    "task_id": 102,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:59:40+00:00"
+                },
+                {
+                    "id": 3,
+                    "task_id": 103,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:59:30+00:00"
+                },
+                {
+                    "id": 4,
+                    "task_id": 104,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:59:20+00:00"
+                },
+                {
+                    "id": 5,
+                    "task_id": 105,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:59:10+00:00"
+                },
+                {
+                    "id": 6,
+                    "task_id": 106,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:59:00+00:00"
+                },
+                {
+                    "id": 7,
+                    "task_id": 107,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:58:50+00:00"
+                },
+                {
+                    "id": 8,
+                    "task_id": 108,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:58:40+00:00"
+                },
+                {
+                    "id": 9,
+                    "task_id": 109,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:58:30+00:00"
+                },
+                {
+                    "id": 10,
+                    "task_id": 110,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:58:20+00:00"
+                }
+            ],
+            "since": "2026-09-24T11:00:00+00:00",
+            "reader": 7,
+            "count": 9
+        },
+        {
+            "name": "a full over-fetch says the cap however it bundles",
+            "rows": [
+                {
+                    "id": 1,
+                    "task_id": 101,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:59:50+00:00"
+                },
+                {
+                    "id": 2,
+                    "task_id": 102,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:59:40+00:00"
+                },
+                {
+                    "id": 3,
+                    "task_id": 103,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:59:30+00:00"
+                },
+                {
+                    "id": 4,
+                    "task_id": 104,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:59:20+00:00"
+                },
+                {
+                    "id": 5,
+                    "task_id": 105,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:59:10+00:00"
+                },
+                {
+                    "id": 6,
+                    "task_id": 106,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:59:00+00:00"
+                },
+                {
+                    "id": 7,
+                    "task_id": 107,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:58:50+00:00"
+                },
+                {
+                    "id": 8,
+                    "task_id": 108,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:58:40+00:00"
+                },
+                {
+                    "id": 9,
+                    "task_id": 109,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:58:30+00:00"
+                },
+                {
+                    "id": 10,
+                    "task_id": 110,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:58:20+00:00"
+                },
+                {
+                    "id": 11,
+                    "task_id": 111,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:58:10+00:00"
+                },
+                {
+                    "id": 12,
+                    "task_id": 112,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:58:00+00:00"
+                },
+                {
+                    "id": 13,
+                    "task_id": 113,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:57:50+00:00"
+                },
+                {
+                    "id": 14,
+                    "task_id": 114,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:57:40+00:00"
+                },
+                {
+                    "id": 15,
+                    "task_id": 115,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:57:30+00:00"
+                },
+                {
+                    "id": 16,
+                    "task_id": 116,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:57:20+00:00"
+                },
+                {
+                    "id": 17,
+                    "task_id": 117,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:57:10+00:00"
+                },
+                {
+                    "id": 18,
+                    "task_id": 118,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:57:00+00:00"
+                },
+                {
+                    "id": 19,
+                    "task_id": 119,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:56:50+00:00"
+                },
+                {
+                    "id": 20,
+                    "task_id": 120,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:56:40+00:00"
+                },
+                {
+                    "id": 21,
+                    "task_id": 121,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:56:30+00:00"
+                },
+                {
+                    "id": 22,
+                    "task_id": 122,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:56:20+00:00"
+                },
+                {
+                    "id": 23,
+                    "task_id": 123,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:56:10+00:00"
+                },
+                {
+                    "id": 24,
+                    "task_id": 124,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:56:00+00:00"
+                },
+                {
+                    "id": 25,
+                    "task_id": 125,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:55:50+00:00"
+                },
+                {
+                    "id": 26,
+                    "task_id": 126,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:55:40+00:00"
+                },
+                {
+                    "id": 27,
+                    "task_id": 127,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:55:30+00:00"
+                },
+                {
+                    "id": 28,
+                    "task_id": 128,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:55:20+00:00"
+                },
+                {
+                    "id": 29,
+                    "task_id": 129,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:55:10+00:00"
+                },
+                {
+                    "id": 30,
+                    "task_id": 130,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:55:00+00:00"
+                },
+                {
+                    "id": 31,
+                    "task_id": 131,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:54:50+00:00"
+                },
+                {
+                    "id": 32,
+                    "task_id": 132,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:54:40+00:00"
+                },
+                {
+                    "id": 33,
+                    "task_id": 133,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:54:30+00:00"
+                },
+                {
+                    "id": 34,
+                    "task_id": 134,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:54:20+00:00"
+                },
+                {
+                    "id": 35,
+                    "task_id": 135,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:54:10+00:00"
+                },
+                {
+                    "id": 36,
+                    "task_id": 136,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:54:00+00:00"
+                },
+                {
+                    "id": 37,
+                    "task_id": 137,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:53:50+00:00"
+                },
+                {
+                    "id": 38,
+                    "task_id": 138,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:53:40+00:00"
+                },
+                {
+                    "id": 39,
+                    "task_id": 139,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:53:30+00:00"
+                },
+                {
+                    "id": 40,
+                    "task_id": 140,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:53:20+00:00"
+                },
+                {
+                    "id": 41,
+                    "task_id": 141,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:53:10+00:00"
+                },
+                {
+                    "id": 42,
+                    "task_id": 142,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:53:00+00:00"
+                },
+                {
+                    "id": 43,
+                    "task_id": 143,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:52:50+00:00"
+                },
+                {
+                    "id": 44,
+                    "task_id": 144,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:52:40+00:00"
+                },
+                {
+                    "id": 45,
+                    "task_id": 145,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:52:30+00:00"
+                },
+                {
+                    "id": 46,
+                    "task_id": 146,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:52:20+00:00"
+                },
+                {
+                    "id": 47,
+                    "task_id": 147,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:52:10+00:00"
+                },
+                {
+                    "id": 48,
+                    "task_id": 148,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:52:00+00:00"
+                },
+                {
+                    "id": 49,
+                    "task_id": 149,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:51:50+00:00"
+                },
+                {
+                    "id": 50,
+                    "task_id": 150,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:51:40+00:00"
+                },
+                {
+                    "id": 51,
+                    "task_id": 151,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:51:30+00:00"
+                },
+                {
+                    "id": 52,
+                    "task_id": 152,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:51:20+00:00"
+                },
+                {
+                    "id": 53,
+                    "task_id": 153,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:51:10+00:00"
+                },
+                {
+                    "id": 54,
+                    "task_id": 154,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:51:00+00:00"
+                },
+                {
+                    "id": 55,
+                    "task_id": 155,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:50:50+00:00"
+                },
+                {
+                    "id": 56,
+                    "task_id": 156,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:50:40+00:00"
+                },
+                {
+                    "id": 57,
+                    "task_id": 157,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:50:30+00:00"
+                },
+                {
+                    "id": 58,
+                    "task_id": 158,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:50:20+00:00"
+                },
+                {
+                    "id": 59,
+                    "task_id": 159,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:50:10+00:00"
+                },
+                {
+                    "id": 60,
+                    "task_id": 160,
+                    "space_id": 1,
+                    "tenant_id": 1,
+                    "actor_id": 8,
+                    "at": "2026-09-24T11:50:00+00:00"
+                }
+            ],
+            "since": "2026-09-24T11:00:00+00:00",
+            "reader": 7,
+            "count": 9
+        }
+    ],
+    "headings": [
+        {
+            "day": "2026-09-24",
+            "today": "2026-09-24",
+            "heading": "today"
+        },
+        {
+            "day": "2026-09-23",
+            "today": "2026-09-24",
+            "heading": "yesterday"
+        },
+        {
+            "day": "2026-09-22",
+            "today": "2026-09-24",
+            "heading": "2026-09-22"
+        },
+        {
+            "day": "2026-02-28",
+            "today": "2026-03-01",
+            "heading": "yesterday"
+        },
+        {
+            "day": "2026-09-25",
+            "today": "2026-09-24",
+            "heading": "2026-09-25"
+        }
+    ]
+}

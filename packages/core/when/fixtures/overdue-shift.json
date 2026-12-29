@@ -1,0 +1,156 @@
+{
+    "generated_by": "App\\Services\\OverdueShift, piju",
+    "regenerate": "PIJU_WIRE_FIXTURES=packages/core/when/fixtures php vendor/bin/phpunit tests/Unit/Tasks/CaptureOverdueShiftFixtureTest.php",
+    "cases": [
+        {
+            "name": "the gaps are kept",
+            "due": {
+                "1": "2026-08-26",
+                "2": "2026-08-29",
+                "3": "2026-08-31"
+            },
+            "start": "2026-09-05",
+            "plan": {
+                "1": "2026-09-05",
+                "2": "2026-09-08",
+                "3": "2026-09-10"
+            },
+            "last_day": "2026-09-10"
+        },
+        {
+            "name": "two on the same day stay on the same day",
+            "due": {
+                "1": "2026-08-26",
+                "2": "2026-08-26",
+                "3": "2026-09-01"
+            },
+            "start": "2026-09-05",
+            "plan": {
+                "1": "2026-09-05",
+                "2": "2026-09-05",
+                "3": "2026-09-11"
+            },
+            "last_day": "2026-09-11"
+        },
+        {
+            "name": "the anchor is the earliest, not the first",
+            "due": {
+                "9": "2026-09-01",
+                "4": "2026-08-20",
+                "7": "2026-08-25"
+            },
+            "start": "2026-09-05",
+            "plan": {
+                "9": "2026-09-17",
+                "4": "2026-09-05",
+                "7": "2026-09-10"
+            },
+            "last_day": "2026-09-17"
+        },
+        {
+            "name": "a task already past the start is left alone",
+            "due": {
+                "1": "2026-09-05",
+                "2": "2026-09-20"
+            },
+            "start": "2026-09-05",
+            "plan": {},
+            "last_day": null
+        },
+        {
+            "name": "a task landing where it already is does not move",
+            "due": {
+                "1": "2026-09-05",
+                "2": "2026-09-08"
+            },
+            "start": "2026-09-05",
+            "plan": {},
+            "last_day": null
+        },
+        {
+            "name": "the span is preserved, not compressed",
+            "due": {
+                "1": "2026-07-25",
+                "2": "2026-08-15",
+                "3": "2026-09-04"
+            },
+            "start": "2026-09-05",
+            "plan": {
+                "1": "2026-09-05",
+                "2": "2026-09-26",
+                "3": "2026-10-16"
+            },
+            "last_day": "2026-10-16"
+        },
+        {
+            "name": "one task is the anchor and moves to the start",
+            "due": {
+                "1": "2026-08-01"
+            },
+            "start": "2026-09-05",
+            "plan": {
+                "1": "2026-09-05"
+            },
+            "last_day": "2026-09-05"
+        },
+        {
+            "name": "an unreadable date is dropped",
+            "due": {
+                "1": "2026-08-26",
+                "2": "not a date",
+                "3": ""
+            },
+            "start": "2026-09-05",
+            "plan": {
+                "1": "2026-09-05"
+            },
+            "last_day": "2026-09-05"
+        },
+        {
+            "name": "nothing at all",
+            "due": [],
+            "start": "2026-09-05",
+            "plan": {},
+            "last_day": null
+        },
+        {
+            "name": "across a month end",
+            "due": {
+                "1": "2026-02-27",
+                "2": "2026-03-02"
+            },
+            "start": "2026-03-01",
+            "plan": {
+                "1": "2026-03-01",
+                "2": "2026-03-04"
+            },
+            "last_day": "2026-03-04"
+        },
+        {
+            "name": "across a leap day",
+            "due": {
+                "1": "2028-02-27",
+                "2": "2028-03-02"
+            },
+            "start": "2028-02-28",
+            "plan": {
+                "1": "2028-02-28",
+                "2": "2028-03-03"
+            },
+            "last_day": "2028-03-03"
+        },
+        {
+            "name": "across a DST boundary in Europe",
+            "due": {
+                "1": "2026-03-27",
+                "2": "2026-03-31"
+            },
+            "start": "2026-03-28",
+            "plan": {
+                "1": "2026-03-28",
+                "2": "2026-04-01"
+            },
+            "last_day": "2026-04-01"
+        }
+    ]
+}

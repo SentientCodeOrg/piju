@@ -1,0 +1,16 @@
+{
+  "name": "b2-r5-ordered-to-bullet",
+  "chrome": "description",
+  "seed": "1. a\n2. b",
+  "steps": [
+    {
+      "select": "all"
+    },
+    {
+      "click": "[data-rich-do=\"insertUnorderedList\"]"
+    },
+    {
+      "blur": true
+    }
+  ]
+}

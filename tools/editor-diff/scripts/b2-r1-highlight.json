@@ -1,0 +1,22 @@
+{
+  "name": "b2-r1-highlight",
+  "chrome": "description",
+  "seed": "",
+  "steps": [
+    {
+      "focus": true
+    },
+    {
+      "type": "==h=="
+    },
+    {
+      "wait": 60
+    },
+    {
+      "type": " end"
+    },
+    {
+      "blur": true
+    }
+  ]
+}

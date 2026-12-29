@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-tray-notes"
+description = "Enables the tray_notes command without any pre-configured scope."
+commands.allow = ["tray_notes"]
+
+[[permission]]
+identifier = "deny-tray-notes"
+description = "Denies the tray_notes command without any pre-configured scope."
+commands.deny = ["tray_notes"]

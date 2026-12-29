@@ -1,0 +1,25 @@
+{
+  "name": "b3-button-twice",
+  "chrome": "description",
+  "seed": "a",
+  "steps": [
+    {
+      "select": "end"
+    },
+    {
+      "click": "[data-rich-do=\"checklist\"]"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "click": "[data-rich-do=\"checklist\"]"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "blur": true
+    }
+  ]
+}

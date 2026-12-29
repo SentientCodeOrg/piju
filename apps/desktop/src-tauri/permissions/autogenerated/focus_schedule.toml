@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-focus-schedule"
+description = "Enables the focus_schedule command without any pre-configured scope."
+commands.allow = ["focus_schedule"]
+
+[[permission]]
+identifier = "deny-focus-schedule"
+description = "Denies the focus_schedule command without any pre-configured scope."
+commands.deny = ["focus_schedule"]

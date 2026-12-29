@@ -1,0 +1,24 @@
+{
+    "captured_from": "piju:tests/Feature/CaptureWireFixturesTest.php",
+    "status": 200,
+    "headers": {
+        "X-Tenant-Id": "1"
+    },
+    "body": {
+        "success": true,
+        "workspaces": [
+            {
+                "id": 2,
+                "name": "Second Org",
+                "is_default": false,
+                "image": null
+            },
+            {
+                "id": 1,
+                "name": "Test Org",
+                "is_default": true,
+                "image": null
+            }
+        ]
+    }
+}

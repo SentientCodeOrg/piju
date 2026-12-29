@@ -1,0 +1,96 @@
+/*
+ * The footer: one row, the software first, the rights holder after it.
+ *
+ * ⚠️ MOVED OUT OF components/admin-footer.blade.php's OWN <style>, because
+ * the footer is drawn twice on a React page — once by Blade as the first
+ * paint, once by the React shell — and the Blade copy, <style> and all, is
+ * cleared the moment React mounts. A stylesheet loaded from the head outlives
+ * both. The rules are the component's, unchanged; its notes stay with them.
+ */
+
+.page-footer {
+    margin-top: 30px;
+    /* One row of 10pt text — 20px of air either side was sized for two. */
+    padding: 12px 0;
+    background-color: var(--surface-2);
+    color: var(--ink-soft);
+    width: 100%;
+}
+
+.footer-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+/* The row itself. `flex-wrap` and not `nowrap`: on a 320px phone the two
+   lines together are wider than the screen, and wrapping them back into two
+   centred lines is the right answer there — it is the DESKTOP stack this
+   replaces, not the phone's. */
+.footer-bottom-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0 0.4rem;
+    text-align: center;
+}
+
+.footer-bottom-row p {
+    color: var(--muted);
+    font-size: 10pt;
+    margin: 0;
+}
+
+.footer-software {
+    margin: 0 !important;
+}
+
+/* ⚠️ THE SEPARATOR IS DRAWN BY THE COPYRIGHT, and only when something
+   precedes it. `.footer-software + .footer-copyright` is the whole guard:
+   an installation with no SOFTWARE_NAME renders the copyright alone and
+   this rule never matches, so there is no dash hanging in front of it.
+
+   ⚠️ AND IT GOES AWAY WHERE THE ROW WRAPS. A dash joining two halves of one
+   line becomes a dash LEADING the second line the moment the flex row
+   breaks. Measured: the pair is 490px wide at 10pt and .footer-content
+   spends 40px on padding, so it wraps under a 530px viewport. 540 is that
+   number with a little air — the breakpoint is the text's, not the 768px
+   the padding rule below uses. */
+.footer-software + .footer-copyright::before {
+    content: "-";
+    margin-right: 0.4rem;
+    color: var(--faint);
+}
+
+@media (max-width: 540px) {
+    .footer-software + .footer-copyright::before {
+        content: none;
+    }
+}
+
+.footer-slogan {
+    font-style: italic;
+}
+
+.footer-slogan::before {
+    content: " — ";
+    font-style: normal;
+}
+
+.external-link {
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+.external-link:hover {
+    color: var(--ink);
+    text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+    .page-footer {
+        padding: 15px 0;
+    }
+}

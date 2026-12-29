@@ -1,0 +1,35 @@
+{
+    "captured_from": "piju:tests/Feature/CaptureWireFixturesTest.php",
+    "status": 200,
+    "headers": {
+        "X-Tenant-Id": "1"
+    },
+    "body": {
+        "success": true,
+        "profile": {
+            "id": 1,
+            "name": "Owner",
+            "initials": "O",
+            "email": "owner@example.test",
+            "pendingEmail": null,
+            "timezone": null,
+            "timezone_auto": false,
+            "username": "owner",
+            "language": null,
+            "has_photo": false,
+            "has_password": false,
+            "since": null,
+            "languages": [
+                "en",
+                "es",
+                "it"
+            ],
+            "locale": "en",
+            "language_names": {
+                "en": "English",
+                "es": "Espa\u00f1ol",
+                "it": "Italiano"
+            }
+        }
+    }
+}

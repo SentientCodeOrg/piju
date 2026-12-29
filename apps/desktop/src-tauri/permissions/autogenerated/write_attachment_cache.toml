@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-write-attachment-cache"
+description = "Enables the write_attachment_cache command without any pre-configured scope."
+commands.allow = ["write_attachment_cache"]
+
+[[permission]]
+identifier = "deny-write-attachment-cache"
+description = "Denies the write_attachment_cache command without any pre-configured scope."
+commands.deny = ["write_attachment_cache"]

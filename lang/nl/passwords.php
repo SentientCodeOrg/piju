@@ -1,0 +1,25 @@
+<?php
+
+return array (
+  'forgot_title' => 'Wachtwoord vergeten',
+  'forgot_lead' => 'Geef ons het adres waarmee u zich aanmeldt, dan sturen wij u een link.',
+  'forgot_action' => 'Verzend de link',
+  'forgot_link' => 'Wachtwoord vergeten?',
+  'back_to_sign_in' => 'Terug naar inloggen',
+  'sent' => 'Als dat adres hier een account heeft, is er een link onderweg. Het is goed voor een uurtje.',
+  'reset_title' => 'Een nieuw wachtwoord',
+  'reset_lead' => 'Kies een nieuw wachtwoord voor dit account.',
+  'reset_action' => 'Stel het wachtwoord in',
+  'new_password' => 'Nieuw wachtwoord',
+  'confirm_password' => 'Bevestig het wachtwoord',
+  'reset_failed' => 'Die link is niet langer geldig. Vraag om een nieuwe.',
+  'reset_done' => 'Uw wachtwoord is ingesteld. Log ermee in.',
+  'mail_subject' => 'Reset uw :app-wachtwoord',
+  'mail_greeting' => 'Hallo',
+  'mail_intro' => 'Iemand heeft gevraagd om het wachtwoord voor dit account opnieuw in te stellen.',
+  'mail_intro_support' => 'Iemand die :app beheert, heeft namens u om deze link gevraagd, waarschijnlijk omdat u hem of haar om hulp heeft gevraagd om weer toegang te krijgen tot uw account.',
+  'mail_action' => 'Kies een nieuw wachtwoord',
+  'mail_expires' => 'De link werkt niet meer over :minutes minuten.',
+  'mail_ignore' => 'Als jij het niet was, is er niets gebeurd en zal er ook niets gebeuren. Je kunt dit negeren.',
+  'mail_ignore_support' => 'Als geen enkel ondersteuningsverzoek van u dit uitlegt, open dan de link niet, maar vertel het ons, want niemand zou u er een moeten sturen.',
+);

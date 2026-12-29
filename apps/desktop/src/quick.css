@@ -1,0 +1,43 @@
+@import './styles.css'; /* first, in this file: a JS import let the build load the shared sheet AFTER this one, and its rules won */
+/* The quick-add window (Q1, `quick.tsx`): the dialog IS the window, so no dimmed
+   page behind it and no card around it. Its pickers hang below it, inside. */
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--surface, #fff); }
+.app-modal-backdrop { padding: 0; background: transparent; }
+.app-modal { width: 100%; max-height: none; border-radius: 0; box-shadow: none; }
+
+/* ⌃⌥T (`quick.tsx`, owner 2026-09-24): a quick-entry card, not a sheet. The
+   window is sized to the card (and to any picker hanging below it), so the
+   page is only its margin: transparent, where the window is. Tokens repaint
+   it in dark mode as they do everywhere. */
+html.quick-task, html.quick-task body { background: transparent; }
+/* Until `quick.tsx` marks the page `quick-task` — never, if the script fails —
+   the window Rust shows anyway after two seconds is visibly not empty. */
+html:not(.quick-task) { background: #fff; }
+@media (prefers-color-scheme: dark) { html:not(.quick-task) { background: #1c1c1e; } }
+html.quick-task .app-modal-backdrop { position: absolute; inset: 0 0 auto 0; display: block; padding: 12px 14px 20px; }
+html.quick-task .app-modal {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+  cursor: default;
+}
+/* The grip: drawn in the card's own padding, so a press there is the card's
+   (`data-tauri-drag-region`) and drags the window. */
+html.quick-task .app-modal::before {
+  content: '';
+  display: block;
+  width: 36px;
+  height: 4px;
+  margin: 6px auto 2px;
+  border-radius: 2px;
+  background: var(--line-strong);
+}
+/* S3b: the files a Services "Add to PiJu" brought (`quick.tsx`'s `ServiceFiles`). */
+html.quick-task .quick-files { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; }
+html.quick-task .quick-files-label { color: var(--muted); }
+html.quick-task .quick-file { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; padding: 2px 4px 2px 8px; border: 1px solid var(--line); border-radius: 999px; }
+html.quick-task .quick-file-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.quick-task .quick-files button { border: 0; background: none; color: inherit; cursor: pointer; padding: 0 4px; font: inherit; }
+html.quick-task .quick-files-all { text-decoration: underline; }

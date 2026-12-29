@@ -1,0 +1,88 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   A SECTION — the account, the workspace, the product — drawn full-screen.
+
+   `body.tasks-section` is written by app/layouts/admin.blade.php on every
+   page that declares a `sectionNav`, and components/section-sidebar.blade.php
+   stands in the app rail's place on those pages. The rail's own stylesheet
+   (app-sidebar.css) does the geometry, the colours and the collapse; this
+   file says only what a section does differently.
+
+   ⚠️ THE STRIPS ARE THE PHONE'S. Every section still draws its horizontal
+   tabs under the app bar — the workspace strip with its picker, or the app
+   bar's own sub-nav for the account and the product — because below 960px
+   app-sidebar.css hides every sidebar and the strip is all the navigation
+   there is. Above the breakpoint the sidebar is on screen and the same tabs
+   twice would be the same tabs twice, so the strip goes. The rule is on the
+   width and not on the section, so the two surfaces can never both be shown
+   or both be hidden.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@media (min-width: 960px) {
+    body.tasks-section .tasks-workspace-bar,
+    body.tasks-section .tasks-subnav,
+    body.tasks-section .app-bar-nav { display: none; }
+}
+
+/* ── The way out, on a phone.
+   ────────────────────────────────────────────────────────────────────────
+   The sidebar's first row is the back link, and the sidebar is not there on a
+   phone; this is the same row, above the app bar, shown only where the
+   sidebar is not. A section has no bottom bar either — those four thumb
+   slots are the work surface's — so the shell's reservation for one is
+   given back. */
+.tasks-section-backbar { display: none; }
+
+@media (max-width: 959px) {
+    .tasks-section-backbar {
+        display: flex;
+        align-items: center;
+        gap: .55rem;
+        padding: .55rem 1rem;
+        font-size: .85rem;
+        font-weight: 600;
+        color: var(--ink-soft);
+        background: var(--surface);
+        border-bottom: 1px solid var(--line);
+        text-decoration: none;
+    }
+
+    .tasks-section-backbar:hover { color: var(--ink); text-decoration: none; }
+
+    body.tasks-section .app-shell { padding-bottom: 0; }
+    body.tasks-section .app-shell .page-footer { padding-bottom: 15px; }
+}
+
+/* ── The sidebar's own rows.
+   ────────────────────────────────────────────────────────────────────────
+   Everything here is a row the rail already knows how to draw; these are the
+   distances between the groups, which the rail never had. */
+.tasks-section-sidebar .tasks-section-back { color: var(--rail-ink-idle); }
+
+.tasks-section-sidebar .tasks-section-title { margin-top: .75rem; }
+
+.tasks-section-sidebar nav > .app-sidebar-menu + .app-sidebar-menu { margin-top: .6rem; }
+
+/* The workspace picker, in a 238px column: the label above, the select the
+   width of the column, Show under it as a link. On a phone the same form is
+   in the strip, laid out by workspace.css. */
+.tasks-section-sidebar .tasks-section-picker { padding: .1rem .75rem .35rem; }
+
+.tasks-section-sidebar .tasks-section-picker .tasks-workspace-picker {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: .3rem;
+    margin: 0;
+}
+
+.tasks-section-sidebar .tasks-section-picker select {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+}
+
+.tasks-section-sidebar .tasks-section-picker button[type="submit"] {
+    align-self: flex-start;
+    padding: 0;
+    font-size: .78rem;
+}

@@ -1,0 +1,20 @@
+{
+  "name": "b7-blocks-template",
+  "template": true,
+  "about": "Copy to b7-blocks-<row>.json, drop \"template\", and make it one §3 row: K3: ⌘⇧↓ moves the block in note chrome.",
+  "seed": "one\n\ntwo",
+  "chrome": "note",
+  "steps": [
+    {
+      "select": {
+        "text": "one"
+      }
+    },
+    {
+      "key": "ControlOrMeta+Shift+ArrowDown"
+    },
+    {
+      "blur": true
+    }
+  ]
+}

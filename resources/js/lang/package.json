@@ -1,0 +1,4 @@
+{
+    "_comment": "This directory is the ONE part of resources/js that is genuinely ESM, so it opts back out of the \"type\": \"commonjs\" pin its parent carries. That pin exists because every other file here is a browser IIFE whose UMD tail needs top-level `this`, and whose module.exports seam the Node tests read. These files have neither: store.js is a real module with real named exports, and the generated {locale}.js files are real modules that import it. Rollup parses source and would treat them as modules either way; this is only so Node agrees, which is what lets a test import the store directly instead of asserting on its text.",
+    "type": "module"
+}

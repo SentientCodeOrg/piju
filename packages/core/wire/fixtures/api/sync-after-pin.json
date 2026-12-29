@@ -1,0 +1,294 @@
+{
+    "captured_from": "piju:tests/Feature/CaptureWireFixturesTest.php",
+    "status": 200,
+    "headers": {
+        "X-Tenant-Id": "1"
+    },
+    "body": {
+        "cursor": "eyJ2IjoxLCJ0IjoxLCJzIjpbMV0sIm0iOnsic3BhY2UiOlsiMjAyNi0wOS0yNFQwODoyNjo1NyswMDowMCIsWzFdXSwic2VjdGlvbiI6WyIyMDI2LTA5LTI0VDA4OjI2OjU3KzAwOjAwIixbMSwyXV0sInRhc2siOlsiMjAyNi0wOS0yNFQwODoyNjo1NyswMDowMCIsW11dLCJoYWJpdHMiOlsiMWE2NDFhMDJhMGFhIixbXV19LCJpIjoiMjAyNi0wOS0yNFQwODoyNjo1OCswMDowMCJ9",
+        "reset": true,
+        "more": false,
+        "spaces": [
+            {
+                "id": 1,
+                "name": "Gala",
+                "color": null,
+                "icon": "fas fa-table-columns",
+                "icon_emoji": null,
+                "icon_url": null,
+                "visibility": "private",
+                "archived_at": null,
+                "updated_at": "2026-09-24T08:26:57+00:00"
+            }
+        ],
+        "sections": [
+            {
+                "id": 1,
+                "space_id": 1,
+                "name": "To do",
+                "rank": "i",
+                "is_done_section": false,
+                "wip_limit": null,
+                "color": null,
+                "description": null,
+                "updated_at": "2026-09-24T08:26:57+00:00"
+            },
+            {
+                "id": 2,
+                "space_id": 1,
+                "name": "Done",
+                "rank": "j",
+                "is_done_section": false,
+                "wip_limit": null,
+                "color": null,
+                "description": null,
+                "updated_at": "2026-09-24T08:26:57+00:00"
+            }
+        ],
+        "tasks": [
+            {
+                "id": 2,
+                "space_id": 1,
+                "parent_task_id": null,
+                "title": "Second",
+                "description": null,
+                "client_token": null,
+                "type": "task",
+                "assigned_to": null,
+                "start_date": null,
+                "due_date": null,
+                "due_time": null,
+                "duration_minutes": null,
+                "reminder_offset_minutes": null,
+                "priority": "medium",
+                "completed_at": null,
+                "updated_at": "2026-09-24T08:26:57+00:00",
+                "recurrence": null,
+                "approval_status": null,
+                "created_at": 1790238417
+            },
+            {
+                "id": 3,
+                "space_id": 1,
+                "parent_task_id": null,
+                "title": "Added after the cursor",
+                "description": null,
+                "client_token": null,
+                "type": "task",
+                "assigned_to": null,
+                "start_date": null,
+                "due_date": null,
+                "due_time": null,
+                "duration_minutes": null,
+                "reminder_offset_minutes": null,
+                "priority": "medium",
+                "completed_at": null,
+                "updated_at": "2026-09-24T08:26:57+00:00",
+                "recurrence": null,
+                "approval_status": null,
+                "created_at": 1790238417
+            },
+            {
+                "id": 1,
+                "space_id": 1,
+                "parent_task_id": null,
+                "title": "Seed",
+                "description": null,
+                "client_token": null,
+                "type": "task",
+                "assigned_to": null,
+                "start_date": null,
+                "due_date": null,
+                "due_time": null,
+                "duration_minutes": null,
+                "reminder_offset_minutes": null,
+                "priority": "medium",
+                "completed_at": "2026-09-24T08:26:58+00:00",
+                "updated_at": "2026-09-24T08:26:58+00:00",
+                "recurrence": null,
+                "approval_status": null,
+                "created_at": 1790238417
+            },
+            {
+                "id": 4,
+                "space_id": 1,
+                "parent_task_id": null,
+                "title": "From the phone",
+                "description": null,
+                "client_token": "tok-fixture-1",
+                "type": "task",
+                "assigned_to": null,
+                "start_date": null,
+                "due_date": null,
+                "due_time": null,
+                "duration_minutes": null,
+                "reminder_offset_minutes": null,
+                "priority": "medium",
+                "completed_at": "2026-09-24T08:26:58+00:00",
+                "updated_at": "2026-09-24T08:26:58+00:00",
+                "recurrence": null,
+                "approval_status": null,
+                "created_at": 1790238417
+            }
+        ],
+        "links": [
+            {
+                "task_id": 1,
+                "space_id": 1,
+                "section_id": null,
+                "rank": "i",
+                "is_home": true,
+                "is_listed": true
+            },
+            {
+                "task_id": 2,
+                "space_id": 1,
+                "section_id": null,
+                "rank": "j",
+                "is_home": true,
+                "is_listed": true
+            },
+            {
+                "task_id": 3,
+                "space_id": 1,
+                "section_id": null,
+                "rank": "k",
+                "is_home": true,
+                "is_listed": true
+            },
+            {
+                "task_id": 4,
+                "space_id": 1,
+                "section_id": null,
+                "rank": "l",
+                "is_home": true,
+                "is_listed": true
+            }
+        ],
+        "labels": [
+            {
+                "id": 1,
+                "space_id": 1,
+                "name": "Urgent",
+                "color": "#ff0000"
+            }
+        ],
+        "pins": [
+            {
+                "space_id": 1,
+                "rank": "i"
+            }
+        ],
+        "personal_space_id": null,
+        "space_roles": [
+            {
+                "space_id": 1,
+                "role": "owner"
+            }
+        ],
+        "notes": [],
+        "note_folders": [],
+        "attachments": [
+            {
+                "id": 1,
+                "task_id": 1,
+                "comment_id": null,
+                "filename": "receipt.pdf",
+                "original_name": "receipt.pdf",
+                "mime_type": "application/pdf",
+                "size_bytes": 12288,
+                "created_at": "2026-09-24T08:26:58+00:00",
+                "viewer_can_delete": true
+            }
+        ],
+        "comments": [],
+        "saved_views": [],
+        "label_links": [],
+        "dependencies": [],
+        "followers": [
+            {
+                "task_id": 1,
+                "user_id": 1
+            },
+            {
+                "task_id": 2,
+                "user_id": 1
+            },
+            {
+                "task_id": 3,
+                "user_id": 1
+            },
+            {
+                "task_id": 4,
+                "user_id": 1
+            }
+        ],
+        "field_definitions": [],
+        "field_values": [],
+        "time_entries": [],
+        "tombstones": {
+            "space": [],
+            "section": [],
+            "task": [],
+            "note": [],
+            "comment": [],
+            "time_entry": []
+        },
+        "blocks": [],
+        "home_cards": {
+            "stacks": [
+                [
+                    "today_plan",
+                    "badges"
+                ],
+                [
+                    "approvals",
+                    "assigned",
+                    "mentions",
+                    "blocked"
+                ],
+                [
+                    "notes",
+                    "files"
+                ],
+                [
+                    "space1"
+                ]
+            ],
+            "stock": [
+                [
+                    "today_plan",
+                    "badges"
+                ],
+                [
+                    "approvals",
+                    "assigned",
+                    "mentions",
+                    "blocked"
+                ],
+                [
+                    "notes",
+                    "files"
+                ],
+                [
+                    "space1"
+                ]
+            ]
+        },
+        "focus_preferences": {
+            "focus_minutes": 25,
+            "break_minutes": 5,
+            "log_time": false,
+            "chosen": false,
+            "default_focus_minutes": 25,
+            "default_break_minutes": 5
+        },
+        "habits": {
+            "from": "2026-08-13",
+            "enabled": true,
+            "rows": []
+        },
+        "mine_links": [],
+        "mine_label_task": []
+    }
+}

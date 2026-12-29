@@ -1,0 +1,16 @@
+{
+  "name": "b2-r5-checklist-off",
+  "chrome": "description",
+  "seed": "- [x] a\n- [ ] b",
+  "steps": [
+    {
+      "select": "all"
+    },
+    {
+      "click": "[data-rich-do=\"insertUnorderedList\"]"
+    },
+    {
+      "blur": true
+    }
+  ]
+}

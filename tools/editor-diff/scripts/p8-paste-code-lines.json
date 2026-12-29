@@ -1,0 +1,21 @@
+{
+  "name": "p8-paste-code-lines",
+  "chrome": "description",
+  "seed": "```\nconst a = 1;\n```",
+  "steps": [
+    {
+      "select": "end"
+    },
+    {
+      "paste": {
+        "text": "- one\n- **two**"
+      }
+    },
+    {
+      "wait": 300
+    },
+    {
+      "blur": true
+    }
+  ]
+}

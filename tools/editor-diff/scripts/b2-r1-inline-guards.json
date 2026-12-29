@@ -1,0 +1,31 @@
+{
+  "name": "b2-r1-inline-guards",
+  "chrome": "description",
+  "seed": "",
+  "steps": [
+    {
+      "focus": true
+    },
+    {
+      "type": "i++ then j++"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "type": " and 2*3*4"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "type": " and a==b then c==d"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "blur": true
+    }
+  ]
+}

@@ -1,0 +1,2453 @@
+/* ============================================================================
+   My tasks and a space's work views — the rules the web and the desktop
+   window share: the view switch, the `.tasks-toolbar` row and its pickers,
+   the search box, the list's column caps and drag marks, the date cell's
+   gates, and the calendar, agenda and timeline twins.
+
+   ⚠️ ONE COPY. `resources/css/app.css` and `apps/desktop/src/styles.css` both
+   @import this file, and neither repeats one of its selectors
+   (`tests/Feature/MineStylesLiveInOneFileTest.php`). A rule keyed on web-only
+   chrome stays in app.css; a desktop-only override stays in styles.css under
+   a selector of its own.
+
+   ⚠️ IT SITS AT THE TOP OF THE WEB CASCADE — an @import precedes every rule —
+   so a rule here loses every tie to an equal-weight app.css rule it used to
+   follow. Each one was checked for such a tie when it moved (2026-09-26); the
+   engine's generic drag marks (`.is-dragging`, `.is-drag-held`, the ghost)
+   stayed in app.css because they had one, and app.css restates two of this
+   file's rules at their old spot: the row cursor's inset bar
+   (`[data-task-row]…is-cursor`/`.is-open`) for Home's list, and the panel
+   surface for the DOM panels. Moving a rule here means repeating that check.
+   ========================================================================== */
+
+/* --------------------------------------------------------- Segmented toggle */
+/* ⚠️ THE VIEW SWITCH, AND IT WENT MISSING FOR ONE DEPLOY. `.tasks-sort-inline`
+   — Overview's order pills — shared this block, because two things meant to
+   look identical are two things that drift apart when written twice. When the
+   front page stopped having an order to choose, the deletion took the whole
+   block rather than the half that had become dead, and the tabs on every board,
+   on My tasks, on Files and on Notes came out as bare blue links.
+   `.tasks-segmented` is the survivor; the joint comment went with the other. */
+.tasks-segmented {
+    display: inline-flex;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 2px;
+    gap: 2px;
+}
+
+.tasks-segmented a {
+    font-size: .78rem;
+    font-weight: 700;
+    color: var(--muted);
+    padding: .35rem .8rem;
+    border-radius: 7px;
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    transition: background .15s ease, color .15s ease;
+}
+
+.tasks-segmented a:hover { color: var(--ink-soft); }
+
+.tasks-segmented a.active {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--shadow-sm);
+}
+
+/* ⚠️ THE SAME FIVE RULES AGAIN, KEYED BY ATTRIBUTE, FOR THE REACT BOARD —
+   work surfaces page 11 stage 3, 2026-09-10. Not a duplicate anybody forgot to
+   fold into the block above: the two cannot be one selector list, because the
+   React board cannot carry the class the block above matches on.
+
+   `packages/ui/primitives.tsx` exposes NO `className` on `View`, `Text` or
+   `Pressable` — checked, not assumed; the word does not appear in the file —
+   because a Tier A view has to draw on React Native too, where there is no
+   such thing. What it does expose is `dataSet`, which react-native-web writes
+   out as real `data-*` attributes. So `resources/js/ui/app/mine/MineBoardView.tsx`
+   marks its scope `data-mine-board-scope` and every fact on a card
+   `data-fact="…"`, exactly the vocabulary `card.blade.php` already writes
+   beside its classes — and these rules are what make the reader's own choice
+   reach a React card.
+
+   ⚠️ AND IT MATTERS THAT THIS IS CSS AND NOT A PROP. `card.blade.php:268-282`'s
+   whole point is that every fact is in the markup and the switch is one
+   attribute on the scope: "ticking a box costs no round trip". Handing
+   `cardDetails` down to every card instead would re-render three hundred cards
+   to hide a chip, and would take the facts a task has no answer for out of the
+   DOM — which is also what the task drawer patches in place. One attribute, one
+   rule per fact, both boards. */
+[data-mine-board-scope]:not([data-details~="due"]) [data-fact="due"],
+[data-mine-board-scope]:not([data-details~="assignee"]) [data-fact="assignee"],
+[data-mine-board-scope]:not([data-details~="labels"]) [data-fact="labels"],
+[data-mine-board-scope]:not([data-details~="priority"]) [data-fact="priority"],
+[data-mine-board-scope]:not([data-details~="fields"]) [data-fact="fields"],
+/* Grouped by it: the lane names the answer, so the card need not. Due and
+   labels stay — a due lane is a bucket, and a card can carry several labels.
+   A `field.N` group is dropped from `DetailFieldStyles` by the host instead. */
+[data-mine-board-scope][data-grouped-by="assignee"] [data-fact="assignee"],
+[data-mine-board-scope][data-grouped-by="priority"] [data-fact="priority"] {
+    display: none !important;
+}
+
+.tasks-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: .25rem;
+    font-size: .69rem;
+    font-weight: 700;
+    line-height: 1.6;
+    padding: .05rem .42rem;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    color: var(--muted);
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tasks-chip--urgent { background: var(--brick-tint); border-color: transparent; color: var(--brick); }
+
+.tasks-chip--high   { background: var(--gold-tint);  border-color: transparent; color: var(--gold); }
+
+/* ------------------------------------------------------------ Space cards   */
+.tasks-team-heading {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    font-size: .7rem;
+    font-weight: 800;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--faint);
+    margin: 1.9rem 0 .8rem;
+}
+
+.tasks-team-heading::after {
+    content: '';
+    flex: 1 1 auto;
+    height: 1px;
+    background: var(--line);
+}
+
+.tasks-undated {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: .9rem 1rem;
+    box-shadow: var(--shadow-sm);
+}
+
+.tasks-undated .tasks-calendar-item { max-width: 20rem; }
+
+/* ── The React agenda's fold ROLLS, and this is the only place it can.
+
+   Blade animates one number: `--window-start` is a REGISTERED custom property
+   (`@property` far above, `syntax: '<number>'`) purely so a transition on it
+   interpolates instead of snapping, and every block's `top` is a `calc()`
+   against it. Unfolding the early hours therefore re-places all of them by
+   moving a single shared origin, while the rows grow on the same 260ms — which
+   is why the blocks never appear to travel across a grid that is still opening.
+
+   ⚠️ TIER A COMPUTES `top` IN JAVASCRIPT, so nothing reads `--window-start`
+   any more and there is nothing to interpolate. `@piju/ui`'s style guard also
+   REFUSES `transition` in a Tier A style — React Native animates with
+   `Animated`, never in `style` — so the component cannot ask for this itself.
+   It disclosed the snap rather than half-building it, which was right; the
+   stylesheet is where the web half belongs, exactly as it is for `:hover` and
+   the drop-target states.
+
+   ⚠️ AND IT IS GATED ON A TRANSIENT MARKER, NOT LEFT ON. Blade transitions the
+   shared ORIGIN, never each block's own position, so a drag — which rewrites
+   one block's `--start` every frame — is unaffected. A bare
+   `transition: top` on the block would smear every frame of every drag into a
+   260ms lag. The host sets `data-mine-agenda-folding` for the length of the
+   roll and clears it, so only a fold animates. */
+[data-mine-agenda-folding] [data-mine-agenda-block],
+[data-mine-agenda-folding] [data-mine-agenda-hour],
+[data-mine-agenda-folding] [data-mine-agenda-now] {
+    transition: top var(--agenda-fold-ms, 260ms) ease, height var(--agenda-fold-ms, 260ms) ease;
+}
+
+/* The same exemption the class-based fold already takes, for the same reason. */
+@media (prefers-reduced-motion: reduce) {
+    [data-mine-agenda-folding] [data-mine-agenda-block],
+    [data-mine-agenda-folding] [data-mine-agenda-hour],
+    [data-mine-agenda-folding] [data-mine-agenda-now] { transition: none; }
+}
+
+/* ⚠️ AND NEVER WHILE THE HOUR HEIGHT ITSELF IS CHANGING. Blade suppresses the
+   roll for the one frame the zoom rewrites `--agenda-hour` (`.is-zooming`,
+   far below) so a height change and a fold roll never run together; batch Z's
+   `data-mine-agenda-zooming` is the same signal on the React scope. */
+[data-mine-agenda-zooming] [data-mine-agenda-block],
+[data-mine-agenda-zooming] [data-mine-agenda-hour],
+[data-mine-agenda-zooming] [data-mine-agenda-now] { transition: none; }
+
+/* ── The React agenda's web-only half.
+
+   Tier A carries its own react-native-web styles, so this block holds ONLY
+   what a portable style cannot say: a pseudo-class, a media query, and the
+   two brief/snug rules whose Blade twins are themselves media-gated. Batch T
+   computes `isBrief`/`isSnug` from the live hour height and states the answer
+   as an attribute, which is the same split `.is-brief`/`.is-snug` already are
+   on the Blade side — the arithmetic in JavaScript, the consequence in CSS. */
+/* A block too short for its facts keeps its title and its clock, and loses the
+   rest — `app.css:2429-2431`'s twin. BRIEF_PX is 40, converted to minutes
+   against the CURRENT hour height, so it tracks the zoom rather than being a
+   fixed number of minutes. */
+[data-mine-agenda-block][data-mine-agenda-brief] [data-fact] { display: none; }
+
+/* ⚠️ AND THE DURATION SURVIVES BRIEF, which is the whole point of hiding the
+   rest — on a five-pixel block the length is exactly what a reader needs.
+   `app.css:2441`/`:2453-2465` say the same thing for the Blade chip. */
+[data-mine-agenda-block][data-mine-agenda-brief] [data-agenda-when],
+[data-mine-agenda-block][data-mine-agenda-brief] [data-agenda-at] { display: inline; }
+
+/* The grips: invisible until reached with a fine pointer, permanently present
+   on a coarse one. `app.css:2549-2556` is the Blade twin, and the pairing is
+   the point — a reveal-on-hover with no coarse counterpart is unreachable on
+   touch, which is a defect class this project has shipped before. */
+[data-mine-agenda-grip] { opacity: 0; transition: opacity .08s ease; cursor: ns-resize; }
+
+[data-mine-agenda-grip="top"] {
+    border-radius: 8px 8px 0 0;
+    background: linear-gradient(to top, transparent, var(--accent));
+}
+
+[data-mine-agenda-grip="bottom"] {
+    border-radius: 0 0 8px 8px;
+    background: linear-gradient(to bottom, transparent, var(--accent));
+}
+
+[data-mine-agenda-block]:hover [data-mine-agenda-grip],
+[data-mine-agenda-grip]:focus-visible { opacity: .55; }
+
+/* ⚠️ `!important`, AND THE REASON IS THE SAME ONE `app.css:22772` GIVES:
+   the value being overridden was written inline by a library. `MineAgendaBlock
+   .tsx` sets the grip's rest `opacity: 0` and `height: 8` in its own portable
+   style — which is right, and is what fixed a grip that used to sit visible at
+   .55 on a desktop — but a portable style has no `@media (pointer: coarse)`
+   branch, so the inline value won here too and a touch reader got an invisible
+   8px grip where Blade gives a .35, 16px one with dot marks. Measured at
+   390×844: React `opacity 0 / height 8px`, Blade `.35 / 16px`.
+
+   A REVEAL-ON-HOVER WITH NO COARSE COUNTERPART IS A CONTROL THAT DOES NOT
+   EXIST ON TOUCH, which is the defect class this file has already shipped
+   twice. */
+@media (pointer: coarse) {
+    [data-mine-agenda-grip] { opacity: .35 !important; height: 12px !important; }
+}
+
+@media (hover: none), (pointer: coarse) {
+    [data-mine-agenda-block] { touch-action: manipulation; -webkit-touch-callout: none; }
+    [data-mine-agenda-grip] { height: 16px !important; }
+
+    /* ⚠️ THE HEAD GRIP ONLY, AND ONLY ON A COARSE POINTER — `app.css:2735`.
+       HEAD_PX is 56, a DIFFERENT number from BRIEF_PX's 40; the CSS comment
+       beside the Blade rule records that an earlier version wrongly reused
+       brief here and cost 16px of thumb-target. The foot grip never goes. */
+    [data-mine-agenda-block][data-mine-agenda-snug] [data-mine-agenda-grip="top"] { display: none; }
+
+    /* ⚠️ AND THE GRIP SAYS WHICH AXIS IT MOVES ON. Three dots turned on their
+       side, `app.css:2878-2890`'s twin: a 3px dot with a sibling 6px either
+       way in `box-shadow`, which is one element rather than three. Without it
+       a coarse grip is a bare 16px of tint and reads as padding — which is
+       exactly how the parity review found it. */
+    [data-mine-agenda-grip]::before {
+        content: '';
+        position: absolute;
+        left: 50%;
+        bottom: 4px;
+        width: 3px;
+        height: 3px;
+        border-radius: 50%;
+        transform: translateX(-50%);
+        color: var(--accent-deep);
+        background: currentColor;
+        box-shadow: -6px 0 0 currentColor, 6px 0 0 currentColor;
+    }
+
+    /* ⚠️ THE HEAD'S DOTS SIT AT THE HEAD — `app.css:2898-2901` says why
+       `bottom: auto` is written out rather than left to the fixed height. */
+    [data-mine-agenda-grip="top"]::before { top: 4px; bottom: auto; }
+}
+
+/* Every drop target the agenda offers, in the one place they can say so.
+   `app.css:2805-2807` and `:1717-1721` are the Blade twins. */
+[data-mine-agenda-canvas].is-drop-target,
+[data-mine-agenda-band].is-drop-target { background: var(--accent-tint); }
+
+/* A fold that would close over occupied work is DISABLED, not silently
+   unresponsive — and this opacity is the whole visual for it
+   (`app.css:1928-1929`). */
+/* ⚠️ THE THING UNDER THE POINTER MUST BE THE GRID, NOT THE BLOCK BEING
+   DRAGGED. `agendaDrag.ts` hit-tests with `elementFromPoint` to decide which
+   canvas, band or pile a move has reached; without this the answer is always
+   the block riding under the cursor, and every drop lands where it started.
+   `[data-mine-cal-span-dragging]` is stage 4a's own precedent, and this marker
+   is set ONLY for the instant of each hit-test — never for a resize, which
+   never hit-tests at all. */
+[data-mine-agenda-dragging] [data-mine-agenda-block] { pointer-events: none; }
+
+[data-mine-agenda-fold]:disabled { opacity: .5; }
+
+[data-mine-agenda-fold]:disabled:hover { background: var(--surface-2); color: var(--faint); }
+
+/* ⚠️ THE BAND IS CAPPED IN `svh`, NEVER `dvh` — `app.css:2045-2051`. A `dvh`
+   cap re-measures while a phone's URL bar animates mid-scroll, so the band
+   would resize under a finger that is already dragging a chip out of it.
+   Batch T could not say this in a portable style and approximated it as a flat
+   192px; this restores the real clamp. */
+[data-mine-agenda-band] { max-height: var(--agenda-allday-max, clamp(6rem, 24svh, 12rem)); overflow-y: auto; }
+
+/* ⚠️ THE BAND PINS TO THE TOP OF THE SCROLLER, AND SO DOES THE DAYS HEAD.
+   `app.css:2113-2119` and `:2394-2400` are the Blade twins, and this is the
+   thing `[data-mine-agenda-scope]`'s `overflow: visible` at `:1818` exists to
+   keep working — the guard shipped without what it guards, so a reader who
+   scrolled to the afternoon lost the half of the day that has no time on it.
+   Measured before this rule: Blade held the band at top 150 while React's went
+   to −940.
+
+   ⚠️ AN OPAQUE BACKGROUND IS LOAD-BEARING, not decoration — a transparent
+   sticky element has the blocks sliding through it.
+
+   ⚠️ AND THE TWO z-indexes ARE ORDERED AGAINST EACH OTHER AND AGAINST THE
+   CANVAS: the band out-stacks the now-line (4) and a held block (5); the head
+   out-stacks the band, so a chip scrolling past has to go behind both. RNW
+   cannot express `position: sticky`, so both belong here rather than in a
+   portable style. */
+/* ⚠️ THE ROW STICKS, NOT THE BAND INSIDE IT, AND THIS COST A MEASUREMENT TO
+   LEARN. A sticky element is confined to its own PARENT's box: put it on
+   `[data-mine-agenda-band]` and the parent is a 128px react-native-web
+   wrapper, so the band held for 128px of a 2,769px scroll and then left with
+   everything else — measured top 142 before, −758 after a 900px scroll.
+   Blade's sticky element is the ROW (`.tasks-agenda-row.tasks-agenda-allday`),
+   whose parent is the 2,471px `.tasks-calendar`; `[data-mine-agenda-row]`'s
+   parent is the 2,725px scope, which is the same shape.
+
+   `:has()` is how the band's row is told from the grid's — the file already
+   uses it at `:2830` for the block that owns a ⋯. */
+[data-mine-agenda-row]:has([data-mine-agenda-band]) {
+    position: sticky;
+    top: 0;
+    z-index: 6;
+    border-bottom: 2px solid var(--line-strong);
+    background: var(--surface-2);
+}
+
+[data-mine-agenda-scope][data-mine-agenda-days] [data-mine-agenda-row]:has([data-mine-agenda-band]),
+[data-mine-agenda-dayhead] + [data-mine-agenda-row]:has([data-mine-agenda-band]) {
+    top: var(--agenda-dayhead-h, 34px);
+}
+
+[data-mine-agenda-dayhead] {
+    position: sticky;
+    top: 0;
+    z-index: 7;
+    height: var(--agenda-dayhead-h, 34px);
+    box-sizing: border-box;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface-2);
+}
+
+/* The band's own `+`: out of the way until wanted on a fine pointer, permanent
+   and thumb-sized on a coarse one. `app.css:3172-3205` is the Blade twin, and
+   the pairing is the same one the grips make above — a reveal-on-hover with no
+   coarse counterpart is a control that does not exist on touch. */
+[data-mine-agenda-add] { opacity: 0; transition: opacity .12s ease; }
+
+[data-mine-agenda-slot]:hover [data-mine-agenda-add],
+[data-mine-agenda-band]:hover [data-mine-agenda-add],
+[data-mine-agenda-add]:hover,
+[data-mine-agenda-add]:focus-visible { opacity: 1; }
+
+/* ⚠️ `!important` HERE FOR THE SAME REASON AS THE GRIPS ABOVE.
+   `MineAgendaBand.tsx` draws the `+` 22px square inline, matching
+   `app.css:3172-3177`'s fine-pointer size; `app.css:3199-3205`'s coarse branch
+   takes it to 28 with a larger glyph, and an inline width cannot be narrowed
+   to one pointer type. The opacity half of this rule already worked — nothing
+   sets that inline — which is why the control was reachable on touch but still
+   thumb-sized wrong. */
+@media (hover: none), (pointer: coarse) {
+    [data-mine-agenda-add] {
+        opacity: 1;
+        width: 28px !important;
+        height: 28px !important;
+        font-size: .75rem;
+    }
+}
+
+/* ⚠️ A BLOCK'S ⋯ IS THE ONLY VISIBLE WAY INTO ITS MENU — `web/menu/row.ts`:
+   a block has no drawer to reach the same acts from. `[data-row-menu]` hides
+   itself at `:19480` and is lifted only under `[data-task-row]`,
+   `[data-today-row]` and `[data-file-row]`; a block wrapper is none of the
+   three, so without this line the button is opacity 0 at rest, on hover AND on
+   a coarse pointer.
+
+   ⚠️ FULL OPACITY, NOT THE `.45` A LIST ROW GETS (`app.css:19605`).
+   `app.css:12581` puts `.tasks-agenda-block:hover .tasks-rowmenu` at `1`
+   deliberately, and `web/menu/row.ts` says why: "the ⋯ on a block is the
+   ONLY visible way into its menu — a block has no drawer to reach the same
+   acts from." A half-lit control is the wrong answer where it is the only one.
+   `app.css:2818`'s twin is the one below, which takes it away again on a brief
+   block, where there is no room for it beside the title. */
+[data-mine-agenda-block]:hover [data-row-menu],
+[data-mine-agenda-block]:focus-within [data-row-menu] { opacity: 1; }
+
+/* ⚠️ AND A CHIP'S ⋯ IS OUT OF FLOW, which is 24px of chip height, not a
+   detail. `app.css:3911-3918` is the Blade twin: `.tasks-calendar-item` is
+   `position: relative` and its ⋯ is absolute, pinned to the middle of the
+   right edge. React's sat in the chip's column flow, so a band chip measured
+   68px against Blade's 42 — a title of 15, a facts row of 22, and a 24px
+   button nobody could see (it is opacity 0 at rest) holding its own line.
+   The `padding-right` pair is the same rule's, and it is what keeps a long
+   title from running under the dots. */
+[data-mine-cal-chip]:has(> [data-row-menu]) { position: relative; }
+
+[data-mine-cal-chip] > [data-row-menu] {
+    position: absolute;
+    top: 50%;
+    right: 1px;
+    transform: translateY(-50%);
+}
+
+/* ⚠️ THE CHIP'S OWN GUTTER IS NOT HERE, AND CANNOT BE. `app.css:3919-3931`
+   pairs the absolute ⋯ above with `padding-right` on the chip — but
+   react-native-web writes `padding: 2.88px 5.6px` INLINE on every
+   `[data-mine-cal-chip]`, and an inline declaration beats a stylesheet. The
+   rule was written here first: selector matched, media query matched,
+   computed value stayed 5.6px, and the title ran 19.4px past the ⋯. It lives
+   in `MineCalendarChip.tsx`'s own `chipRowMenuGutter` style instead, where it
+   is also the right answer for a native target that has no `app.css` at all.
+
+   ⚠️ A BLOCK'S CHIP IS THE EXCEPTION, and it is here because it is the one
+   case a portable style cannot express: Blade reserves the gutter on a COARSE
+   pointer only (`app.css:2952-2953`, `:not(.is-brief)`), since a block's ⋯ is
+   opacity 0 until hover on a fine one and a block is wide enough not to need
+   the room. A portable style cannot ask what kind of pointer is present, so
+   the conditional half stays in CSS — with `!important`, which is what
+   `app.css:22772` says the keyword is for: "overriding a value a LIBRARY
+   wrote inline". The block's ⋯ is a child of the block WRAPPER, not of the
+   chip, so `MineCalendarChip`'s own gutter never covers this case. */
+/* ⚠️ AND THE FINE-POINTER GUTTER IS NARROWER — 26px, `app.css:3921`.
+   `MineCalendarChip.tsx` reserves the wider 34 as its portable base, because a
+   style that cannot ask what kind of pointer is present must answer with the
+   number a thumb needs. Here, where the question CAN be asked, Blade's own
+   pair is restored exactly: measured 34px against Blade's 26 before this rule.
+   `!important` for the reason given above — the value being overridden is one
+   react-native-web wrote inline. */
+@media (hover: hover) and (pointer: fine) {
+    [data-mine-cal-chip]:has(> [data-row-menu]) { padding-right: 26px !important; }
+}
+
+@media (hover: none), (pointer: coarse) {
+    [data-mine-agenda-block]:not([data-mine-agenda-brief]) [data-mine-cal-chip] {
+        padding-right: 34px !important;
+    }
+}
+
+@media (hover: none), (pointer: coarse) {
+    [data-mine-agenda-block] [data-row-menu] { opacity: 1; }
+    [data-mine-agenda-block][data-mine-agenda-brief] [data-row-menu] { display: none; }
+}
+
+/* A column, not a line: the title keeps its one line and its ellipsis, and
+   whatever facts the reader has asked for wrap underneath it. No `gap` here on
+   purpose — the facts row is present in the markup even when every fact in it
+   is switched off, and a gap would then be blank space above nothing. */
+.tasks-calendar-item {
+    display: flex;
+    flex-direction: column;
+    font-size: .7rem;
+    line-height: 1.35;
+    color: var(--ink-soft);
+    background: var(--surface-2);
+    border-left: 3px solid var(--lane-color, var(--accent));
+    border-radius: 5px;
+    padding: .18rem .35rem;
+    overflow: hidden;
+}
+
+.tasks-calendar-line {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tasks-calendar-item:hover { background: var(--accent-tint); color: var(--ink); }
+
+/* A chip that opens the drawer says so; the My Tasks calendar's chips are
+   anchors and get the cursor from being links. */
+.tasks-calendar-item[data-task-id] { cursor: pointer; }
+
+.tasks-calendar-item.is-done { text-decoration: line-through; color: var(--faint); }
+
+/* ------------------------------------------------------ filter & sort menus
+
+   Two popovers on one row, between the masthead and whichever view is showing —
+   on every view, because both apply to all of them and moving either one per
+   view would make it look like several different controls.
+
+   ⚠️ THIS WAS A BAR AND A STRIP OF PILLS, one under the other. Together they
+   were 242px and 44px of an 812px screen: a board's first task card began at
+   y=727, so the whole first screen was furniture. The bar even grew a fold to
+   answer that — rendered open, folded by script, with a count on the button so
+   a folded bar could still say what it was hiding — which is a popover with
+   extra steps, and it is a popover now.
+
+   ⚠️ TWO CONTROLS, NOT ONE PANEL. A filter decides WHICH tasks are on screen
+   and an order only where each one sits; a reader who has to hunt through one
+   to find the other is being told they are the same thing.
+
+   ⚠️ THE PANELS ARE `uk-dropdown`, which positions and toggles them. It is the
+   one dropdown mechanism in this product that is NOT inside the off-canvas and
+   therefore the one UIkit binds — the drawer's own menu had to be written by
+   hand for exactly that reason. See app.partials.calendar-nav for the other
+   one that works.
+*/
+/* ⚠️ THE GAP IS A CUSTOM PROPERTY BECAUSE SOMETHING HAS TO CANCEL IT. The
+   phone's open search puts the field and the ✕ that clears it on a line of
+   their own as two separate flex items, and the row's gap between them turns
+   one welded control into two with a squared edge facing each other across a
+   hole. The ✕ pulls itself back by exactly this much — and this row sets the
+   number three times, once per breakpoint, so a literal would be a number to
+   keep in step in two places. */
+.tasks-toolbar {
+    --toolbar-gap: .5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    /* ⚠️ FOR THE WRAPPED LINE ONLY, and it does nothing on the first one. The
+       view control takes `margin-right: auto`, which eats every pixel of free
+       space on the line it is on — so justify-content has none left to
+       distribute there and the switcher-left/cluster-right shape is untouched.
+       On a line the cluster has spilled ONTO there is no auto margin, and
+       without this the leftovers pack to the left: a lone search glyph at the
+       far edge of the row, under nothing, a screen away from the five controls
+       it belongs with. The rule and the picker panels take a 100% basis, so
+       they have no free space either and never move. */
+    justify-content: flex-end;
+    gap: var(--toolbar-gap);
+    margin: 0 0 1rem;
+}
+
+/* ⚠️ ONE LINE OF CONTROLS, A RULE, AND WHAT IS OPEN UNDER IT. Which view you
+   are in is a fact about the PAGE, so the tabs anchor the left of the line.
+   Everything that states or asks about what is on SCREEN — the view's own tool,
+   then the saved view, the filter, the order, the grouping and the search — is
+   a cluster against the right, and the panel one of them opens is a ROW
+   BENEATH THE RULE rather than a dropdown over the board.
+
+   ⚠️ AND THE CLUSTER IS READ FROM ITS OWN END. The five shared controls are
+   glyphs, in the order the questions nest — which arrangement, which rows,
+   under which heading, in which order — and the one control that is NOT on
+   every view leads them, wearing its word wherever the row is wide enough to
+   spend 70px on it. See the order: 2 rule below and the label rules further
+   down.
+
+   ⚠️ THE PANELS USED TO FLOAT, and what changed the shape is what the reader
+   does next. None of these is a menu you pick from once: a board is arranged
+   by opening a picker, LOOKING at the rows, and opening it again — and a panel
+   over the page covers the rows it is about, so every look costs a close and a
+   reopen. See toolbar-picker.js.
+
+   ⚠️ WHICH MEANS THE PICKERS STOP BEING BOXES. A panel cannot be on a
+   different flex line from its button while the two are one item, so
+   `display: contents` on the picker makes its button, its clear ✕ and its
+   panel three items of the TOOLBAR's own layout. The wrapper is still there
+   for selectors — `display: contents` is a layout rule, not a DOM one. Same
+   trick, and the same reason, as the search box's on a phone.
+
+   ⚠️ SCOPED BY :has(), not by a list of picker classes. It applies to exactly
+   the pickers that HAVE an inline panel, so a new one is wired by its markup
+   rather than by remembering to add it here — and the search box, whose field
+   opens IN the line rather than under it, is left a box.
+
+   ⚠️ A DIRECT CHILD, because the calendar's own bar wears .tasks-segmented too
+   and renders below this row — an unscoped rule would push its stepper across
+   the page as well.
+
+   ⚠️ NOW LIMITED TO THE OTHER TOOLBARS — Search, Files, Notes and Activity
+   (toolbar-popovers plan, `dev-docs/2026-09-26-toolbar-
+   popovers.md`, decision A, step 2). My tasks' own four pickers, and the
+   board's and calendar's details, carry `data-picker-anchor` and are excluded
+   below: they never join the band, open or shut — each is a
+   `position: relative` box of its own that anchors its panel, see the
+   "anchored popovers" block near the foot of this file. */
+.tasks-toolbar > .tasks-picker:has(> [data-picker-panel]):not([data-picker-anchor]) { display: contents; }
+
+/* ⚠️ THE TAB STRIP IS THE ONLY SHAPE OF THE VIEW CONTROL, at every width, web
+   and desktop (owner, 2026-09-29 — no "View ▾" dropdown). It never shrinks:
+   the toolbar wraps, so the cluster after it drops to a line of its own
+   instead of squeezing it. On a phone the words go and the icons stay — each
+   tab's `title` and its clipped (not hidden) span still name it. */
+.tasks-toolbar > .tasks-segmented { order: 1; margin-right: auto; }
+
+@media (max-width: 640px) {
+    [data-view-switch] .tasks-segmented-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+}
+
+/* ⚠️ THE VIEW'S OWN TOOL LEADS THE CLUSTER, and it is a different control on
+   each of the three views that has one: what a CARD says on the board, what a
+   CHIP says and which window on the calendar, the way into selection mode on
+   the list. Exactly one of the three is ever drawn, so they share one slot
+   rather than queue in three.
+
+   ⚠️ IT USED TO BE LAST, wedged between the grouping and the search, and
+   that is what this moves. Everything else in the cluster is on every view and
+   this is the one control that is not — so it was the one a reader had to hunt
+   for, at the far end of a line of glyphs that all looked the same on every
+   view. Nearest the tabs it is beside the answer it belongs to, and a reader
+   who changes view sees the thing that changed.
+
+   ⚠️ AND IT IS THE ONE SLOT THAT KEEPS ITS WORD, on a row wide enough to hold
+   it — see the label rules further down, and the 1200px they are gated on. The
+   rest of the cluster is glyphs because six words is a sentence to read past;
+   one word, on the control that will not be there on the next view, is what
+   makes it recognisable rather than something to press and find out.
+
+   ⚠️ AND THE BULK TOGGLE STOPS PUSHING. Its own `margin-left: auto` was what
+   pinned it to the far end while everything else was left-aligned; with the
+   cluster now at that end, a second auto margin would split the free space
+   between the two and leave the whole cluster stranded mid-row. It is at the
+   right edge because its neighbours are. */
+.tasks-toolbar > .tasks-detail-menu > .tasks-picker-btn,
+.tasks-toolbar > .tasks-card-detail-menu > .tasks-picker-btn,
+.tasks-toolbar > .tasks-bulk-toggle,
+/* ⚠️ AND THE TIMELINE'S ZOOM IS THE FOURTH OF THEM, which is what filled the
+   one view that had no tool of its own. It takes the slot as ONE item — the
+   pair of buttons is wrapped, so the row deals it a single place the way it
+   deals the other three, and a stepper cannot be split across a wrap with its
+   halves at either end of a line. */
+.tasks-toolbar > .tasks-zoom,
+/* ⚠️ AND THE CHART'S DETAIL SWITCH IS THE FIFTH, beside the zoom because the
+   two answer one question between them — how much of this row the chart gets.
+   Without a slot it fell to `order: 0` and drew to the LEFT of the tab strip,
+   which is the exact failure the note below records for "Plan my day": the tabs
+   are the one thing in this row that must not move, and a control that appears
+   on one view only would move them every time the reader switched. */
+.tasks-toolbar > [data-gantt-detail],
+.tasks-toolbar > [data-gantt-critical],
+/* ⚠️ AND "Plan my day" IS THE FIFTH, though it is a LINK rather than a tool.
+   It had no slot at all, so it fell to `order: 0` and drew to the LEFT of the
+   tab strip — and since it is on the calendar and no other view, the strip
+   moved sideways every time the reader changed view. The tabs are the one thing
+   in this row that must not move. Last in the markup, so within the shared slot
+   it lands after the window picker and the zoom: those two are about the screen
+   the reader is on, and this one leaves it. */
+.tasks-toolbar > .tasks-plan-open,
+/* ⚠️ AND THE REACT BOARD'S OWN SLOT IS THE SIXTH — work surfaces page 11 stage
+   3, 2026-09-10. Same slot, same `order: 2`, reached by attribute because a
+   Tier A view cannot carry a class: `packages/ui/primitives.tsx` exposes no
+   `className` at all, so `resources/js/web/app/mine/Toolbar.tsx` marks the slot
+   `data-mine-view-tool-slot` and `BoardHost` portals the Board-details picker
+   into it. Without this line the slot falls to `order: 0` and draws to the LEFT
+   of the tab strip — the exact failure the two notes above record for the
+   Gantt's detail switch and for "Plan my day", and the reason this rule exists
+   at all: the tabs are the one thing in this row that must not move.
+
+   ⚠️ THE NODE IS ALWAYS DRAWN, EMPTY OR NOT, and that is deliberate rather than
+   sloppy: a portal has to find its target, so a slot that only appeared once
+   something had been queued for it could never be filled by the portal meant to
+   fill it. It has no padding and no border, so an empty one costs a zero-width
+   flex item in a row that is already `gap`-spaced. Stage 6 fills the same slot
+   for the other three views. */
+.tasks-toolbar > [data-mine-view-tool-slot] {
+    order: 2;
+    margin-left: 0;
+    /* ⚠️ A ROW, BECAUSE THE SLOT HOLDS MORE THAN ONE THING. The board puts both
+       its own tool ("Board details") and its `?` hint through here, and a
+       react-native-web `View` is a BLOCK — so left alone the two stacked and the
+       `?` dropped onto a second line under the picker, which is a band of
+       toolbar the row never had. Blade keeps them on one line by giving each its
+       own slot (`order: 2` and `order: 8`, either side of the search box); until
+       stage 6 builds that search box there is nothing between them to separate,
+       so one slot laid out as a row is the same picture with one rule instead of
+       two. Revisit when stage 6 lands the rest of the cluster. */
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+}
+
+/* ── The stepper itself: two glyphs that behave as one control.
+   ────────────────────────────────────────────────────────────────────────
+   ⚠️ NO WORD, AND THE THREE IT SHARES A SLOT WITH ALL KEEP THEIRS. That is a
+   deliberate exception and the partial argues it: "Card details", the
+   calendar's window and "Select" are questions a reader cannot guess from a
+   shape, and a magnifier with a plus in it is not that kind of control. It is
+   also two targets by nature, and a word between them would be a third thing to
+   read in a row that is already six.
+
+   ⚠️ THE GAP IS SMALLER THAN THE ROW'S. The toolbar's own `--toolbar-gap` is
+   the distance between separate controls; these two are one, and at that
+   distance they read as two more glyphs in the cluster rather than as a pair
+   with a range between them. */
+.tasks-zoom {
+    display: inline-flex;
+    align-items: center;
+    gap: .1rem;
+}
+
+/* ⚠️ THE RANGE IS THE ONLY READOUT — see the partial. A disabled end is how
+   this says "no further", so it has to be legible as OFF and not as broken:
+   the tint goes and the glyph fades, which is the same answer
+   `.tasks-agenda-fold:disabled` gives a few thousand lines up.
+
+   ⚠️ AND `pointer-events` STAYS ON. A disabled button still shows its tooltip,
+   which is the one place the word survives — taking the pointer away would
+   make the end of the range the one step whose name cannot be read. */
+.tasks-zoom-btn:disabled {
+    opacity: .35;
+    cursor: default;
+}
+
+.tasks-toolbar .tasks-zoom-btn:disabled:hover { background: transparent; }
+
+/* ⚠️ AND THE SEARCH IS STILL LAST, because it is the control that GROWS:
+   opening the field would otherwise push a button the reader had just been
+   aiming at sideways by 190px. Everything in the cluster keeps its place while
+   it opens. */
+.tasks-toolbar > .tasks-search-box { order: 7; }
+
+/* ⚠️ THE RULE IS THE BREAK, and the break is an element because CSS cannot
+   force a wrap between two siblings. A zero-height item with a 100% basis
+   fills the line it is on and pushes everything after it down; its border is
+   then a line the full width of the toolbar, drawn exactly where the controls
+   end and what they opened begins. Nothing is open most of the time, and it is
+   still right: it is what separates the toolbar from the board.
+
+   ⚠️ EVERY .tasks-toolbar HAS TO HOLD ONE. The three that exist — the space
+   page, Files and My tasks — all do; a fourth written without it would have no
+   rule and no second line, and its panels would open beside their buttons. */
+.tasks-toolbar-break {
+    display: block;
+    order: 10;
+    flex-basis: 100%;
+    height: 0;
+    border-top: 1px solid var(--line);
+}
+
+/* ⚠️ THE ✕ IS WELDED TO ITS BUTTON, and it stopped being so the moment the
+   picker stopped being a box: the two are items of a row that puts
+   `--toolbar-gap` between everything, and a squared right corner facing a
+   squared left across that hole is one control drawn as two broken ones. The
+   -1px laps their borders, exactly as the phone's search does. */
+.tasks-toolbar > .tasks-picker > .tasks-picker-off {
+    margin-left: calc(-1px - var(--toolbar-gap));
+}
+
+/* ⚠️ IN THIS ROW THE PICKERS WEAR NO CHROME, and it is the ROW that decides
+   it, not the control — which is why this is written as a descendant of
+   `.tasks-toolbar` rather than on `.tasks-picker-btn` itself. It used to have
+   an exception: Overview drew its order picker in a `.tasks-mine-filter` row
+   beside a bordered form, and one borderless control in that line would have
+   read as the broken one. Overview is a `.tasks-toolbar` now, so there is no
+   such row left and no exception to state.
+
+   Five outlined boxes in a row is five boxes the eye has to take apart before
+   it can read any of them, and what they hold — "1 filter", "Due", "Bulk
+   select" — is the thing worth seeing. The word and its icon carry the
+   control; the box only came back when it has something to say.
+
+   ⚠️ border-color, NOT `border: 0`. The height, the padding and the ✕'s
+   -1px overlap are all measured against a 1px border that is still there;
+   removing it moves every one of them by a pixel or two for nothing. Made
+   transparent it costs the same space and shows nothing.
+
+   ⚠️ AND THE HOVER HAS TO SAY SOMETHING, since there is no outline left to
+   darken. A wash of --surface-2, which is what the segmented switcher's own
+   track is, so the row has one idea of "this is a control" rather than two. */
+.tasks-toolbar .tasks-picker-btn {
+    gap: .35rem;
+    padding: 0 .45rem;
+    border-color: transparent;
+    background: transparent;
+}
+
+.tasks-toolbar .tasks-picker-btn:hover {
+    border-color: transparent;
+    background: var(--surface-2);
+}
+
+/* ⚠️ THE LIT STATE KEEPS ITS TINT AND LOSES ITS OUTLINE. It was three signals
+   at once — border, background and colour — and the two that survive are the
+   two that read at a glance; a filtered board still cannot be mistaken for an
+   empty one. */
+.tasks-toolbar .tasks-picker-btn.is-on { border-color: transparent; }
+
+/* The ✕ joined to a borderless button is a borderless block: the tint is what
+   welds the two, and an outline on one half of a control whose other half has
+   none is a seam down the middle of it. */
+.tasks-toolbar .tasks-picker-off { border-color: transparent; }
+
+.tasks-picker {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+}
+
+/* ⚠️ A CLOSED CONTROL THAT DOES NOT SAY WHAT IT IS HOLDING IS A CONTROL THAT
+   LIES. A filtered board looks exactly like an empty one, and a board sorted
+   three ways deep looks exactly like one nobody has touched — so the button
+   carries the count, and `is-on` makes it visible without reading it. */
+.tasks-picker-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    height: 32px;
+    padding: 0 .7rem;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--surface);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: .8rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.tasks-picker-btn i { color: var(--faint); }
+
+.tasks-picker-btn:hover { border-color: var(--ink-soft); }
+
+.tasks-picker-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.tasks-picker-btn.is-on {
+    border-color: var(--accent);
+    background: var(--accent-tint);
+    color: var(--accent);
+}
+
+.tasks-picker-btn.is-on i { color: var(--accent); }
+
+/* ⚠️ THE ✕ IS A SIBLING OF THE BUTTON, not a child of it: a link inside a
+   button is markup no browser agrees about. Joined to it so the two read as one
+   control — which needs :has(), because CSS cannot reach backwards to flatten
+   the button's right-hand corners any other way. */
+.tasks-picker:has(.tasks-picker-off) .tasks-picker-btn { border-radius: 9px 0 0 9px; }
+
+.tasks-picker-off {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 32px;
+    margin-left: -1px;
+    border: 1px solid var(--accent);
+    border-left: 0;
+    border-radius: 0 9px 9px 0;
+    background: var(--accent-tint);
+    color: var(--accent);
+    font-size: .8rem;
+    text-decoration: none;
+}
+
+.tasks-picker-off:hover { background: var(--accent); color: var(--on-accent); }
+
+.tasks-picker-off:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* Read to a screen reader, invisible to everyone else — the keyboard
+   reorder's live region. The same clip recipe the segmented labels use,
+   given a name of its own now that a THIRD thing needs it. Never
+   display:none, which silences a live region entirely. */
+.tasks-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   THE TOOLBAR'S SEARCH BOX, AND THE FILTER PANEL AFTER IT GREW
+
+   ⚠️ THE FIELD IS WHAT THE MARKUP SHIPS AND THE ICON IS WHAT THE SCRIPT ADDS.
+   Nothing here collapses anything until search-box.js has put `is-collapsible`
+   on the wrapper — so a reader whose script never ran keeps an ordinary search
+   field in the toolbar rather than an icon that does nothing. Same rule the
+   sort picker's grip and chevrons follow.
+
+   ⚠️ AND IT COLLAPSES AT EVERY WIDTH NOW, not only on a phone. The box sits at
+   the END of the toolbar's right-hand cluster, where a standing 190px field is
+   190px of furniture in a row whose other five controls fit in an icon and a
+   word each; collapsed it is one more 32px picker, and it opens leftwards into
+   the space the switcher is not using, which is the widest part of the row on
+   every screen.
+
+   ⚠️ AN ACTIVE SEARCH IS NEVER COLLAPSED. The server renders `is-open` when
+   `q` is set — a collapsed icon over a board that is hiding rows is the same
+   lie the filter count exists to prevent.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.tasks-search-box { position: relative; }
+
+/* ⚠️ NOTHING, EXCEPT ON AN OPEN PHONE. See the toolbar's phone rules: there the
+   wrapper is `display: contents` and this span is the wrap that puts the field
+   on a line under the icon. Anywhere else it would be a `flex-basis: 100%` item
+   inside the wrapper's own flex box, which would break the wrapper in half. */
+.tasks-search-break { display: none; }
+
+/* Icon-only, so it is a picture beside two words rather than a third word. */
+.tasks-search-box .tasks-picker-btn {
+    width: 32px;
+    padding: 0;
+    justify-content: center;
+}
+
+/* ⚠️ position:relative, AND IT IS LOAD-BEARING. The glass and the submit arrow
+   are absolutely positioned; without a containing block here they anchor to
+   .tasks-search-box instead — which is WIDER than the field whenever the
+   toggle button or the clear ✕ is on screen, so the arrow landed 20px past the
+   field's right edge and underneath the ✕, where it could not be clicked at
+   all. Measured: field ended at 1071px, arrow ran 1069–1091, ✕ sat 1070–1096. */
+.tasks-search-form {
+    position: relative;
+    display: flex;
+    align-items: center;
+    margin: 0;
+}
+
+.tasks-search-glass {
+    position: absolute;
+    left: .55rem;
+    color: var(--faint);
+    font-size: .75rem;
+    pointer-events: none;
+}
+
+/* ⚠️ QUALIFIED BY THE BOX, and it has to be. The field is `uk-input
+   uk-form-small` as well, UIkit is loaded AFTER this sheet, and `.uk-form-small`
+   is the same one-class weight — so a bare `.tasks-search-q` lost `padding`,
+   `height` and `font-size` to it on every one of these declarations, and the
+   30px `.uk-form-small` height left the OPEN field 2px shorter than every
+   picker beside it — visible the moment it opens, next to the icon it opened
+   from. The partial drops `uk-form-small` for that reason; this qualification
+   is the belt to its braces, since plain `.uk-input` is one class too. */
+.tasks-search-box .tasks-search-q {
+    width: 190px;
+    height: 32px;
+    /* Room on the left for the glass and on the right for the submit arrow,
+       both of which sit over the field. */
+    padding: 0 1.9rem 0 1.7rem;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background-color: var(--surface);
+    color: var(--ink);
+    font-size: .82rem;
+}
+
+/* Qualified for the same reason as the rule above: `.uk-input:focus` is the
+   same weight and lands later. */
+.tasks-search-box .tasks-search-q:focus { border-color: var(--accent); outline: none; }
+
+/* ⚠️ A REAL BUTTON WEARING NO CHROME. It is what actually submits — see the
+   partial: Enter alone does not, in this form, in Chrome — so it must stay
+   clickable and focusable, which rules out the pointer-events:none the glass
+   on the left gets. */
+.tasks-search-go {
+    position: absolute;
+    right: .3rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 26px;
+    padding: 0;
+    border: 0;
+    border-radius: 7px;
+    background: none;
+    color: var(--faint);
+    font-size: .75rem;
+    cursor: pointer;
+}
+
+.tasks-search-go:hover { color: var(--accent); }
+
+.tasks-search-go:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* ⚠️ THE COLLAPSED STATE IS OPT-IN, and `is-collapsible` is the opt. Without
+   the class every rule below is inert and the field stands open, which is what
+   a page with no JavaScript gets. */
+.tasks-search-box.is-collapsible .tasks-search-form {
+    /* ⚠️ width, NOT display:none. The field has to stay in the layout for the
+       transition to have something to animate and for the caret to be
+       focusable the instant the class flips — `display` cannot be animated and
+       focusing a hidden input is a no-op in every browser. */
+    width: 0;
+    overflow: hidden;
+    transition: width .16s ease;
+}
+
+/* The button that opens the field is already showing this picture; a second
+   one two centimetres to its left is one glass too many. With no script the
+   rule never applies and the field keeps it. */
+.tasks-search-box.is-collapsible .tasks-search-glass { display: none; }
+
+.tasks-search-box.is-collapsible .tasks-search-q { padding-left: .55rem; }
+
+/* ⚠️ NOT visibility:hidden, AND NOT display:none. Both make the field
+   unfocusable, and the script's whole job is to open it AND put the caret in
+   it in the same gesture — focus() on a hidden element is a silent no-op, so
+   the icon would open an empty box the reader then has to click. A zero-width
+   input inside an overflow:hidden box is invisible and still focusable. Being
+   reachable by Tab while collapsed is the other half of that trade, and
+   search-box.js answers it by setting tabindex="-1" rather than CSS. */
+.tasks-search-box.is-collapsible .tasks-search-q { width: 100%; }
+
+/* ⚠️ THE OPEN FIELD IS FLEXIBLE, NOT 190px. A fixed width is a width the row
+   has to find, and on the list view at a 962px toolbar it cannot: the switcher,
+   three pickers, a 228px open box and the bulk toggle come to exactly 962 with
+   the gaps, so opening the search wrapped "Bulk select" onto a second line —
+   a row of furniture appearing over a board somebody is trying to search,
+   which is the whole thing the search's place in this row exists to avoid.
+
+   A flex-basis of 90px is what the browser breaks lines on, so everything
+   stays on one; `flex-grow` then hands the box the spare pixels, and the
+   max-width stops it at the 228px it would have been (32px button + .35rem +
+   the 190px field). Wider than that and the leftovers go back to the
+   switcher's auto margin, so the cluster still sits against the right edge.
+
+   ⚠️ `min-width: 0`, on the box AND the form. A flex item's automatic minimum
+   size is its content, and an input's content is its `size` attribute —
+   without this the field refuses to shrink below about 170px and the row
+   breaks anyway.
+
+   ⚠️ AND THE OPENING NO LONGER SLIDES. The collapse animates `width`, and a
+   flex-sized field has none to animate; the field appears rather than growing.
+   Worth it — the alternative is a fixed width that fits one window. */
+.tasks-search-box.is-collapsible.is-open .tasks-search-form {
+    margin-left: .35rem;
+}
+
+.tasks-toolbar > .tasks-search-box.is-collapsible.is-open {
+    flex: 1 1 90px;
+    min-width: 0;
+    max-width: 228px;
+}
+
+.tasks-toolbar > .tasks-search-box.is-collapsible.is-open .tasks-search-form {
+    width: auto;
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+/* ⚠️ THE ✕ JOINS THE FIELD, NOT THE BUTTON, whenever the field is what is on
+   screen — otherwise the generic .tasks-picker rule would weld it to the icon
+   and leave the open field floating between two halves of one control. */
+.tasks-search-box:not(.is-collapsible) .tasks-picker-btn,
+.tasks-search-box.is-open .tasks-picker-btn { border-radius: 9px; }
+
+.tasks-search-box .tasks-search-q { border-radius: 9px; }
+
+.tasks-search-box:has(.tasks-picker-off):not(.is-collapsible) .tasks-search-q,
+.tasks-search-box.is-open:has(.tasks-picker-off) .tasks-search-q {
+    border-radius: 9px 0 0 9px;
+}
+
+/* The date cell's two invitations, gated exactly as `.tasks-date-plus`
+   (visibility, app.css:6070) and `.tasks-date-clear` (opacity, app.css:6542)
+   are on the Blade page. Drawn always, they put a ✕ and a + on every row of a
+   card the reader is only reading. */
+[data-date-plus] { visibility: hidden; }
+
+[data-task-row]:hover [data-date-plus],
+[data-date-cell]:focus-within [data-date-plus] { visibility: visible; }
+
+[data-date-off] { opacity: 0; transition: opacity .12s ease; }
+
+[data-task-row]:hover [data-date-off],
+[data-date-cell]:focus-within [data-date-off] { opacity: 1; }
+
+[data-date-off]:focus-visible { opacity: 1; }
+
+/* ⚠️ A SECOND SPELLING, AND WHY IT EXISTS: `/search`'s React result row. Same
+   fact as the comment above — a row with no `<td>` needs the paint on the row
+   itself — but `@piju/ui` exposes no `className` at all, so this row cannot
+   wear `.tasks-home-row` either, or any class, even in principle. It wears
+   `data-task-row` instead, the opt-in mark `web/cursor/row.ts`'s `ROWS` and
+   `web/menu/row.ts`'s `MENU_TARGETS` both read for exactly this reason.
+   `classList.add` still writes `is-cursor`/`is-open` straight onto that node —
+   the mechanism is unchanged — this is only the selector that lets a class-less
+   row receive it.
+
+   ⚠️ `!important` ON `background` ONLY, AND MEASURED, NOT GUESSED.
+   react-native-web writes this row's background as an INLINE style on the
+   root node — `background-color: rgb(255, 255, 255)` — because the row draws
+   its background through a style prop, not a class; the only stylesheet rule
+   that reaches the row at all is `.css-g5y9jx { background: rgba(0,0,0,0) }`,
+   and an inline declaration beats every selector here without the keyword.
+   The `box-shadow` bar needs no such help — react-native-web never sets that
+   one inline, which is why it already won and stayed. This is exactly the
+   case `!important` exists for: overriding a value a LIBRARY wrote inline, not
+   outranking another rule in this file. Nothing else here gets the same
+   treatment. */
+/* ⚠️ AND `:not([data-mine-timeline-bar])`, WHICH IS A FIX AND NOT TIDINESS.
+   `data-task-row` is an opt-in that says "I am one of these", and the
+   timeline's React bar takes it for `web/menu/row.ts`'s sake — so the moment
+   `TimelineHost.tsx` loads `web/cursor/row.ts` these two rules reach a Gantt bar,
+   which is not a row of any list: the `!important` tint paints over the bar's
+   own inline priority colour (the one thing its fill is FOR), the inset spine
+   cuts across a span, and `outline: none` puts out the ring that IS a bar's
+   cursor. Blade never had this collision — its bar's two rules are
+   `.tasks-row.is-cursor > td` above, and a bar has no cells; a class-less
+   React row needed the paint on the row ITSELF, and that is what caught the
+   bar. `gantt.css`'s own `[data-mine-timeline-bar].is-cursor` draws what a bar
+   wears instead: the outline `.tasks-gantt-bar.is-cursor` has always drawn. */
+[data-task-row]:not([data-mine-timeline-bar]).is-cursor {
+    background: var(--accent-tint) !important;
+    box-shadow: inset 3px 0 0 var(--accent);
+    /* The tint and inset bar are the keyboard focus indicator. */
+    outline: none;
+}
+
+[data-task-row]:not([data-mine-timeline-bar]).is-open {
+    background: var(--accent-tint) !important;
+    box-shadow: inset 3px 0 0 var(--accent-deep);
+}
+
+/* ── The span bar's four drag states, in React ────────────────────────────────
+   `spanDrag.ts` sets these imperatively on the grid and on the bar, the way
+   `calendar-span.js` (gone since round 3) used to set `is-span-dragging`,
+   `is-resizing`, `is-saving` and `is-span-target`. Tier A emits no
+   `className`, so the class rules at
+   `app.css:3775-3784` do not reach the React grid and these are their twins,
+   value for value.
+
+   ⚠️ THE FIRST ONE IS LOAD-BEARING, NOT COSMETIC — and the batch that wrote the
+   engine said so. `spanDrag.ts` finds the day under the pointer with a
+   hit-test; without lifting the bars out of the way for the length of the drag,
+   the hit-test keeps striking the bar the reader is dragging and never reaches
+   a day, so a bar can be picked up and dropped nowhere. The vanilla rule lifts
+   the whole lane container rather than the individual bar, and so does this. */
+[data-mine-cal-span-dragging] [data-mine-cal-spanlane] { pointer-events: none; }
+
+[data-mine-cal-span][data-mine-cal-span-resizing] { opacity: .7; }
+
+[data-mine-cal-span][data-mine-cal-span-saving] { opacity: .55; }
+
+[data-mine-cal-day][data-mine-cal-span-target] { background: var(--accent-tint); }
+
+/* Week's one-day chip grip and "+ Add task" (calendar-scroll plan H, §7 W):
+   the grip is mouse-only (`spanDrag.ts`), so a screen with no fine pointer
+   at all draws none — an iPad with a trackpad keeps it; the add row is quiet
+   until its day is hovered where a pointer can hover. */
+[data-mine-cal-span-grip] { cursor: ew-resize; }
+
+@media not all and (any-pointer: fine) {
+    [data-mine-cal-chip]:not([data-mine-cal-span]) > [data-mine-cal-span-grip] { display: none; }
+}
+
+@media (hover: hover) and (pointer: fine) {
+    [data-mine-cal-addrow] { opacity: 0; }
+    [data-mine-cal-day]:hover [data-mine-cal-addrow],
+    [data-mine-cal-addrow]:focus-visible { opacity: 1; }
+    body.tasks-dragging [data-mine-cal-addrow] { opacity: 0; }
+}
+
+/* ── The month/week grid's own React twins — stage 4a fix batch 1 ────────────
+   Three parity-review defects (#3, #4, #6) fixed with a rule here, plus #9's
+   own note explaining why it needed none — gathered together because each is
+   the same shape: a rule that already exists for Blade, keyed on a class
+   Tier A cannot emit, with no attribute-keyed twin reaching the React grid
+   before this (or, for #9, one that already did). */
+/* #3 — NOTHING LIT UP WHILE A CHIP WAS DRAGGED. `web/drag/engine.ts` (the SAME shared
+   engine Blade uses) calls `zone.classList.add('is-drop-target')` on whatever
+   real DOM node matches its `ZONE_SELECTOR` — a plain, imperative class change
+   that lands on a React-rendered node exactly as it would on a Blade one; the
+   gap was never the class arriving, only a rule to catch it. `[data-mine-cal-
+   dayzone]`/`[data-mine-cal-undated]` are that node — see the contract's own
+   §0 table — and the values below are `.tasks-calendar-day.is-drop-target`
+   (`app.css:11941-11945`) and `.tasks-undated.is-drop-target` (`:1717-1721`),
+   copied, not re-derived; both Blade rules already agree with each other.
+
+   ⚠️ THE DAY HIGHLIGHT BELONGS ONLY TO THE WHOLE CELL, via `:has()` — Blade
+   tints the CELL (`.tasks-calendar-day`), not some inner region of it; this
+   grid's own zone is deliberately an INNER `View` (the zone rule: it must be
+   the chips' DIRECT parent, never the whole cell, or the drag engine's own
+   `insertBefore` throws — see `MineCalendarGrid.tsx`'s own top docblock and
+   `stage4-findings.md`'s L16). `:has()` is what lets the CELL still read as
+   the drop target the way Blade's does, without moving the zone marker onto
+   it. Outlining the inner zone as well draws two nested dashed borders.
+
+   ⚠️ `background` IS `!important`, MEASURED PER NODE RATHER THAN BLANKET.
+   `[data-mine-cal-undated]` carries an inline `backgroundColor` of its own
+   since #5's fix (the pile's own card look), which a plain external rule
+   cannot beat. The day cell also has its own inline background. */
+[data-mine-cal-undated].is-drop-target,
+[data-mine-cal-day]:has(> [data-mine-cal-dayzone].is-drop-target) {
+    background: var(--accent-tint) !important;
+    outline: 2px dashed var(--accent);
+    outline-offset: -2px;
+}
+
+/* #4 — THE EMPTY "NO DUE DATE" PILE WAS ON SCREEN PERMANENTLY. Blade's own
+   `.tasks-undated-block.is-empty { display: none; }` / `body.tasks-dragging
+   .tasks-undated-block.is-empty { display: block; }` (app.css:1647,1649) —
+   `MineCalendarGrid.tsx` already emits the same `data-empty` flag Blade's
+   `is-empty` class carries (`data-mine-cal-undated-block` + a bare
+   `data-empty` when `undated` is `[]`), it simply had no rule reading it back.
+   `!important`/`flex`, not `block`: `@piju/ui`'s `View` writes `display: flex`
+   inline by default (react-native-web), which a plain external rule cannot
+   beat, and `flex` (not `block`) is what keeps this block's own row layout
+   once revealed. */
+[data-mine-cal-undated-block][data-empty] { display: none !important; }
+
+body.tasks-dragging [data-mine-cal-undated-block][data-empty] { display: flex !important; }
+
+/* ── The Arrange panel (calendar-scroll plan, decision E, step 3) ───────────
+   Replaces the pile above for web: `CalendarHost.tsx`/`AgendaHost.tsx` wrap
+   the grid/agenda AND `MineArrangePanel.tsx` in one `[data-mine-arrange-
+   layout]` row, inside `[data-mine-cal-scope]`/`[data-mine-agenda-scope]`.
+   §7 P: open where it docks (≥760px of that width), closed as an overlay
+   below it — the open/closed switch itself is `MineArrangePanel.tsx`'s own
+   React state, measured live off this same row by `useMineArrangeOpen`
+   (`web/app/mine/useMineArrangeOpen.ts`) with a `ResizeObserver`.
+
+   ⚠️ `container-type: inline-size` SITS ON THE ROW, NOT THE SCOPE — review
+   B1: desktop's `MineCalendar.tsx`/`MineAgenda.tsx` carry the SAME scope
+   attributes (`data-mine-cal-scope`/`data-mine-agenda-scope`, this partial is
+   shared) but never render `[data-mine-arrange-layout]` (they keep their own
+   pile until step 12), so this stays a purely web-only formatting context —
+   desktop's scope gains no containment, no independent formatting context,
+   and `Mine.test.tsx`'s own "repeats none of the web's selectors" check
+   keeps passing.
+
+   ⚠️ `position: relative` ON THE ROW IS THE ANCHOR FOR EVERYTHING BELOW —
+   review B2: the docked/overlay panel, the closed toggle and the drop strip
+   are all `position: absolute` against THIS row, never `position: fixed`
+   against the viewport. The split task panel (`.piju-task-panel-split`,
+   `task-panel.css`) narrows `.tasks-pane` itself (`body.tasks-split-open
+   .tasks-pane`, `app-shell.css`) — an ancestor of this row — so anything
+   anchored to the row's own box already sits inside whatever width the pane
+   has left; it is never drawn over.
+
+   ⚠️ `!important` THROUGHOUT — `MineArrangePanel.tsx`'s own `StyleSheet
+   .create` writes `flexDirection`/`width`/`position`/etc. inline
+   (react-native-web), which an ordinary rule cannot beat, the same reason
+   every other React-Native-drawn node in this file needs it. */
+[data-mine-arrange-layout] {
+    container-type: inline-size;
+    position: relative;
+}
+
+/* Docked: a plain sticky 300px column, riding `.tasks-pane`'s own scroll —
+   `position: sticky` needs a scrolling ANCESTOR, never itself, so this has
+   no `overflow` of its own until the panel's own inner list scrolls
+   (`[data-mine-arrange-list]` below). `height` alongside `max-height` — not
+   `max-height` alone — gives the panel a DEFINITE height so the list below
+   can `flex: 1` into whatever it leaves, rather than collapsing to its own
+   content (m5: the spec's "max-height = the pane" left ~40% of the sheet
+   empty under the old fixed 480px/60vh cap).
+
+   ⚠️ `100cqh` IS THE PANE, NOT `100vh` — measured: `100vh` made the panel
+   the whole window tall under a pane that starts 225px down it, so its foot
+   (the mini month) hung below the screen at every width. The pane is made a
+   size container only where this row lives; `cqh` skips the row's own
+   inline-size container and resolves against it, less the continuous
+   month's sticky nav row (`--mine-cal-nav-h`, `CalendarHost.tsx`), which
+   it sticks under. */
+body.app .tasks-pane:has([data-mine-arrange-layout]) {
+    container-type: size;
+}
+
+[data-mine-arrange-panel][data-open] {
+    width: 300px !important;
+    flex: 0 0 300px !important;
+    position: sticky !important;
+    top: var(--mine-cal-nav-h, 0px) !important;
+    height: calc(100cqh - var(--mine-cal-nav-h, 0px));
+    max-height: calc(100cqh - var(--mine-cal-nav-h, 0px));
+}
+
+/* m5 — fills whatever the panel leaves after its head/segment/filter, at
+   every width (the pane-tall panel above gives it a definite box to flex
+   into). Never below 6rem: on a short pane (1024×768 under two notices) it
+   flexed to 0 and hid every chip; the panel scrolls instead. */
+[data-mine-arrange-panel][data-open] {
+    overflow-y: auto;
+}
+
+[data-mine-arrange-list] {
+    flex: 1 1 auto !important;
+    min-height: 6rem !important;
+    max-height: none !important;
+    overflow-y: auto;
+}
+
+/* Closed: `position: static`, always — NOT the react-native-web default
+   (`position: relative` inline on every `View`, `MineArrangePanel.tsx`'s
+   own top docblock's own trap). A static wrapper is no longer a containing
+   block, so its two children below — the toggle and the drop strip — anchor
+   to `[data-mine-arrange-layout]` itself instead of this small, content-
+   sized box. Docked, it still takes almost no row width (`flex: 0 0 auto`);
+   a drag can reach the docked, OPEN panel's own zone directly, with no
+   strip drawn at all. */
+[data-mine-arrange-panel]:not([data-open]) {
+    position: static !important;
+    flex: 0 0 auto !important;
+}
+
+/* §7 D / M2 (decision) — a real, permanent `[data-mine-cal-undated]` zone
+   the whole time the panel is closed, at every width: CSS only decides when
+   it is worth DRAWING. Absolute against the row (B2), a band along the
+   calendar's own TOP edge — over the nav/weekday-header area, never over a
+   day column or (in agenda) the all-day band/time grid: the owner's decision
+   after review M2 found the old right-edge strip sitting on top of the last
+   week/day column's own chips, so a drop there cleared a date instead of
+   scheduling one. */
+[data-mine-arrange-drop-strip] {
+    display: none;
+}
+
+body.tasks-dragging [data-mine-arrange-drop-strip] {
+    display: flex !important;
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: auto !important;
+    width: auto !important;
+    height: 44px !important;
+    z-index: 5;
+}
+
+/* m7 — the closed toggle sits at the row's own top-right corner (empty
+   space above the weekday header) rather than floating mid-height over the
+   last day column's own chips; absolute against the row, never `fixed`
+   against the viewport (B2). Docked (wide), it stays a normal small inline
+   item — this only applies under the ≤759px query below. */
+@container (max-width: 759px) {
+    /* ⚠️ STICKY, OR THE TOGGLE AND THE SHEET SCROLL AWAY — measured at 1024
+       and 390: absolute against the row's top, both sat 800px above the
+       screen after a scroll. The closed panel is a zero-width sticky box at
+       the row's right edge, so the toggle (absolute against it) and the
+       drop strip (a `100cqi` band) ride the pane's top. */
+    [data-mine-arrange-panel]:not([data-open]) {
+        position: sticky !important;
+        top: var(--mine-cal-nav-h, 0px) !important;
+        flex-basis: 0 !important;
+        z-index: 5;
+    }
+
+    body.tasks-dragging [data-mine-arrange-drop-strip] {
+        left: auto !important;
+        width: 100cqi !important;
+    }
+
+    [data-mine-arrange-toggle] {
+        position: absolute !important;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+    }
+
+    /* A right-anchored SHEET, not an edge-to-edge cover — `task-panel.css`'s
+       own `width: min(480px, 100%)` split-panel precedent. A real browser
+       check with `inset: 0` stretched the chip zone's own `flexWrap: 'wrap'`
+       row across the whole viewport width, which read as scattered chips
+       rather than a panel. Never `fixed` (B2): sticky in the row, the pane
+       tall, pulled over the calendar by a negative margin of its own width
+       (`100cqi` is the row). */
+    [data-mine-arrange-panel][data-open] {
+        position: sticky !important;
+        top: var(--mine-cal-nav-h, 0px) !important;
+        right: 0 !important;
+        bottom: auto !important;
+        left: auto !important;
+        width: min(360px, 100cqi) !important;
+        margin-left: calc(-1 * min(360px, 100cqi)) !important;
+        flex-basis: auto !important;
+        z-index: 5;
+        border-radius: 0;
+        box-shadow: -4px 0 16px color-mix(in srgb, var(--shade-deep) 16%, transparent);
+    }
+
+    /* M1 — a drag turns the open overlay sheet into the same full-width
+       TOP band the closed strip draws (M2), instead of leaving it covering
+       the days a panel chip needs to land on. The same `[data-mine-cal-
+       undated]` zone stays the drop target throughout (no second element,
+       no selector change) — only its own head/segment/filter/heading, all
+       hidden below, are not worth the 44px this leaves them. */
+    body.tasks-dragging [data-mine-arrange-panel][data-open] {
+        left: 0 !important;
+        right: 0 !important;
+        top: var(--mine-cal-nav-h, 0px) !important;
+        bottom: auto !important;
+        width: 100cqi !important;
+        margin-left: -100cqi !important;
+        padding-bottom: 12.8px !important;
+        height: 44px !important;
+        max-height: 44px !important;
+        overflow: hidden;
+        box-shadow: none;
+    }
+
+    body.tasks-dragging [data-mine-arrange-panel][data-open] [data-mine-arrange-head],
+    body.tasks-dragging [data-mine-arrange-panel][data-open] [data-mine-arrange-segment],
+    body.tasks-dragging [data-mine-arrange-panel][data-open] [data-mine-arrange-space],
+    body.tasks-dragging [data-mine-arrange-panel][data-open] [data-mine-arrange-no-date-label],
+    /* step 4 additions — the funnel's own menu (drawn through `renderMenu`,
+       so it is never a DESCENDANT of the head this rule already hides — see
+       `hoistArrangeMenu`), the Overdue block (its own heading and chips,
+       never the drop path) and the mini month all cost the same 44px band
+       nothing during a drag. */
+    body.tasks-dragging [data-mine-arrange-panel][data-open] [data-mine-arrange-overdue-label],
+    body.tasks-dragging [data-mine-arrange-panel][data-open] [data-mine-arrange-month] {
+        display: none !important;
+    }
+
+    /* #8 (step 4 fix round) — the Overdue block's own CONTAINER must stay
+       displayed: `chipDrag.ts` moves the real, held DOM node when a chip
+       drags OUT of this block (never a clone, never a synthetic ghost until
+       `web/drag/engine.ts` builds one), so collapsing this container the way
+       every OTHER piece of chrome above collapses hid — and, per some
+       engines, effectively cancelled — the very chip mid-drag. Only the
+       block's own chrome (its heading, above) and any SIBLING chip not
+       currently held collapse to nothing; the one node the engine marked
+       `.is-dragging` (`web/drag/engine.ts:1026`) stays visible and in flow. */
+    body.tasks-dragging [data-mine-arrange-panel][data-open] [data-mine-arrange-overdue] {
+        min-height: 0 !important;
+        gap: 0 !important;
+    }
+
+    body.tasks-dragging [data-mine-arrange-panel][data-open] [data-mine-arrange-overdue] > *:not(.is-dragging) {
+        display: none !important;
+    }
+}
+
+/* step 4 — the funnel's own menu, drawn through `renderMenu` (never a
+   descendant of the collapsed head, see above): hidden the same way while
+   dragging, wherever the host hoists it to. */
+body.tasks-dragging [data-mine-arrange-funnel-menu] {
+    display: none !important;
+}
+
+/* #6 — THE MONTH GRID KEPT NONE OF ITS PHONE BEHAVIOUR, AND GREW A BADGE THE
+   DESKTOP NEVER HAD. Blade's own `@media (max-width: 640px)` block
+   (app.css:2942-2991): chips and the `+` go, the cell shrinks to a 58px band,
+   and the day-count badge/link — `.tasks-calendar-daylink { display: none; }`
+   UNCONDITIONALLY, `app.css:3019` — exists ONLY inside that same query.
+   `[data-mine-cal-grid]` now carries `mode` ("month"/"week") specifically so
+   these can reach month alone, the way Blade's own `.tasks-calendar.is-month`
+   does — week keeps its chips, its add button and its day-jump at every
+   width, exactly as Blade's week does. `!important` throughout: `display`/
+   `min-height`/`padding`/`align-items` are all inline on these nodes
+   (`MineCalendarChip.tsx`'s/`MineCalendarGrid.tsx`'s own `StyleSheet.create`
+   objects), so a plain external rule would lose to them regardless of
+   viewport.
+
+   ⚠️ `[data-mine-cal-daylink]` sits on the day-count link's own CONTENT (a
+   `View` `MineCalendarGrid.tsx` renders inside whatever anchor `renderLink`
+   builds), not on the anchor itself — flagged in this batch's own report:
+   the anchor (`CalendarHost.tsx`, outside this batch) stays in the desktop
+   tab order, empty but labelled, rather than leaving it the way Blade's own
+   `display: none` anchor does. Hiding the CONTENT is what stops a badge
+   Blade never draws from painting on desktop, which was the reader-visible
+   half of this defect. */
+@media (max-width: 640px) {
+    [data-mine-cal-grid="month"] [data-mine-cal-chip] { display: none !important; }
+    [data-mine-cal-grid="month"] [data-mine-cal-add] { display: none !important; }
+
+    [data-mine-cal-grid="month"] [data-mine-cal-day] {
+        min-height: 58px !important;
+        padding: .3rem .25rem !important;
+        align-items: center !important;
+    }
+
+    [data-mine-cal-grid="month"] [data-mine-cal-daylink] { display: flex !important; }
+    [data-mine-cal-grid="month"] [data-mine-cal-daylink-anchor] { display: flex !important; }
+
+    /* ⚠️ THE WEEK STACKS, AND ITS HEADER GOES WITH IT — the phone half of
+       `app.css:2914-2919`, which the React grid never got. Seven columns in
+       390px is ~50px each, and a chip in 50px is two characters and an
+       ellipsis: the shot read "Op…", "Thi…", "Tes…". Blade turns the week
+       into one column down here and drops the day-of-week banner, because
+       each cell already carries its own name.
+
+       ⚠️ FLEX, NOT GRID. Blade does this with `grid-template-columns`; this
+       grid is a column of flex rows (`styles.weekRow`), so the twin turns the
+       ROW's direction instead. `!important` throughout for the reason the
+       month rules above need it: react-native-web writes these as inline
+       styles, and an inline style outranks any ordinary rule here. */
+    /* ⚠️ NO `dow-row` RULE HERE ANY MORE — the week does not RENDER one at any
+       width (see `MineCalendarGrid.tsx`), so there is nothing to hide. */
+    [data-mine-cal-grid="week"] [data-mine-cal-week-row] {
+        flex-direction: column !important;
+    }
+
+    [data-mine-cal-grid="week"] [data-mine-cal-day] {
+        min-height: 0 !important;
+    }
+}
+
+@media (min-width: 641px) {
+    [data-mine-cal-grid="month"] [data-mine-cal-daylink],
+    [data-mine-cal-grid="month"] [data-mine-cal-daylink-anchor] { display: none !important; }
+}
+
+/* ⚠️ THE WEEK STRIP — calendar-scroll plan, C (step 7). Week pages side by
+   side, one pane each, snapping per week (§7 S). `CalendarHost.tsx` draws it
+   from 641px only (a `matchMedia` measure: under it the week stacks, above).
+   `overscroll-behavior-x: contain` is what stops a trackpad swipe past the
+   first pane from navigating Back. Snap goes OFF while a drag is live — the
+   drag turns a whole pane (`flipStrip()`, `web/drag/helpers.ts`) and a
+   mandatory snap would fight the scroll; it re-snaps on the drop. */
+[data-mine-cal-strip] {
+    display: flex;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+}
+
+[data-mine-cal-strip]::-webkit-scrollbar { display: none; }
+
+[data-mine-cal-strip] > [data-mine-cal-page] {
+    flex: 0 0 100%;
+    min-width: 0;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+}
+
+body.tasks-dragging [data-mine-cal-strip],
+[data-mine-cal-strip][data-mine-cal-span-dragging] { scroll-snap-type: none; }
+
+/* ⚠️ THE DAY/DAYS STRIP — calendar-scroll plan, C (step 8). `AgendaHost.tsx`
+   draws the same strip at EVERY width (it replaced the ≤900px sideways rule
+   this file used to carry): one pane per page, snapping per COLUMN (§7 S), a
+   column `max((strip − gutter) / span, 7.5rem)` so a phone keeps its readable
+   width. `cqi` resolves at each use against the nearest strip, so the head's
+   track and the body's panes measure the same box. One ruler pins at
+   `left: 0` inside the body strip, and `scroll-padding-left` keeps a snapped
+   column clear of it.
+
+   ⚠️ THE HEAD AND THE ALL-DAY BAND LIVE IN THEIR OWN STRIP (M4). A box with
+   `overflow-x` is the sticky container on BOTH axes, so inside the body strip
+   they could no longer stick to the pane's top. Their strip sticks instead,
+   `overflow: hidden`, and the host mirrors the body's `scrollLeft` into it;
+   the two gutters inside it pin at `left: 0` like the ruler. */
+[data-mine-agenda-strips] {
+    --agenda-col: max(calc((100cqi - var(--agenda-gutter)) / var(--agenda-span, 1)), 7.5rem);
+}
+
+[data-mine-agenda-strips] [data-mine-cal-strip],
+[data-mine-agenda-head-strip] {
+    container-type: inline-size;
+}
+
+[data-mine-agenda-strips] [data-mine-cal-strip] { scroll-padding-left: var(--agenda-gutter); }
+
+[data-mine-agenda-strips] [data-mine-cal-strip] > [data-mine-cal-page] {
+    flex: 0 0 calc(var(--agenda-col) * var(--agenda-page-cols, 1));
+    scroll-snap-align: none;
+    scroll-snap-stop: normal;
+}
+
+[data-mine-agenda-strips] [data-mine-cal-strip] [data-mine-agenda-canvas] { scroll-snap-align: start; }
+
+[data-mine-agenda-ruler-pin] {
+    position: sticky;
+    left: 0;
+    z-index: 3;
+    display: flex;
+    flex: 0 0 var(--agenda-gutter);
+    background: var(--surface);
+}
+
+[data-mine-agenda-head-strip] {
+    position: sticky;
+    top: var(--mine-cal-nav-h, 0px);
+    z-index: 7;
+    overflow: hidden;
+}
+
+/* ⚠️ A BAND SLOT IS EXACTLY ONE COLUMN WIDE. The band's row of slots is
+   sized by its chips' max-content and never shrinks (react-native-web's
+   `flexShrink: 0`), so fifteen slots of long titles outgrew the track and the
+   band slid off its columns — measured at 390px: slots 162px over 120px
+   columns. The canvases below carry no content that could do the same. */
+[data-mine-agenda-head-track] [data-mine-agenda-slot] { flex: 0 0 var(--agenda-col) !important; }
+
+[data-mine-agenda-head-strip] [data-mine-agenda-dayhead] > :first-child,
+[data-mine-agenda-head-strip] [data-mine-agenda-row]:has([data-mine-agenda-band]) > :first-child > :first-child {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background: var(--surface-2);
+}
+
+/* ⚠️ #9 NEEDED NO NEW RULE HERE — CHECKED AGAINST THE REAL CONSUMER BEFORE
+   WRITING ONE, NOT ASSUMED. `CalendarHost.tsx`'s own top docblock (its
+   `scopeDataSet`) already stamps `data-mine-board-scope` alongside
+   `data-mine-cal-scope` on the calendar's root, DELIBERATELY, precisely so
+   the board's own shipped gate — `[data-mine-board-scope]:not([data-details~=
+   "…"]) [data-fact="…"]` (`:728-732`) — reaches every calendar chip's fact
+   too, without a second `[data-mine-cal-scope]`-keyed copy of the same five
+   rules. That is why `due`/`assignee`/`priority` already worked on the parity
+   review's own read of the running page: the gate was never missing. `Labels`
+   and `Fields` were dead for a narrower reason — `MineCalendarChip.tsx`
+   simply never wrote `data-fact="labels"`/`"fields"` on those two nodes for
+   the gate to select — fixed there, this batch, and that fix alone finishes
+   #9. Adding a `[data-mine-cal-scope]` twin here regardless would duplicate a
+   rule `CalendarHost.tsx` already reports as intentionally deferred to the
+   lead; left for that batch/the lead to decouple if and when they choose to. */
+/* ── The month/week grid's own React twins — browser-pass fix round (B1, B4)
+   ─────────────────────────────────────────────────────────────────────────
+   Found by shooting the running React page beside the running Blade one at
+   1440×900 with the same data — the shape every earlier round of this stage
+   missed (`stage4-findings.md`'s L21): a green suite and three adversarial
+   reviews never once rendered a multi-day bar or hovered a day cell. */
+/* B1 — A SPAN BAR READ AS "DRAWN ONCE PER CELL" ON SCREEN. The bar itself
+   (`[data-mine-cal-span]`) was already correctly drawn exactly once per grid
+   ROW by `MineCalendarGrid.tsx` — measured: five real chips for a bar
+   crossing five week-rows, not thirty-five. What was NOT once was this
+   spacer: every OTHER day the same bar merely crosses draws one of these to
+   hold its lane open (`CalendarSpans::plan()`'s own "a spacer is not a gap"),
+   and with no rule reaching it, it stayed exactly as visible as the real bar
+   — the SAME title, in every cell a bar crossed, which is what actually
+   photographed as "one per cell". `.tasks-span-continues { visibility:
+   hidden; }` (app.css:3621) is Blade's own fix for the identical spacer;
+   `data-mine-cal-span-continues` is `MineCalendarGrid.tsx`'s new, disclosed
+   twin marker for it (contract §0's own rule for a marker added after the
+   fact). `visibility`, not `display: none`, for the same reason Blade's own
+   comment gives: the box must keep its height or the lane it holds open
+   closes, while leaving the tab order and the hit-test both.
+
+   ⚠️ Blade's own phone counterpart — `@media (max-width: 700px)` turns this
+   SAME spacer into the only drawing of the task on a stacked week, because
+   there are no columns left to reach across — is NOT ported here. It needs
+   the bar's own narrow-width restyling alongside it (`app.css:3809-3842`)
+   and was outside what this fix round could verify by looking; a gap,
+   disclosed rather than silently closed. */
+[data-mine-cal-span-continues] { visibility: hidden; }
+
+/* B4 — THE PER-DAY `+` WAS ON SCREEN PERMANENTLY, IN EVERY CELL, AT ONCE —
+   the loudest thing on the grid where Blade reveals it only on a day cell's
+   own `:hover` or the button's own `:focus-visible` (`.tasks-calendar-add`,
+   app.css:3028-3049). Values copied from there, not re-derived.
+
+   ⚠️ AND THE TOUCH COUNTERPART IS NOT OPTIONAL — the phone-count decision
+   settled 2026-09-10 (`stage4-findings.md`'s L21/B4) is exactly this shape:
+   a reveal that only fires on `:hover` leaves a touch reader with no way to
+   reach it at all, since nothing on a touch screen ever hovers. Blade's own
+   `@media (hover: none), (pointer: coarse)` block (app.css:3051-3058) is
+   what the settled decision asked this port to add alongside the hover
+   rule, not instead of it, and both are copied value for value — including
+   the UNCONDITIONAL base rule: `.tasks-calendar-add` hides itself outright
+   (not inside an `@media (hover: hover)` gate the way the row-menu ⋯ button
+   next to it does, `app.css:3641-3644`), and only the coarse/no-hover branch
+   below overrides it back to shown. Two different shapes exist in Blade
+   itself for two different controls; this ports the ADD button's own. */
+[data-mine-cal-add] { opacity: 0; transition: opacity .12s ease; }
+
+[data-mine-cal-day]:hover [data-mine-cal-add],
+[data-mine-cal-add]:focus-visible { opacity: 1; }
+
+[data-mine-cal-add]:hover { background: var(--accent); color: var(--on-accent); }
+
+/* Keep spare desktop width for task names instead of stretching each fact.
+   Matching markers on headings and cells preserve the shared column grid;
+   the existing minimum-width scrolling layout remains unchanged on phones.
+
+   ⚠️ `rem`, NOT `px` — FIX ROUND 2, "text size: larger" truncated PRIORITY
+   and TASK VISIBILITY's own headings ("PRIO…"/"TASK VISIBILI…") at exactly
+   this width (`min-width: 1280px` matches the 1440px screenshot the defect
+   was found on). A `px` cap is blind to the root font-size the "text size"
+   appearance setting changes; the words inside grew (`packages/ui/
+   primitives.tsx`'s own `remify()`, `fontSize`/`lineHeight` in `rem`) while
+   the box they had to fit inside stayed exactly as many CSS pixels wide as
+   it always was. 160px/128px/104px/144px, divided by the 16px base
+   `Theme::textSizeBlocks()` also measures from.
+
+   ⚠️ `max-width` ALONE — A MATCHING `min-width` WAS TRIED AND IS DEAD ON
+   ARRIVAL. `MineColumnHead.tsx`'s own `head` style writes `minWidth: 0`
+   (react-native-web renders it as a real inline `style="…min-width: 0px…"`
+   attribute — checked on a live page, not assumed), and an inline
+   declaration beats every selector in this file, media query or not; a
+   `min-width` here could never win the argument regardless of scale. The
+   actual fix for "several metadata columns growing at once dilutes each
+   one's own share of the name column" is `mineColumnGrowthFactor()`
+   (`MineColumnHead.tsx`), which solves for the exact `mineColumnWeight()`
+   multiplier that delivers the full `textScale`-times-bigger to every
+   metadata column AT ONCE, given how many of them are visible — this cap
+   stays exactly what it was, the ceiling that keeps them from overshooting
+   what the word actually needs. */
+@media (min-width: 1280px) {
+    .tasks-mine-list [data-mine-list-column]:where(:not([data-mine-list-column="title"])) { max-width: 10rem; }
+    .tasks-mine-list [data-mine-list-column="due"] { max-width: 8rem; }
+    .tasks-mine-list [data-mine-list-column="priority"] { max-width: 6.5rem; }
+    .tasks-mine-list [data-mine-list-column="assignee"] { max-width: 9rem; }
+}
+
+.tasks-mine-list [data-mine-task-name-cell] { cursor: pointer; }
+
+/* A title cut short says so; its tooltip (`data-tip`) carries the whole. */
+.tasks-mine-list [data-mine-title] { text-overflow: ellipsis; }
+.tasks-mine-list [data-mine-title][readonly] { cursor: pointer; }
+
+/* The title is read-only until renamed (double-click or F2), and a click opens the task. */
+.tasks-mine-list [data-mine-task-name-cell] input:not([readonly]),
+.tasks-mine-list [data-mine-task-name-cell] textarea,
+.tasks-mine-list [data-mine-task-name-cell] [contenteditable="true"] { cursor: text; }
+
+/* ─────────────────────────────────────────────────────────────────────────
+   The React `/mine` list, while a ROW is being dragged.
+
+   ⚠️ THE SAME WALL, ONE LEVEL DOWN — see the section block above. `web/drag/engine.ts`
+   marks the item and the slot by CLASS (`is-drag-source`, `is-drag-held`,
+   `is-drop-before`, `is-drop-after`, `is-nest-target`), and the rules that
+   already answer those (`.tasks-row.is-drop-before > td`, `app.css:11672-11770`)
+   are keyed on a class a Tier A element cannot carry and on a `<td>` this list
+   does not have. So the marks land, the drag works, and nothing on the screen
+   says where the drop would go. `[data-mine-row-for]` is the wrapper
+   `MineListView.tsx` draws per row and `rowDrag.ts` registers as its item.
+
+   ⚠️ THE VALUES ARE BLADE'S, NOT NEW ONES. Each rule below is the same
+   declaration as its `.tasks-row` twin, moved off the cells and onto the row
+   box — which is what a flex row can carry and a `<tr>` could not ("a table
+   row is not a painted box in any browser", `:11726-11728`).
+
+   ⚠️ NO `!important`, CHECKED RATHER THAN ASSUMED — the section block's own
+   rule. react-native-web writes its styles inline and an inline declaration
+   beats every selector here, so this only works while the row wrapper's own
+   style carries neither `opacity`, `background-color` nor `box-shadow`.
+   `MineListView.tsx` gives that wrapper `zIndex` and nothing else; if it ever
+   gains one of the three, these rules stop working silently. */
+.tasks-mine-list [data-mine-row-for].is-drag-source { opacity: .45; }
+
+/* The hold, on a coarse pointer: the one frame that says the gesture began.
+   `app.css:11674-11690` argues it — a drag that starts by holding still needs
+   something on screen or the reader presses harder. */
+.tasks-mine-list [data-mine-row-for].is-drag-held {
+    background: var(--accent-tint);
+    box-shadow: 0 .2rem .55rem color-mix(in srgb, var(--shade) 18%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tasks-mine-list [data-mine-row-for].is-drag-held { box-shadow: none; }
+}
+
+/* The slot — a line on the meeting edge plus a wash, `app.css:11725-11742`. */
+.tasks-mine-list [data-mine-row-for].is-drop-before {
+    background: var(--accent-tint);
+    box-shadow: inset 0 2px 0 var(--accent);
+}
+
+.tasks-mine-list [data-mine-row-for].is-drop-after {
+    background: var(--accent-tint);
+    box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+/* The NEST target — a BOX where the slot is a single line, because "onto this
+   task" and "between these two tasks" are different acts on different
+   endpoints and must not be mistakable (`app.css:11753-11766`). The left bar
+   rides on the same element here rather than on a first cell. */
+.tasks-mine-list [data-mine-row-for].is-nest-target {
+    background: var(--accent-tint);
+    box-shadow: inset 0 2px 0 var(--accent), inset 0 -2px 0 var(--accent), inset .18rem 0 0 var(--accent);
+}
+
+/* Where a row would land when the group under the pointer draws no rows at all
+   — `web/drag/engine.ts:479` marks the ZONE instead of a row in that one case, "the one
+   case that highlight survives in preview mode". Without this an empty,
+   expanded section says nothing while the pointer is over it. */
+.tasks-mine-list [role="rowgroup"].is-drop-target {
+    background: var(--accent-tint);
+}
+
+/* A COLLAPSED section's heading as a drop target. Folded, the group's rows are
+   not drawn at all, so the heading is the section's one reachable surface and
+   a drop on it files the row at the section's end — `app.css:11768-11776`, and
+   `list-dnd.js:1563-1591` for the target itself.
+
+   ⚠️ THE `testID`, NOT `[data-mine-section-head]`, AND THE DIFFERENCE IS THE
+   WHOLE RULE. `web/drag/engine.ts:600` marks the element ITS OWN SELECTOR matched, and
+   `rowDrag.ts` registers that target as `[data-testid^="mine-list-group-head-"]`
+   — the inner `MineSectionHead`. `data-mine-section-head` is on
+   `MineSectionDrag`'s wrapper one level up, and only on a section a reader may
+   drag, so the two never coincide and this rule matched nothing: hovering a
+   folded heading with a row in hand gave no tint and no outline. Found by
+   review, 2026-09-10. Keyed on a test hook only because the engine is
+   (see the count pill's own note for why that is otherwise refused); the two
+   must be changed together. */
+.tasks-mine-list [data-testid^="mine-list-group-head-"].is-drop-target {
+    background: var(--accent-tint);
+    outline: 2px dashed var(--accent);
+    outline-offset: -2px;
+    border-radius: .35rem;
+}
+
+/* ── The React timeline's two CSS twins — stage 5 ───────────────────────────
+   Both are rules `timelineDrag.ts` DEPENDS ON and cannot write: Tier B may not
+   reach for a stylesheet, and Tier A may not write `var(--…)` or a media query
+   at all (an inline react-native-web style has no media query, and beats the
+   `@media` branch it would need). The batch that wrote the drag flagged both
+   rather than leaving them to be discovered in a browser.
+
+   ⚠️ `gantt.css` IS LOADED ON THE REACT HOST — checked, not assumed.
+   `inertia.blade.php:108` extends `app.layouts.admin`, whose own `@vite([…])`
+   at `:498` names all sixteen stylesheets including `gantt.css`. So the chart's
+   own appearance is inherited whole and only these two markers, which are new
+   in the port, need a home. A stylesheet named only by a Blade partial WOULD be
+   absent here — that is a real trap on this host, it simply is not this one. */
+/* The twin of `.tasks-gantt.is-gantt-dragging` (`gantt.css:628`). Without the
+   `user-select`, a drag across bar labels selects the text of every row it
+   crosses, which is what a pointer gesture over a grid of words does by
+   default. `timelineDrag.ts` puts this marker on the grid at press time. */
+[data-mine-timeline-dragging] { cursor: grabbing; user-select: none; }
+
+/* The twin of `gantt.css:622-624`. The grips are a mouse affordance — 
+   `draggableBy()` gates on `'mouse'` — and an 8px target no finger can hit is
+   worse than no target at all, because it claims the gesture is available.
+   ⚠️ THIS IS ALSO THE HALF OF THE TOUCH QUESTION THAT IS NOT SETTLED: the
+   timeline being mouse-only is a deliberate product decision that predates the
+   port, and whether it SHOULD be is raised for stage 6b beside the
+   phone-reachable column count (sub-plan §6.3). Matching Blade here is parity,
+   not an endorsement — do not read this rule as the answer. */
+@media (pointer: coarse) {
+    [data-mine-timeline-grip] { display: none; }
+}
+
+/* The twin of `gantt.css:285-297` — the phone's narrower name column.
+   ⚠️ 190px OF NAME ON A 360px SCREEN LEAVES NO CHART, which is the whole of
+   why that block exists. Blade narrows one custom property; here the width is
+   a react-native-web inline style, so `!important` is what overrides it — the
+   same keyword, for the same reason, as `app.css:2150` and `:2155`.
+
+   ⚠️ TWO SELECTORS BECAUSE A `<Text>` WRITES ITS OWN SIZE. `[…-name]` is the
+   BOX (every name cell and the corner above them) and carries the width and
+   the padding; `[…-label]` is the TEXT inside it, and carries the font-size,
+   which the box cannot pass down to a node that states its own. Narrowing the
+   cells narrows the frozen region with them: it is sized by its rows, not by a
+   sum this stylesheet would have to keep in step.
+
+   ⚠️ THE CORNERS GET BIGGER HERE AND THAT IS BLADE'S OWN ARITHMETIC, not a
+   slip in the port. `.tasks-gantt-corner` is `.62rem` at `gantt.css:113` and
+   this block re-states `.72rem` for corners and names alike at `:296`, later
+   in the file and at equal specificity — so on a phone a corner heading grows
+   while the names shrink, and both land on the same size. Reproduced, not
+   corrected: it is on the list for stage 6b to look at in a browser. */
+@media (max-width: 640px) {
+    [data-mine-timeline-name] {
+        width: 146px !important;
+        padding-inline: .4rem !important;
+    }
+
+    [data-mine-timeline-label] { font-size: .72rem !important; }
+}
+
+/* The frozen field cells' typography — `.tasks-gantt-cell` (`gantt.css:333-342`).
+   ⚠️ THE BOX IS PORTABLE AND ITS CONTENTS ARE NOT, which is the whole reason
+   this rule is here rather than in `MineTimelineGrid.tsx`. Blade sets
+   `font-size`, `line-height`, `color` and `white-space` on the CELL and lets
+   the chips, dates and discs inside inherit them. The React cell is a
+   react-native-web `View`, and what it holds is the HOST's own DOM — the
+   `renderCell` callback returns `<span class="tasks-gantt-date">` and friends,
+   because there is no Tier A field formatter to reuse yet. Text styles on a
+   `View` are a web-only accident (a real React Native `View` passes none of
+   them to its children), so stating them there would be a portable style that
+   only works on one platform.
+
+   ⚠️ MEASURED AGAINST THE BLADE PAGE, not derived: the cells were drawing at
+   16px/24px in `--ink`, against Blade's 11.84px/1.2 in `--muted`, because an
+   unstyled box inherits the document. Every one of the five frozen columns was
+   a third too big and too dark, on every row. */
+[data-mine-timeline-cell] {
+    font-size: .74rem;
+    line-height: 1.2;
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+.tasks-toolbar [data-picker-toggle="tasks-filters-btn"],
+.tasks-toolbar [data-picker-off="tasks-filters-btn"] { order: 4; }
+
+.tasks-toolbar [data-picker-toggle="tasks-sort-btn"],
+.tasks-toolbar [data-picker-off="tasks-sort-btn"] { order: 5; }
+
+.tasks-toolbar [data-picker-toggle="tasks-group-btn"],
+.tasks-toolbar [data-picker-off="tasks-group-btn"] { order: 6; }
+
+/* ⚠️ THE WRAPPER CARRIES THE ORDER NOW, not the toggle inside it — decision A,
+   step 2. The trigger is no longer a toolbar item once its wrapper stops
+   becoming `contents` (the rules above are inert here, harmless, and left for
+   Search's and Files' own pickers, which still need them). One selector per
+   rule: jsdom's computed-style shim (`computed-style.js:91-133`) scores a
+   comma list by its heaviest selector. */
+.tasks-toolbar > .tasks-picker[data-picker-anchor="tasks-filters-btn"] { order: 4; }
+
+.tasks-toolbar > .tasks-picker[data-picker-anchor="tasks-sort-btn"] { order: 5; }
+
+.tasks-toolbar > .tasks-picker[data-picker-anchor="tasks-group-btn"] { order: 6; }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Toolbar pickers become anchored popovers — decision A of the toolbar-
+   popovers plan (`dev-docs/2026-09-26-toolbar-popovers.md`). Saved, Filter,
+   Sort, Group and the board's and calendar's details wrappers all carry
+   `data-picker-anchor="<coordinator id>"` now; `.tasks-picker`'s own
+   `position: relative` (`:832` above) is the anchor, no JS measurement, no
+   portal.
+
+   Placement and the raise chain live HERE, in the partial, because the
+   desktop toolbar hosts the same wrappers (Filter/Sort/Group always; the
+   board's and calendar's details through their own slot) and needs the same
+   containing block, the same z-index while open, and the same phone-width
+   fallback. Only Saved's own left edge — Saved has no desktop twin — sits in
+   `app.css` instead; see that file's own note next to it.
+
+   ⚠️ ONE SELECTOR PER RULE, as above.
+   ⚠️ NO `!important` ANYWHERE BELOW. Tier A's own inline styles set no
+   placement property at all (F5's direct-child reset is layout, not
+   position), so nothing here needs to beat one.
+
+   ⚠️ `right: 0` ANCHORS THE TRIGGER+✕ PAIR, NOT THE BARE TRIGGER, WHENEVER
+   THE ✕ SHOWS (Filter/Sort/Group; step 8, finding 3 — owner decision:
+   accepted, the welded pair reads as one control, so no `right: 25px`
+   override was written). With the -1px weld above, the pair's combined
+   right edge sits 25px right of the trigger's own right edge (the ✕'s 26px
+   width minus the 1px lap) — measured in the browser at 1440 on Sort with an
+   active sort. `z-index: 1` below lifts the panel over later `position:
+   relative` toolbar siblings (finding 5): without it, a positioned sibling
+   with `z-index: auto` that comes later in DOM order — the search box, or
+   another anchor wrapper on a wrapped row — paints on top through normal
+   stacking, since the toolbar's own raised z-index only wins the toolbar's
+   OWN stacking context, not its children's relative order among themselves. */
+.tasks-toolbar .tasks-picker[data-picker-anchor] > [data-picker-panel] {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    z-index: 1;
+    box-shadow: var(--shadow-md);
+}
+
+/* Width per picker (§4 of the plan) — clamped to the toolbar's own inline
+   size (`container-type` below), not the viewport, so the desktop drawer's
+   narrower toolbar still fits it. */
+.tasks-toolbar .tasks-picker[data-picker-anchor="tasks-saved-btn"] > [data-picker-panel] { width: min(420px, calc(100cqw - 16px)); }
+.tasks-toolbar .tasks-picker[data-picker-anchor="tasks-filters-btn"] > [data-picker-panel] { width: min(560px, calc(100cqw - 16px)); }
+.tasks-toolbar .tasks-picker[data-picker-anchor="tasks-sort-btn"] > [data-picker-panel] { width: min(320px, calc(100cqw - 16px)); }
+.tasks-toolbar .tasks-picker[data-picker-anchor="tasks-group-btn"] > [data-picker-panel] { width: min(240px, calc(100cqw - 16px)); }
+.tasks-toolbar .tasks-picker[data-picker-anchor="tasks-card-details"] > [data-picker-panel] { width: min(280px, calc(100cqw - 16px)); }
+.tasks-toolbar .tasks-picker[data-picker-anchor="tasks-calendar-details"] > [data-picker-panel] { width: min(260px, calc(100cqw - 16px)); }
+
+/* Every anchored panel scrolls once it outgrows 560px/70% of the viewport —
+   Filter included, since step 9 (toolbar-popovers plan). Its own Add-filter
+   menu and every field's inline listbox are hoisted out to `<body>`
+   (`FilterPicker.tsx`'s `renderFloating`, `HoistedPanel`), so this box no
+   longer clips either. */
+.tasks-toolbar .tasks-picker[data-picker-anchor] > [data-picker-panel] {
+    max-height: min(560px, 70vh);
+    overflow-y: auto;
+}
+
+/* The toolbar is the containing block for every anchored panel, and measures
+   its OWN inline size for the width clamps above (F7) — never the viewport's,
+   since the desktop drawer narrows the toolbar and not the window. Stated
+   unconditionally rather than keyed on `:has(… > [data-picker-panel])`:
+   `container-type` changes nothing on a CLOSED toolbar — step 2 diffed every
+   toolbar child's `getBoundingClientRect()` with and without this rule, at
+   1440 and 390, and found no difference — so there is no reason to withhold
+   it until a panel opens. */
+.tasks-toolbar:has([data-picker-anchor]) {
+    position: relative;
+    container-type: inline-size;
+}
+
+/* An open panel raises the whole toolbar above the web's docked split task
+   panel (998, `task-panel.css:444-455`) — the popover would otherwise draw
+   under it — and ties the overlay task panel (999, a later body child, which
+   only opens from a press that has already closed the popover). Confirm
+   dialogs sit at 1250, above both. Owner decision, plan §8.4: the popover may
+   ride over the docked panel briefly. Nothing inside `.tasks-pane` is
+   raised. */
+.tasks-toolbar:has([data-picker-anchor] > [data-picker-panel]) {
+    z-index: 999;
+}
+
+/* ⚠️ SAVED ANCHORS LEFT, EVERY OTHER PICKER RIGHT — the one exception decision
+   A states (toolbar-popovers plan, step 2): Saved's trigger is the leftmost
+   control in the cluster, so its panel hangs from that same edge instead of
+   the `right: 0` above. Moved here from `app.css` verbatim (step 8, finding
+   4): both rules weigh 0,4,0, and `app.css` used to come after this partial
+   in source order, so its `left: 0` always won — including under the phone
+   `@container` block below, which needs to win there instead. Placed BEFORE
+   that block for the same reason: identical specificity, so whichever comes
+   later in source order wins, and the phone sheet must beat this one at
+   ≤800px. Matches nothing on desktop — Saved has no desktop twin — so it is
+   inert there. */
+.tasks-toolbar .tasks-picker[data-picker-anchor="tasks-saved-btn"] > [data-picker-panel] {
+    left: 0;
+    right: auto;
+}
+
+/* Phone: below 800px (N — measured in the browser, step 2 §7: the width at
+   which Filter's 560px no longer fits right-anchored under its own trigger)
+   an open picker becomes a sheet flush with the toolbar's own sides instead
+   of hanging off its trigger. `position: static` lets the panel's own
+   `left`/`right` measure against the toolbar (already positioned above)
+   rather than against the wrapper. jsdom does not evaluate `@container`; see
+   §7 for the real-browser check. */
+@container (max-width: 800px) {
+    .tasks-toolbar .tasks-picker[data-picker-anchor] {
+        position: static;
+    }
+    .tasks-toolbar .tasks-picker[data-picker-anchor] > [data-picker-panel] {
+        left: 8px;
+        right: 8px;
+        width: auto;
+        max-width: none;
+    }
+}
+
+/* ── An open panel drops below the whole row and takes the line.
+   ⚠️ `order` ONLY, and Search/Files-only now (step 8, finding 9b):
+   `MineBoardDetails.tsx`'s panel is `position: absolute` since decision A and
+   is excluded from this selector by its own `data-picker-anchor` wrapper
+   (see `:not([data-picker-anchor])` on the `display: contents` rule near the
+   top of this file), so it no longer needs — and no longer states — the rest
+   of `app.css:9247-9258`'s `flex: 1 1 100%`/`min-width`/`margin`/border-radius
+   zeroing this rule used to pair with. Search's and Files' own bands still do. */
+.tasks-toolbar > .tasks-picker > [data-picker-panel] { order: 11; }
+
+/* ── The panel's own surface, copied verbatim from `app.css:9291-9296`, because
+   an INSET `box-shadow` has no React Native form (react-native-web maps
+   `shadow*` to an outer shadow only). The flex trio at `:9271-9276` is
+   RN-expressible and stays Tier A's.
+
+   The tint is load-bearing rather than decorative: the block above strips the
+   card's shadow, border and radius — correct, a row is not a card — and
+   stripping the background too left the panel the same white as the work under
+   it, so the saved-view list ran straight into the grid below with only a
+   hairline between them and read as part of the page. */
+.tasks-toolbar > .tasks-picker > [data-picker-panel] {
+    background: var(--surface-2);
+    box-shadow: inset 0 -1px 0 var(--line-strong);
+    padding: .55rem .7rem .65rem;
+    border-radius: 0 0 10px 10px;
+}
+
+/* ── The trigger's word is clipped, so the cluster reads as an icon strip.
+   Twin of `app.css:9463-9471` — NOT of `:8995`, which is the view-tool slot's
+   twin of the opposite rule (a view tool KEEPS its word). The two the wrong way
+   round inverts the row.
+
+   ⚠️ SCOPED TO THE FOUR PICKERS BY NAME, and that is a deliberate departure
+   from the plan's §9 row 7, which wrote it as
+   `[data-picker-toggle]:not([data-picker-toggle="tasks-view-btn"])` (an id since removed). That form
+   weighs four (the `:not()`'s own argument counts), and the view-tool slot's
+   un-clip at `app.css:9008-9016` weighs three — so ANY toggle portalled into
+   the slot that also emitted `data-picker-toggle` would be outranked here and
+   keep its word clipped at 1200px, silently, which is the opposite of what a
+   view tool is for. The bulk toggle is exactly such a node (§9's own closing
+   note has B5 portalling it into the slot and emitting `data-picker-label`).
+
+   Naming the four does not merely win that race, it removes it: each arm below
+   weighs three, the same as the slot's pair, so source order would decide —
+   but the four values named here are the four toolbar pickers, and nothing
+   carrying one of them is ever inside the slot, so the two sets cannot select
+   one node at all.
+
+   ⚠️ CLIPPED, NOT `display: none` (`app.css:9059-9060`): the span is the
+   button's only text, and hidden outright it leaves a screen reader a button
+   called nothing. */
+.tasks-toolbar [data-picker-toggle="tasks-saved-btn"] [data-picker-label],
+.tasks-toolbar [data-picker-toggle="tasks-filters-btn"] [data-picker-label],
+.tasks-toolbar [data-picker-toggle="tasks-sort-btn"] [data-picker-label],
+.tasks-toolbar [data-picker-toggle="tasks-group-btn"] [data-picker-label] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* ── Calendar toolbar ≤1279px (calendar-scroll plan, decision D, §7 Tb) —
+   the mode picker's five words and "Plan my day"'s own word clip to their
+   glyph, exactly as the four pickers above already do above 800px; tooltip
+   (`title`) and `aria-label` still carry the word.
+
+   ⚠️ `[data-mine-view-tool-slot]` NAMED IN THE SELECTOR, NOT JUST
+   `.tasks-toolbar` — both triggers really do sit inside that slot (it is
+   `display: contents`, so the DOM ancestry still holds), and naming it
+   raises this rule to four simple selectors. Without it this tied at three
+   with `app.css`'s own generic "`[data-picker-label]` comes back at
+   `@media (min-width: 1200px)`" rule (`app.css:7957-7978`, written for
+   every OTHER view-tool trigger, e.g. Board's), and — `app.css` loading
+   AFTER this file — that generic rule won every tie at 1200px and up, so
+   the calendar's two labels came back full-width exactly where this
+   container query still needed them clipped: measured (step 1, real Chrome,
+   the `/mine` sidebar's own fixed width subtracted), the toolbar's
+   pre-break row (view tabs, mode picker, Details, zoom, Plan) wrapped to a
+   second line for the WHOLE 1200–1420px viewport band before this fix, with
+   every label already drawn; naming the slot here fixes the tie and holds
+   one row from ~1150px of viewport up (measured every 8px: 1136px wraps,
+   1144px does not). Below that the cluster wraps under the tabs, which never
+   collapse into a dropdown (owner, 2026-09-29). */
+@container (max-width: 1279px) {
+    .tasks-toolbar [data-mine-view-tool-slot] [data-mine-calendar-modes] [data-picker-label],
+    .tasks-toolbar [data-mine-view-tool-slot] [data-mine-cal-plan] [data-picker-label] {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+}
+
+/* ── Nav row pills — hover, focus and touch target (calendar-scroll plan,
+   decision D, step 1 fixes). `MineCalendarNav.tsx` cannot read `var(--…)` or
+   answer `:hover`/`:focus-visible` itself (Tier A, no CSS pseudo-classes at
+   all), so the three states this control needs beyond its own two Tier A
+   colours (`line` fill, `accent-deep`/`muted` text) live here, the same way
+   `.tasks-picker-btn`'s own hover/focus do a few hundred lines up.
+   `[data-mine-cal-nav-pills]`'s three children are prev/today/next, each
+   either a real `<a>` (`renderLink`) or, Today when `here`, a role="link"
+   `<div>` (`disabled` Pressable) — never a fourth kind. */
+[data-mine-cal-nav-pills] a:hover > * { background-color: var(--line-strong); }
+
+[data-mine-cal-nav-pills] a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+@media (pointer: coarse) {
+    [data-mine-cal-nav-pills] > * {
+        min-width: 44px;
+        min-height: 44px;
+    }
+}
+
+/* ── Phone nav row (calendar-scroll plan, decision D, §7 Tp) — row one keeps
+   the label and the `‹ Today ›` pills; the drag hint, the `days` span
+   stepper and (from step 3) the Arrange toggle move to a second row.
+   `MineCalendarNav.tsx` draws `[data-mine-cal-nav-break]` only when there is
+   a hint or a span to push down (`props.hint || props.span !== null` — a
+   year with neither draws no break at all), the `.tasks-toolbar-break` trick
+   (`mine.css:743-749`): a zero-height, 100%-basis item that fills its own
+   line and pushes every sibling ordered after it onto the next one. Every
+   other width leaves DOM order alone (label, gap, hint, span, pills —
+   decision D's own order), so only this block needs to state anything.
+
+   ⚠️ `display: none` OUTSIDE THIS RULE — the bar's own `gap: 4.8` (`Mine
+   CalendarNav.tsx`'s `styles.bar`) falls BETWEEN flex items regardless of
+   how small the item itself is; a zero-height, zero-width break node still
+   opens a `gap` on each side of it above 640px, a sliver the label/pills row
+   does not otherwise have. Dropped from the flow entirely, not just
+   collapsed, so it costs no gap when it draws nothing else either.
+
+   ⚠️ THE ARRANGE TOGGLE ISN'T BUILT YET (step 3) — this only reserves its
+   ORDER, after the span, on the second row; nothing here draws it. */
+[data-mine-cal-nav-break] { display: none; }
+
+@media (max-width: 640px) {
+    [data-mine-cal-nav-pills] { order: 2; }
+    [data-mine-cal-nav-break] {
+        display: block;
+        order: 3;
+        flex-basis: 100%;
+        height: 0;
+    }
+    [data-mine-cal-nav-hint] { order: 4; }
+    [data-mine-cal-nav-span] { order: 5; }
+}
+
+/* ── The ✕ is welded to its button. Twin of `app.css:9389-9391`: a negative
+   margin computed from a custom property, and Tier A may not read one at all
+   (`var(--` is a refused literal). The -1px laps the two borders, or a squared
+   right corner faces a squared left across `--toolbar-gap` and one control is
+   drawn as two broken ones. */
+.tasks-toolbar > .tasks-picker > [data-picker-off] {
+    margin-left: calc(-1px - var(--toolbar-gap));
+}
+
+/* ── Anchored twin of the weld above (step 8, finding 2): inside a
+   `data-picker-anchor` box the trigger and the ✕ are not toolbar items
+   `--toolbar-gap` apart any more — there is no gap between them at all
+   (`.tasks-picker` sets none) — so the band's `-1px - var(--toolbar-gap)`
+   overlaps the trigger by 8px (`--toolbar-gap` .4rem) instead of lapping the
+   two borders by 1px. This restates the weld at the same -1px the band uses
+   before the gap is added. */
+.tasks-toolbar > .tasks-picker[data-picker-anchor] > [data-picker-off] {
+    margin-left: -1px;
+}
+
+/* Twin of `app.css:9515`. The tint is what welds the two halves; an outline on
+   one half of a control whose other half has none is a seam down the middle. */
+.tasks-toolbar [data-picker-off] { border-color: transparent; }
+
+/* ── The filter panel is a GRID, and React Native has none. Twins of
+   `app.css:15544-15546`, `:9380-9382` and `:15574-15578`, in that order — the
+   cascade is reproduced by source order here exactly as it is there. */
+[data-filter-grid] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .5rem;
+}
+
+/* Inside the toolbar the panel is wide and shallow, so the tracks are filled to
+   the width rather than fixed at two. `auto-fill`, never `auto-fit` — see
+   `app.css:9372-9379` for which of the two keeps every group's controls
+   starting at the same four places down the page. */
+.tasks-toolbar > .tasks-picker > [data-picker-panel] [data-filter-grid] {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+}
+
+/* ⚠️ THE ANCHORED POPOVER OVERRIDES THIS TO ONE COLUMN (step 8, finding 7;
+   plan §4, F14) — the rule above still matches inside the box (it is a
+   descendant selector, not scoped to the band), and at 560px wide (about
+   534px of content) `auto-fill` still packs two 200px+ tracks side by side.
+   CHILD combinators only, not the plan's descendant form: a descendant
+   selector would also catch the custom-field trio's OWN `[data-filter-grid]`
+   (`MineFilterPanel.tsx:982`, nested two levels down inside a group's outer
+   grid via the trio's own field wrapper), which must keep its three controls
+   side by side — see `[data-filter-trio] > [data-filter-grid]` below. */
+.tasks-toolbar .tasks-picker[data-picker-anchor] > [data-picker-panel] > [data-filter-group] > [data-filter-grid] {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+/* ── A wide field and the custom-field trio span every track. Twins of
+   `app.css:15565`, `:10407-10413` and `:10419`. `grid-column` is grid, so all
+   three are here; the trio's flex column and gap are RN-expressible and are
+   not. */
+[data-filter-field-wide] { grid-column: 1 / -1; }
+
+[data-filter-trio] { grid-column: 1 / -1; }
+
+/* ⚠️ ALIGNED ON THE CONTROLS, NOT ON THE TOP: the first of the three carries no
+   caption of its own — the dimension is named once, on the row above with the ✕
+   — so top-aligned its select sat a caption's height above "Condition" beside
+   it, and the two read as two rows rather than one question. */
+[data-filter-trio] > [data-filter-grid] { align-items: end; }
+
+/* ── A group with nothing set disappears. Twin of `app.css:10347`.
+
+   ⚠️ THE TWIN, NOT A CONDITIONAL RENDER, AND B3 MUST NOT DO BOTH. §9 row 15
+   left this to the lead; this is the ruling. React could decline to render an
+   empty group, but that would be a second implementation of one question, and
+   the rule it replaces already carries the scar: `app.css:10340-10346` records
+   a cleverer earlier version, written as two `:not(:has(> …))` clauses, whose
+   correctness depended on knowing that exactly one dimension sat at another
+   depth — and which silently stopped counting a field put at a third. One
+   owner. ⚠️ THE MECHANISM NAMED HERE FIRST WAS WRONG AND IS CORRECTED IN
+   `a52fc507`: Tier A cannot emit `hidden` — `View`/`Text`/`Pressable` are
+   closed prop lists with no such prop and no rest spread. B3 omits the unset
+   field's node entirely instead, which satisfies this rule by the same route,
+   since a group whose fields are all omitted has no `[data-filter-field]`
+   descendant for `:has()` to find. The ruling that mattered is unchanged: the
+   CSS owns the hiding, not a second React conditional on the group. */
+[data-filter-group]:not(:has([data-filter-field]:not([hidden]))) {
+    display: none;
+}
+
+/* ── The year grid's React twin ───────────────────────────────────────────────
+   `resources/js/ui/app/mine/MineYearGrid.tsx` draws the same grid, and Tier A
+   emits NO `className` at all — every rule above is therefore invisible to it.
+   It carries `data-mine-year-*` markers instead (stage 4a contract §0), and it
+   reproduces the LAYOUT half of the rules above in its own react-native-web
+   styles: `.tasks-year-day`'s `--surface-2` fill, 3px radius, square aspect,
+   `--ink` and that carefully-argued 10.9px are all inline there.
+
+   ⚠️ SO ONLY THREE KINDS OF RULE ARE TWINNED HERE, and each is one RNW cannot
+   express: a `[data-level]` fill, a `:hover`/`:focus-visible` pseudo-class, and
+   the today ring. Adding a layout rule here would be a second, drifting copy of
+   what the component already states — don't.
+
+   ⚠️ AND THE PAIRS ARE THE ORIGINAL'S PAIRS. The comment at `.tasks-year-day`'s
+   own bands explains that all four failed AA when first written, and that dark
+   ink on the three light fills and white on `--accent-deep` are the
+   combinations that pass. These twins use the same fills for that reason;
+   changing one means re-checking its pair in BOTH places. */
+[data-mine-year-day]:hover { text-decoration: none; transform: scale(1.18); }
+[data-mine-year-day]:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+[data-mine-year-day] { transition: transform .08s ease; }
+
+/* ⚠️ #12's OTHER HALF — THE LAYOUT, WHICH IS WHY THE COLUMNS DID NOT LINE UP.
+   `MineYearGrid.tsx` declares these five in its own `styles.day` and threads
+   them through `MineYearGridLinkOptions.style`, but the real `<a>` is built by
+   `CalendarHost.tsx`'s `yearRenderLink`, which never applied the option — so
+   the dow headers and the padding cells were 14.28% wide while the day links
+   were content-width, and every mini-month sheared.
+
+   ⚠️ PUT HERE RATHER THAN IN THE HOST, DELIBERATELY. The alternative was to
+   flatten a react-native-web `StyleProp` into a DOM style object on that
+   anchor — a conversion this codebase does nowhere else, to reach a node that
+   carries no inline style at all and so has nothing to beat. These five are
+   pure layout, they have no token in them, and they are exactly what
+   `.tasks-year-day` (`:22596`) already says for the Blade page. The FILL is
+   the one thing that must NOT move here: an inline background would outrank
+   every `[data-level]` tint below, which is `MineYearGrid.tsx`'s own reason
+   for leaving it out.
+
+   `aspect-ratio` keeps a square without a height, the way the vanilla rule
+   does; the `<a>` needs `display: flex` because an anchor is inline by
+   default and neither centring property would otherwise apply. */
+[data-mine-year-day],
+[data-mine-year-outside] {
+    display: flex;
+    width: calc(100% / 7);
+    aspect-ratio: 1;
+    align-items: center;
+    justify-content: center;
+    border-radius: 3px;
+}
+
+/* ⚠️ #12 (parity review) — THE BASE FILL, WHICH WAS MISSING. `.tasks-year-day`
+   (Blade) carries `background: var(--surface-2)` unconditionally, before any
+   `[data-level="N"]` class layers a tint on top of it via ordinary class
+   specificity. This twin had the three level overrides below but no rule for
+   level 0 at all — `MineYearGrid.tsx`'s own `styles.day` was meant to supply
+   that base inline, but a level-0 day was never given the style object in the
+   first place (`styles.day` was declared and never applied — the rest of
+   #12), so a low-activity year was mostly bare, backgroundless squares.
+
+   ⚠️ ONE ATTRIBUTE SELECTOR, DELIBERATELY LOWER SPECIFICITY THAN THE THREE
+   BELOW, and no `!important` on either side: `[data-mine-year-day][data-level
+   ="1"]` (two attribute selectors) already outranks `[data-mine-year-day]`
+   alone, so the level tints keep winning without one — the same two-step
+   layering Blade's own `.tasks-year-day[data-level="1"]` gets from being two
+   classes against `.tasks-year-day`'s one. `MineYearGrid.tsx`'s own
+   `styles.day` keeps `backgroundColor` OUT for exactly this reason: an inline
+   fill on the same node would beat this rule regardless of specificity. */
+[data-mine-year-day] { background: var(--surface-2); }
+
+[data-mine-year-day][data-level="1"] { background: color-mix(in srgb, var(--accent) 22%, var(--surface)); }
+[data-mine-year-day][data-level="2"] { background: color-mix(in srgb, var(--accent) 50%, var(--surface)); }
+[data-mine-year-day][data-level="3"] {
+    background: var(--accent-deep);
+    color: var(--on-accent);
+}
+
+/* A ring, not a fill — see the original's own note on why today is never
+   painted over its own band. */
+[data-mine-year-day][data-mine-year-today] {
+    box-shadow: inset 0 0 0 2px var(--ink);
+    font-weight: 700;
+}
+
+[data-mine-year-day][data-mine-year-today][data-level="3"] { box-shadow: inset 0 0 0 2px var(--surface); }
+
+/* The legend's swatches, which must read as the same four bands or the scale
+   is lying about the grid beside it. */
+/* ⚠️ THE LEVEL-0 SWATCH NEEDS THE BASE FILL TOO, and this twin left it out.
+   `.tasks-year-key` (`:22668`) carries `background: var(--surface-2)` before
+   any level layers a tint on it, exactly as `.tasks-year-day` does — without
+   it the legend's first swatch is blank, so the scale silently starts at "1-2"
+   and the reader has nothing to match an empty day against. */
+[data-mine-year-key] { background: var(--surface-2); }
+
+[data-mine-year-key][data-level="1"] { background: color-mix(in srgb, var(--accent) 22%, var(--surface)); }
+[data-mine-year-key][data-level="2"] { background: color-mix(in srgb, var(--accent) 50%, var(--surface)); }
+[data-mine-year-key][data-level="3"] { background: var(--accent-deep); }
+
+@media (max-width: 640px) {
+    [data-mine-year-day] { font-size: .78rem; }
+}
+
+/* The calendar mode is the active view tab, shared by web and desktop. */
+.tasks-calendar-tab { display: inline-flex; position: relative; }
+.tasks-calendar-tab:has([data-calendar-mode-menu]) > a { display: none; }
+.tasks-calendar-tab-menu { position: relative; }
+.tasks-calendar-tab-button {
+    display: inline-flex; align-items: center; gap: .35rem; padding: .35rem .8rem;
+    border: 0; border-radius: 7px; background: var(--surface); color: var(--ink);
+    font: inherit; font-size: .78rem; font-weight: 700; box-shadow: var(--shadow-sm); cursor: pointer;
+}
+.tasks-calendar-tab-menu > .tasks-picker-panel {
+    position: absolute; top: calc(100% + 6px); left: 0; width: 180px; min-width: 180px;
+    z-index: 80; padding: 4px; border: 1px solid var(--line); border-radius: 10px;
+    background: var(--surface); box-shadow: var(--shadow-sm);
+}
+.tasks-calendar-tab-menu [data-mine-calendar-modes] a { display: flex; width: 100%; padding: 6px 8px; }
+.tasks-calendar-tab-menu [data-picker-label] { position: static !important; width: auto !important; height: auto !important; clip: auto !important; clip-path: none !important; overflow: visible !important; }
+.tasks-calendar-tab-menu [data-mine-calendar-modes] a:hover { background: var(--surface-2); }
+/* Off the calendar the tab keeps its link and a caret opens the same list. */
+.tasks-calendar-tab-menu { display: inline-flex; align-items: center; }
+.tasks-calendar-tab-menu > a { padding-right: .3rem; }
+.tasks-calendar-tab-caret {
+    align-self: stretch; padding: 0 .5rem 0 .2rem; border: 0; border-radius: 7px;
+    background: transparent; color: var(--muted); font: inherit; font-size: .6rem; cursor: pointer;
+}
+.tasks-calendar-tab-caret:hover, .tasks-calendar-tab-caret[aria-expanded="true"] { color: var(--ink); }
+.tasks-toolbar:has([data-calendar-mode-menu] > [data-picker-panel]:not([hidden])) { z-index: 999; }
+
+/* Equal month rows; only an explicitly expanded day becomes a scroller. */
+@media (min-width: 641px) {
+    [data-mine-cal-grid="month"] [data-mine-cal-day] {
+        height: 160px; min-height: 160px !important; max-height: 160px; padding-bottom: 24px !important;
+    }
+    [data-mine-cal-grid="month"] [data-mine-cal-dayzone] { flex: 1 1 0 !important; min-height: 0 !important; overflow: hidden; }
+    [data-mine-cal-grid="month"] [data-mine-cal-spanlane] {
+        max-height: 39.2px; flex-shrink: 0; clip-path: inset(0 -100vw 0 0);
+    }
+    [data-mine-cal-grid="month"] [data-month-expanded] { overflow-y: auto; overscroll-behavior: contain; z-index: 9 !important; }
+    [data-month-expanded] > [data-mine-cal-dayzone] { flex: 0 0 auto !important; overflow: visible !important; }
+    [data-month-expanded] > [data-mine-cal-spanlane] { max-height: none !important; clip-path: none !important; }
+    [data-month-expanded] [data-mine-cal-span-continues] { visibility: visible !important; }
+    [data-month-expanded] > :first-child { flex-shrink: 0; }
+}
+[data-month-overflow-hidden] { visibility: hidden !important; }
+.tasks-month-more {
+    position: absolute; bottom: 3px; right: 4px; z-index: 10; border: 0; border-radius: 4px;
+    padding: 1px 5px; background: var(--line-strong); color: var(--ink); font: inherit; font-size: .75rem; font-weight: 700; cursor: pointer;
+}
+[data-month-expanded] > .tasks-month-more { display: none; }
+@media (max-width: 640px) { .tasks-month-more { display: none; } }
+
+/* A consistent day grid replaces the stepped month outline. */
+[data-mine-cal-grid] { background: var(--line-strong); }
+[data-mine-agenda-canvas] { border-right: 1px solid var(--line-strong); }
+[data-mine-agenda-dayhead] > :last-child > *, [data-mine-agenda-slot] { border-right: 1px solid var(--line-strong); }
+[data-mine-agenda-nav-row] { position: sticky !important; top: 0; z-index: 30 !important; background: var(--surface); }
+
+/* Arrange belongs to the calendar rail, beside its other controls. */
+[data-mine-arrange-tool] [data-mine-arrange-toggle] {
+    position: relative !important;
+    inset: auto !important;
+    width: auto !important;
+    height: 30px !important;
+    padding: 0 10px !important;
+    border: 0 !important;
+    border-radius: 6px !important;
+    background: transparent !important;
+}
+[data-mine-arrange-tool] [data-mine-arrange-toggle][aria-expanded="true"] {
+    background: var(--line) !important;
+}
+/* Adjacent continuous-month grids have no shared gap to paint their seam. */
+[data-mine-cal-grid="month"] { border-bottom: 1px solid var(--line-strong); }
+
+/* Separate the all-day band from the timed day below it. */
+[data-mine-agenda-row]:has([data-mine-agenda-band]) { border-bottom: 2px solid var(--line-strong) !important; }
+[data-mine-cal-grid="week"] [data-mine-cal-dayzone] { border-top: 2px solid var(--line-strong); padding-top: 6px; margin-top: 6px; }
+.tasks-toolbar [data-mine-arrange-tool] { order: 2; }
+.tasks-toolbar [data-mine-view-tool-slot]:has(> [data-mine-arrange-tool]) > * { order: 2; }
+
+/* ── Plan §11c: the hand. `grab` over what a Plan drag can pick up; `grabbing`
+   on EVERYTHING while `body.tasks-dragging` holds, so a child with its own
+   cursor (a Pressable's pointer, a block's grab) cannot flicker it back. The
+   body's own `grabbing` is app.css's and the desktop's styles.css's, not
+   repeated here (`MineStylesLiveInOneFileTest`). */
+[data-plan-task],
+[data-plan-task] :not(button, [role="button"], a, [role="link"], input, [role="checkbox"]),
+[data-mine-agenda-block] { cursor: grab; }
+body.tasks-dragging * { cursor: grabbing !important; }

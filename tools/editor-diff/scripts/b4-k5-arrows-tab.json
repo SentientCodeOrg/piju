@@ -1,0 +1,37 @@
+{
+  "name": "b4-k5-arrows-tab",
+  "chrome": "description",
+  "seed": "",
+  "steps": [
+    {
+      "focus": true
+    },
+    {
+      "type": "@"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "key": "ArrowDown"
+    },
+    {
+      "key": "ArrowDown"
+    },
+    {
+      "key": "ArrowUp"
+    },
+    {
+      "key": "ArrowDown"
+    },
+    {
+      "key": "Tab"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "blur": true
+    }
+  ]
+}

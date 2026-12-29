@@ -1,0 +1,23 @@
+.desktop-plan .desktop-plan-nav-link,
+.desktop-plan .desktop-plan-intentions {
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  padding: 0;
+}
+.desktop-plan .desktop-plan-nav-link { display: flex; align-items: center; justify-content: center; border-radius: 8px; min-width: 28px; min-height: 28px; }
+.desktop-plan .desktop-plan-nav-link:hover { background: var(--surface-2); }
+.desktop-plan .desktop-plan-week-link[hidden] { display: none; }
+.desktop-plan .desktop-plan-intentions { text-align: left; color: var(--ink-soft); font-size: .8rem; }
+.desktop-plan .tasks-plan-body { grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 1rem; }
+@media (max-width: 900px) { .desktop-plan .tasks-plan-body { grid-template-columns: minmax(0, 1fr); } }
+/* Plan §11c: the drop ghost — where the drop lands and which write it makes. */
+.desktop-plan-drop-ghost {
+  position: absolute; left: 4px; right: 4px; z-index: 5; pointer-events: none; overflow: hidden;
+  display: flex; flex-direction: column; gap: 1px; padding: 2px 6px; box-sizing: border-box;
+  border: 2px dashed var(--accent); border-radius: 6px; background: var(--surface);
+  font-size: 12px; line-height: 16px; color: var(--ink);
+}
+.desktop-plan-drop-ghost strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.desktop-plan-drop-ghost span { color: var(--faint); font-weight: 600; }
+.desktop-plan .desktop-plan-priority { min-width: 0; }

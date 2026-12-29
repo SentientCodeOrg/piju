@@ -1,0 +1,18 @@
+{
+    "captured_from": "piju:tests/Feature/CaptureWireFixturesTest.php",
+    "status": 200,
+    "headers": {
+        "X-Tenant-Id": "1"
+    },
+    "body": {
+        "success": true,
+        "attachment": {
+            "id": 1,
+            "filename": "receipt.pdf",
+            "original_name": "receipt.pdf",
+            "mime_type": "application/pdf",
+            "size_bytes": 12288,
+            "created_at": "2026-09-24T08:26:58.000000Z"
+        }
+    }
+}

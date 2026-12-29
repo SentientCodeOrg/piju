@@ -1,0 +1,1 @@
+["\ncreate table if not exists marks (\n  name text primary key,\n  at   text not null\n);\n"]

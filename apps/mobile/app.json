@@ -1,0 +1,264 @@
+{
+  "expo": {
+    "name": "PiJu",
+    "slug": "piju-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "app.piju.mobile",
+      "appleTeamId": "NVV546PCYR",
+      "buildNumber": "1",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "CFBundleAllowMixedLocalizations": true,
+        "UIBackgroundModes": ["fetch", "processing"],
+        "INAlternativeAppNames": [{ "INAlternativeAppName": "Piju" }, { "INAlternativeAppName": "Pi Ju" }, { "INAlternativeAppName": "Pee Joo" }]
+      },
+      "privacyManifests": {
+        "NSPrivacyAccessedAPITypes": [
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults",
+            "NSPrivacyAccessedAPITypeReasons": ["CA92.1", "1C8F.1"]
+          }
+        ]
+      },
+      "associatedDomains": ["applinks:web.piju.app"],
+      "entitlements": {
+        "com.apple.developer.usernotifications.time-sensitive": true
+      }
+    },
+    "android": {
+      "package": "app.piju.mobile",
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            { "scheme": "https", "host": "web.piju.app", "pathPrefix": "/t/" },
+            { "scheme": "https", "host": "web.piju.app", "pathPattern": "/items/.*/open" },
+            { "scheme": "https", "host": "web.piju.app", "pathPattern": "/tasks/items/.*/open" },
+            { "scheme": "https", "host": "web.piju.app", "pathPattern": "/notes/.*/open" }
+          ],
+          "category": ["BROWSABLE", "DEFAULT"]
+        }
+      ],
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.SCHEDULE_EXACT_ALARM"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "./plugins/with-expo-widgets-memo.js",
+      "./plugins/with-expo-widgets-open-home.js",
+      "./plugins/with-quick-action-cold-start.js",
+      "./plugins/with-android-release-signing.js",
+      "./plugins/with-app-icons.js",
+      "./plugins/with-known-regions.js",
+      "./plugins/with-unshared-file-refs.js",
+      "expo-sqlite",
+      ["expo-secure-store", { "faceIDPermission": false }],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "PiJu uses the camera to read the pairing code from your browser, and to photograph a page for Plan with AI.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "PiJu asks for a photo or a video only when you attach one to a task.",
+          "microphonePermission": false,
+          "cameraPermission": "PiJu uses the camera to read the pairing code from your browser, and to photograph a page for Plan with AI."
+        }
+      ],
+      "expo-document-picker",
+      [
+        "expo-calendar",
+        {
+          "calendarPermission": "PiJu shows your calendar events beside your tasks. They stay on this phone: PiJu never sends or changes them.",
+          "remindersPermission": false
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#667eea"
+        }
+      ],
+      "expo-web-browser",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160,
+          "resizeMode": "contain",
+          "backgroundColor": "#f4f6fb",
+          "dark": {
+            "image": "./assets/splash-icon.png",
+            "backgroundColor": "#10131a"
+          }
+        }
+      ],
+      [
+        "expo-quick-actions",
+        {
+          "androidIcons": {
+            "quick_add": "./assets/tabs/add.png",
+            "quick_mine": "./assets/tabs/mine.png",
+            "quick_search": "./assets/tabs/search.png",
+            "quick_focus": "./assets/tabs/focus.png"
+          }
+        }
+      ],
+      [
+        "expo-widgets",
+        {
+          "bundleIdentifier": "app.piju.mobile.widgets",
+          "groupIdentifier": "group.app.piju.mobile",
+          "enablePushNotifications": false,
+          "enableAndroid": true,
+          "widgets": [
+            {
+              "name": "Today",
+              "displayName": "PiJu Today",
+              "description": "Overdue and due today, with a tick.",
+              "supportedFamilies": ["systemSmall", "systemMedium", "systemLarge", "accessoryCircular", "accessoryRectangular", "accessoryInline"],
+              "contentMarginsDisabled": false,
+              "android": {
+                "minWidth": 110,
+                "minHeight": 140,
+                "targetCellWidth": 4,
+                "targetCellHeight": 2,
+                "resizeMode": "horizontal",
+                "initialLayout": "./src/ui/widget/TodayWidget.android.tsx"
+              }
+            },
+            {
+              "name": "LatestTasks",
+              "displayName": "PiJu Latest tasks",
+              "description": "Tasks lately assigned to you.",
+              "supportedFamilies": ["systemSmall", "systemMedium", "systemLarge"],
+              "contentMarginsDisabled": false,
+              "android": {
+                "minWidth": 110,
+                "minHeight": 140,
+                "targetCellWidth": 4,
+                "targetCellHeight": 2,
+                "resizeMode": "horizontal",
+                "initialLayout": "./src/ui/widget/HomeWidgets.android.tsx"
+              }
+            },
+            {
+              "name": "Spaces",
+              "displayName": "PiJu Spaces",
+              "description": "Your spaces: open, late and due soon.",
+              "supportedFamilies": ["systemSmall", "systemMedium", "systemLarge"],
+              "contentMarginsDisabled": false,
+              "android": {
+                "minWidth": 110,
+                "minHeight": 180,
+                "targetCellWidth": 4,
+                "targetCellHeight": 3,
+                "resizeMode": "horizontal",
+                "initialLayout": "./src/ui/widget/HomeWidgets.android.tsx"
+              }
+            },
+            {
+              "name": "QuickAdd",
+              "displayName": "PiJu Quick add",
+              "description": "Add a task from the Lock Screen.",
+              "supportedFamilies": ["accessoryCircular"],
+              "ios": { "initialLayout": "./src/ui/widget/QuickAddWidget.tsx" },
+              "android": null
+            }
+          ]
+        }
+      ],
+      [
+        "expo-sharing",
+        {
+          "ios": {
+            "enabled": true,
+            "appGroupId": "group.app.piju.mobile",
+            "activationRule": {
+              "supportsText": true,
+              "supportsWebUrlWithMaxCount": 1,
+              "supportsImageWithMaxCount": 10,
+              "supportsMovieWithMaxCount": 1,
+              "supportsFileWithMaxCount": 5
+            }
+          },
+          "android": {
+            "enabled": true,
+            "singleShareMimeTypes": [
+              "text/*",
+              "image/*",
+              "video/*",
+              "audio/*",
+              "application/*"
+            ],
+            "multipleShareMimeTypes": [
+              "image/*",
+              "video/*",
+              "audio/*",
+              "application/*",
+              "text/*"
+            ]
+          }
+        }
+      ],
+      "expo-background-task"
+    ],
+    "locales": {
+      "it": "./locales/it.json",
+      "es": "./locales/es.json",
+      "fr": "./locales/fr.json",
+      "de": "./locales/de.json",
+      "pl": "./locales/pl.json",
+      "ro": "./locales/ro.json",
+      "nl": "./locales/nl.json",
+      "da": "./locales/da.json",
+      "el": "./locales/el.json",
+      "bg": "./locales/bg.json",
+      "sv": "./locales/sv.json",
+      "nb": "./locales/nb.json",
+      "fi": "./locales/fi.json",
+      "cs": "./locales/cs.json",
+      "sk": "./locales/sk.json",
+      "hu": "./locales/hu.json",
+      "uk": "./locales/uk.json",
+      "tr": "./locales/tr.json",
+      "id": "./locales/id.json",
+      "ja": "./locales/ja.json",
+      "ko": "./locales/ko.json",
+      "zh-Hans": "./locales/zh-Hans.json",
+      "pt-BR": "./locales/pt-BR.json",
+      "pt-PT": "./locales/pt-PT.json"
+    },
+    "scheme": "piju",
+    "owner": "sentient-code",
+    "runtimeVersion": { "policy": "fingerprint" },
+    "updates": {
+      "url": "https://web.piju.app/api/ota/manifest",
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0,
+      "codeSigningCertificate": "./certs/ota-certificate.pem",
+      "codeSigningMetadata": { "keyid": "main", "alg": "rsa-v1_5-sha256" }
+    },
+    "extra": { "eas": { "projectId": "a7aebe7d-6326-42ff-ae4f-2c0e3c8f7028" } },
+    "experiments": {
+      "inlineModules": {
+        "watchedDirectories": ["modules/add-task-intent"]
+      }
+    }
+  }
+}

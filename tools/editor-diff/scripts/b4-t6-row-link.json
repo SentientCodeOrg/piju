@@ -1,0 +1,25 @@
+{
+  "name": "b4-t6-row-link",
+  "chrome": "description",
+  "seed": "",
+  "steps": [
+    {
+      "focus": true
+    },
+    {
+      "type": "/"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "click": "[data-insert-pick=\"link\"]"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "blur": true
+    }
+  ]
+}

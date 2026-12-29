@@ -1,0 +1,21 @@
+{
+  "name": "b3-checklist-template",
+  "template": true,
+  "about": "Copy to b3-checklist-<row>.json, drop \"template\", and make it one §3 row: K6: Enter in a checklist item opens a checklist item.",
+  "seed": "- [ ] one",
+  "chrome": "description",
+  "steps": [
+    {
+      "select": "end"
+    },
+    {
+      "key": "Enter"
+    },
+    {
+      "type": "two"
+    },
+    {
+      "blur": true
+    }
+  ]
+}

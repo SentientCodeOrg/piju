@@ -1,0 +1,25 @@
+<?php
+
+return array (
+  'forgot_title' => 'Elfelejtett jelszó',
+  'forgot_lead' => 'Adja meg a címet, amellyel bejelentkezik, és küldünk egy linket.',
+  'forgot_action' => 'Küldje el a linket',
+  'forgot_link' => 'Elfelejtette jelszavát?',
+  'back_to_sign_in' => 'Vissza a bejelentkezéshez',
+  'sent' => 'Ha ennek a címnek van itt fiókja, akkor a link úton van. Egy órára jó.',
+  'reset_title' => 'Új jelszó',
+  'reset_lead' => 'Válasszon új jelszót ehhez a fiókhoz.',
+  'reset_action' => 'Állítsa be a jelszót',
+  'new_password' => 'Új jelszó',
+  'confirm_password' => 'Erősítse meg a jelszót',
+  'reset_failed' => 'Ez a link már nem érvényes. Kérjen újat.',
+  'reset_done' => 'Jelszava beállítva. Jelentkezzen be vele.',
+  'mail_subject' => 'Állítsa vissza a :app jelszavát',
+  'mail_greeting' => 'Szia!',
+  'mail_intro' => 'Valaki a fiók jelszavának visszaállítását kérte.',
+  'mail_intro_support' => 'Valaki, aki a :app-t futtatja, az Ön nevében kérte ezt a linket, valószínűleg azért, mert segítséget kért tőlük a fiókjához való visszajutáshoz.',
+  'mail_action' => 'Válasszon új jelszót',
+  'mail_expires' => 'A link :minutes percen belül leáll.',
+  'mail_ignore' => 'Ha nem te voltál, semmi sem történt és nem is fog. Ezt figyelmen kívül hagyhatja.',
+  'mail_ignore_support' => 'Ha egyetlen támogatási kérése sem magyarázza ezt, ne nyissa meg a linket – inkább mondja el nekünk, mert senki sem küldhet Önnek ilyet.',
+);

@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSCalendarsFullAccessUsageDescription": "PiJu는 작업과 함께 캘린더 이벤트를 표시합니다. 그들은 이 전화에 남아 있습니다. PiJu는 절대 전화를 보내거나 변경하지 않습니다.",
+    "NSCalendarsUsageDescription": "PiJu는 작업과 함께 캘린더 이벤트를 표시합니다. 그들은 이 전화에 남아 있습니다. PiJu는 절대 전화를 보내거나 변경하지 않습니다.",
+    "NSCameraUsageDescription": "PiJu는 카메라를 사용하여 브라우저의 페어링 코드를 읽고 AI 계획을 위한 페이지를 촬영합니다.",
+    "NSPhotoLibraryUsageDescription": "PiJu는 작업에 사진이나 동영상을 첨부할 때만 사진이나 동영상을 요청합니다."
+  }
+}

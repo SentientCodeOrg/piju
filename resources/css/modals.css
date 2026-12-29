@@ -1,0 +1,652 @@
+/**
+ * Centralized styles for system modals
+ */
+
+/* ===== MODAL DIALOG BASE ===== */
+.uk-modal-dialog,
+.uk-modal-container .uk-modal-dialog,
+[id*="Modal"] .uk-modal-dialog,
+[id*="modal"] .uk-modal-dialog {
+  background: var(--surface);
+  border-radius: 12px !important;
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--shade) 10%, transparent) !important;
+  overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* ===== MODAL HEADER ===== */
+.modal-form-header {
+  background: var(--surface);
+  color: var(--ink);
+  padding: 1.5rem 2rem;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.modal-form-header__content {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.modal-form-header__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  background: #f8fafc;
+  border-radius: 8px;
+  font-size: 1.25rem;
+  color: var(--accent);
+}
+
+.modal-form-header__icon i {
+  color: var(--accent);
+  font-size: 1.125rem;
+}
+
+.modal-form-header__texts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.modal-form-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.modal-form-subtitle {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+/* ===== MODAL BODY ===== */
+.modal-form-body {
+  background: #f8fafc;
+  padding: 2rem;
+}
+
+/* ===== MODAL FIELDSETS ===== */
+.modal-form-body fieldset {
+  background: var(--surface);
+  border: 1px solid var(--line-soft);
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--shade) 10%, transparent);
+  transition: box-shadow 0.2s ease;
+}
+
+.modal-form-body fieldset:hover {
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--shade) 15%, transparent);
+}
+
+.modal-form-body fieldset:last-of-type {
+  margin-bottom: 1rem;
+}
+
+.modal-form-body fieldset+hr.uk-divider-icon {
+  display: none;
+}
+
+/* ===== MODAL SECTION TITLES ===== */
+.modal-section-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 0 1rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--ink);
+  text-transform: none;
+}
+
+.modal-section-title::before {
+  content: '';
+  display: inline-block;
+  width: 32px;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--accent) 0%, #764ba2 100%);
+}
+
+.modal-section-title i {
+  color: var(--accent);
+  font-size: 1rem;
+}
+
+/* ===== MODAL ACTIONS (FOOTER) ===== */
+.modal-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.5rem 2rem;
+  background: var(--surface);
+  border-top: 1px solid var(--line-soft);
+  margin-top: 1rem;
+}
+
+.modal-form-actions .uk-button {
+  min-width: 120px;
+  border-radius: 8px;
+}
+
+/* Prev/next stepper: pinned left while the primary actions stay right. */
+.modal-form-actions__nav {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-right: auto;
+}
+
+.modal-form-actions .modal-form-actions__nav .uk-button {
+  min-width: 0;
+}
+
+/* Send-email modal: the rendered email exactly as the recipient will see it.
+   Mirrors .email-preview-box / .email-content-preview on the full-page composer. */
+.send-email-preview {
+  background: var(--surface);
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+  padding: 20px;
+}
+
+.send-email-preview__row {
+  display: flex;
+  gap: 0.75rem;
+  align-items: baseline;
+  margin-bottom: 0.5rem;
+}
+
+.send-email-preview__label {
+  flex: 0 0 5rem;
+  font-weight: 700;
+  color: #666;
+}
+
+.send-email-preview__value {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* On a phone the 5rem label column is not a small cost, it is most of the
+   screen: "CC (optional)" wrapped onto two lines and the subject field beside
+   it was left ~150px, showing "Comunicazione da SEN…" of a subject somebody is
+   about to send a donor. Label over field instead — the same shape the rest of
+   this application's stacked forms use. */
+@media (max-width: 639px) {
+  .send-email-preview {
+    padding: 12px;
+  }
+
+  .send-email-preview__row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.15rem;
+  }
+
+  .send-email-preview__label {
+    flex: 0 0 auto;
+  }
+
+  /* The note beside a field — "This donor reads Italiano." — is inline with a
+     left margin, which at this width wraps around the control and reads as a
+     second, broken label. Under it, where a form hint belongs. */
+  .send-email-preview__value > .uk-text-meta {
+    display: block;
+    margin-left: 0;
+    margin-top: 0.15rem;
+  }
+}
+
+/* Customise swaps the read-only lines for their inputs in place. */
+.send-email-preview .send-email-edit-only {
+  display: none;
+}
+
+.send-email-preview.is-editing .send-email-edit-only {
+  display: block;
+}
+
+.send-email-preview.is-editing .send-email-view-only {
+  display: none;
+}
+
+.send-email-preview__body {
+  background: #fafafa;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  padding: 20px;
+  margin-top: 15px;
+  min-height: 150px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+/* Customize replaces the rendered body with a rich-text editor, so the field
+   that stands in for it keeps the body's own spacing. Also the plain textarea
+   this degrades to where TinyMCE never arrives — TinyMCE hides the element and
+   the margin then belongs to the editor's own wrapper below. */
+.send-email-preview__editor {
+  margin-top: 15px;
+}
+
+.send-email-preview .tox-tinymce {
+  margin-top: 15px;
+}
+
+.send-email-preview__body img {
+  max-width: 100%;
+  height: auto;
+}
+
+.modal-form-actions .uk-button-primary {
+  background: linear-gradient(135deg, var(--accent) 0%, #764ba2 100%);
+  border: none;
+  color: white;
+  font-weight: 600;
+  transition: background 0.3s ease, transform 0.2s ease;
+}
+
+.modal-form-actions .uk-button-primary:hover {
+  background: linear-gradient(135deg, #5a6fd6 0%, #6e42a0 100%);
+  transform: translateY(-1px);
+}
+
+/* ===== MODAL TABS ===== */
+.modal-tabs {
+  border-bottom: 2px solid var(--line-soft);
+  margin-bottom: 1.25rem;
+}
+
+.modal-tabs>li>a {
+  color: var(--muted);
+  font-weight: 500;
+  padding: 0.75rem 1.25rem;
+  border-bottom: 3px solid transparent;
+  transition: all 0.3s ease;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.modal-tabs>li>a:hover {
+  color: var(--accent);
+  background-color: #f8fafc;
+  border-bottom-color: var(--line-soft);
+}
+
+.modal-tabs>li.uk-active>a {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+  background-color: transparent;
+  font-weight: 600;
+}
+
+.modal-tabs>li>a i {
+  font-size: 1rem;
+  width: 1rem;
+  text-align: center;
+}
+
+.uk-modal-title {
+  color: var(--ink) !important;
+  font-weight: 600 !important;
+}
+
+/* Ensure modal title is visible in folder picker modal */
+#folder-picker-modal .uk-modal-title,
+#create-folder-modal .uk-modal-title {
+  color: var(--ink) !important;
+  background: transparent !important;
+}
+
+/* Fix for white-on-white text in modal titles */
+.uk-modal-dialog .uk-modal-title,
+.uk-modal-body .uk-modal-title {
+  color: var(--ink) !important;
+  font-weight: 600 !important;
+}
+
+/* Modals with gradient headers should have white titles */
+.modal-header-gradient .uk-modal-title,
+.modal-header-gradient .uk-modal-header .uk-modal-title,
+.modal-header-gradient .modal-title-content .uk-modal-title {
+  color: white !important;
+}
+
+/* ===== RESPONSIVE DESIGN ===== */
+@media (max-width: 768px) {
+  /* Side margins MUST stay `auto`. UIkit caps the dialog at `max-width: 100%
+     !important` of `.uk-modal`'s content box, which already excludes its own
+     15px padding, so on a narrow screen the dialog is exactly as wide as the
+     space available and a fixed side margin has nowhere to come from: it
+     overflows, all of it to the right (fixed margins do not split), and the
+     dialog hangs off the edge — 5px of it at 375px. `auto` resolves to 0 when
+     the dialog is already at full width and centres it when it is not, which
+     is what UIkit's own `margin: 0 auto` does. The vertical 20px is the part
+     this rule actually wanted. */
+  .uk-modal-dialog {
+    border-radius: 12px;
+    margin: 20px auto;
+  }
+
+  .modal-form-header {
+    padding: 1.5rem;
+  }
+
+  .modal-form-header__content {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .modal-form-header__icon {
+    width: 36px;
+    height: 36px;
+    font-size: 1.125rem;
+  }
+
+  .modal-form-title {
+    font-size: 1.125rem;
+  }
+
+  .modal-form-subtitle {
+    font-size: 0.85rem;
+  }
+
+  .modal-form-body {
+    padding: 1.25rem;
+  }
+
+  .modal-form-body fieldset {
+    padding: 1rem 1.125rem 1.25rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .modal-form-actions {
+    padding: 1.25rem;
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 0.625rem;
+  }
+
+  .modal-form-actions .uk-button {
+    width: 100%;
+  }
+
+  /* Stacked footer: keep the two steppers side by side on one row. */
+  .modal-form-actions__nav {
+    margin-right: 0;
+  }
+
+  .modal-form-actions .modal-form-actions__nav .uk-button {
+    width: auto;
+    flex: 1;
+  }
+
+  /* The other footer shape: a flex row with a nav group on the left and the
+     actions on the right, as the submission-details and signature modals use.
+     UIkit's `.uk-flex` does not wrap, so on a phone the two groups did not
+     stack — they overlapped, and "Create ticket" sat on top of "Next" with
+     "Close" hanging off underneath it. Both halves stack instead, actions
+     above nav for the same reason .modal-form-actions reverses: the button
+     somebody came to press should not be the one furthest down.
+
+     Scoped to `.uk-flex` deliberately. Eight modals share .modal-form-footer
+     and the other six are `uk-text-right` blocks that already stack on their
+     own; column-reverse would put THEIR primary action above the cancel. */
+  .modal-form-footer.uk-flex {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 0.625rem;
+  }
+
+  .modal-form-footer.uk-flex > div {
+    display: flex;
+    gap: 0.625rem;
+  }
+
+  /* Equal halves, and the inline margins the desktop row needed have to go or
+     they add to the gap and push the last button out of the dialog again.
+     `!important` because UIkit's own `.uk-margin-small-right` is
+     `margin-right: 10px !important` and its stylesheet loads AFTER this one —
+     without it the override is simply ignored. */
+  .modal-form-footer.uk-flex > div > .uk-button {
+    flex: 1;
+    margin-right: 0 !important;
+  }
+}
+
+@media (max-width: 640px) {
+  /* Same overflow as above, and this selector is more specific, so it would
+     have kept `.uk-modal-container` modals hanging off the edge after the fix.
+     `width`/`max-width` were inert here: UIkit's `max-width: 100% !important`
+     wins over a plain `max-width: none`, which clamped the 100vw width back to
+     the container anyway. Only the margin was ever doing anything. */
+  .uk-modal-container .uk-modal-dialog {
+    margin: 10px auto;
+  }
+
+  .uk-modal-body.modal-form-body {
+    max-height: calc(100vh - 180px);
+    max-height: calc(100dvh - 180px);
+  }
+}
+
+/* ===== SPECIFIC MODAL OVERRIDES ===== */
+
+/* Modal con overflow hidden (solo per dettagli) */
+.uk-modal-dialog[data-overflow-hidden="true"] {
+  overflow: hidden;
+}
+
+/* Stili per campi readonly/disabled */
+.modal-form-body input[readonly],
+.modal-form-body textarea[readonly],
+.modal-form-body select[disabled] {
+  background-color: #f8fafc;
+  color: var(--muted);
+  border-color: var(--line-soft);
+  cursor: not-allowed;
+}
+
+/* ===== CHECKBOX STYLING ===== */
+.modal-form-body .uk-form-label .uk-checkbox {
+  width: 18px !important;
+  height: 18px !important;
+  border: 2px solid #cbd5e1 !important;
+  border-radius: 4px !important;
+  background: var(--surface) !important;
+  position: relative !important;
+  cursor: pointer !important;
+  transition: all 0.2s ease !important;
+  accent-color: unset !important;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  margin-right: 0.5rem !important;
+}
+
+.modal-form-body .uk-form-label .uk-checkbox:checked {
+  background: linear-gradient(135deg, var(--accent) 0%, #764ba2 100%) !important;
+  border-color: var(--accent) !important;
+}
+
+.modal-form-body .uk-form-label .uk-checkbox:checked::after {
+  content: '✓' !important;
+  position: absolute !important;
+  top: 50% !important;
+  left: 50% !important;
+}
+
+/* ===== TOGGLE SWITCH STYLING ===== */
+.toggle-switch-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 18px;
+  border: 1px solid #e5e5e5;
+  border-radius: 10px;
+  background: var(--surface);
+  margin-bottom: 1rem;
+}
+
+.toggle-switch-field__text {
+  flex: 1;
+}
+
+.toggle-switch-field__label {
+  font-weight: 600;
+  color: var(--ink);
+  margin: 0;
+  display: inline-block;
+}
+
+.toggle-switch-field__description {
+  margin: 4px 0 0;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.toggle-switch {
+  position: relative;
+  display: inline-block;
+  width: 56px;
+  height: 30px;
+  flex-shrink: 0;
+}
+
+.toggle-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.toggle-slider {
+  position: absolute;
+  cursor: pointer;
+  inset: 0;
+  background-color: #d6d6d6;
+  transition: 0.3s ease;
+  border-radius: 999px;
+}
+
+.toggle-slider::before {
+  position: absolute;
+  content: "";
+  height: 22px;
+  width: 22px;
+  left: 4px;
+  bottom: 4px;
+  background-color: var(--surface);
+  transition: 0.3s ease;
+  border-radius: 50%;
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--shade) 15%, transparent);
+}
+
+.toggle-switch input:checked+.toggle-slider {
+  background-color: var(--accent);
+}
+
+.toggle-switch input:checked+.toggle-slider::before {
+  transform: translateX(26px);
+}
+
+.modal-form-body .uk-form-label .uk-checkbox:focus {
+  outline: none !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 10%, transparent) !important;
+}
+
+.modal-form-body .uk-form-label {
+  color: var(--ink) !important;
+  font-weight: 500 !important;
+  cursor: pointer !important;
+  display: flex !important;
+  align-items: center !important;
+}
+
+/* Animazioni per elementi che appaiono */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.modal-form-body .uk-card {
+  animation: fadeInUp 0.4s ease-out;
+}
+
+/* ===== STICKY FOOTER (se necessario) ===== */
+.modal-form-actions[data-sticky="true"] {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+}
+
+/* ===== TINYMCE DIALOGS INSIDE UIKIT MODALS ===== */
+/* Ensure TinyMCE dialogs (link editor, source code, etc.) appear above UIkit modals */
+/* The .tox-tinymce-aux is the container for all TinyMCE floating UI elements */
+.tox-tinymce-aux {
+  z-index: 10100 !important;
+}
+
+.tox .tox-dialog-wrap {
+  z-index: 10100 !important;
+}
+
+.tox .tox-dialog-wrap__backdrop {
+  z-index: 10099 !important;
+}
+
+.tox .tox-dialog {
+  z-index: 10100 !important;
+}
+
+/* Ensure TinyMCE notifications/toasts are visible */
+.tox-notifications-container {
+  z-index: 10101 !important;
+}
+
+/* TinyMCE color picker and other floating panels */
+.tox-color-input__container,
+.tox-swatches-wrap,
+.tox-menu {
+  z-index: 10100 !important;
+}
+
+/* Follow-up question tag next to a field label in the submission-details modal */
+.submission-followup-tag {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 8px;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1.7;
+  text-transform: none;
+  letter-spacing: 0;
+  color: #1e87f0;
+  background: rgba(30, 135, 240, 0.12);
+  border-radius: 10px;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.submission-followup-tag i {
+  margin-right: 3px;
+  font-size: 0.625rem;
+}

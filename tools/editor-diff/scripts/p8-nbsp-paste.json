@@ -1,0 +1,21 @@
+{
+  "name": "p8-nbsp-paste",
+  "chrome": "description",
+  "seed": "x",
+  "steps": [
+    {
+      "select": "end"
+    },
+    {
+      "paste": {
+        "text": " 10 €"
+      }
+    },
+    {
+      "wait": 200
+    },
+    {
+      "blur": true
+    }
+  ]
+}

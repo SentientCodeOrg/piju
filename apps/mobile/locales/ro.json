@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSCalendarsFullAccessUsageDescription": "PiJu afișează evenimentele din calendar lângă sarcinile tale. Rămân pe acest telefon: PiJu nu le trimite și nu le modifică niciodată.",
+    "NSCalendarsUsageDescription": "PiJu afișează evenimentele din calendar lângă sarcinile tale. Rămân pe acest telefon: PiJu nu le trimite și nu le modifică niciodată.",
+    "NSCameraUsageDescription": "PiJu folosește camera pentru a citi codul de asociere din browser și a fotografia o pagină pentru planificarea cu IA.",
+    "NSPhotoLibraryUsageDescription": "PiJu cere o fotografie sau un videoclip doar când îl atașezi unei sarcini."
+  }
+}

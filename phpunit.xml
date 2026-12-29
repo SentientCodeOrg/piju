@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="tests/bootstrap.php"
+         colors="true"
+>
+    <testsuites>
+        <testsuite name="Unit">
+            <directory>tests/Unit</directory>
+        </testsuite>
+        <testsuite name="Feature">
+            <directory>tests/Feature</directory>
+        </testsuite>
+        <!-- The moved module's own suites, kept under their original names so a
+             failure here is traceable back to Sentient OS's history. -->
+        <testsuite name="Tasks">
+            <directory>tests/Tasks</directory>
+        </testsuite>
+        <testsuite name="TasksUnit">
+            <directory>tests/Unit/Tasks</directory>
+        </testsuite>
+    </testsuites>
+    <source>
+        <include>
+            <directory>app</directory>
+        </include>
+    </source>
+    <php>
+        <!-- ⚠️ 128M IS NOT ENOUGH TO REPORT A FAILURE, WHICH IS THE WORST WAY
+             TO RUN OUT OF IT. A test that provokes an exception makes Laravel
+             render its HTML error page, and building that page over this
+             codebase exhausts the default limit — so the process dies with
+             `Premature end of PHP process` naming an innocent test, and every
+             test after it in that process never runs. Seen three times in one
+             afternoon before it was recognised. -->
+        <ini name="memory_limit" value="1G"/>
+        <env name="APP_ENV" value="testing"/>
+        <env name="APP_MAINTENANCE_DRIVER" value="file"/>
+        <env name="BCRYPT_ROUNDS" value="4"/>
+        <env name="BROADCAST_CONNECTION" value="null"/>
+        <env name="CACHE_STORE" value="array"/>
+        <!-- RLS cannot be expressed on sqlite: CREATE POLICY is a syntax error there,
+             so the whole suite runs on Postgres. See dev-docs rls-spike findings #5. -->
+        <env name="DB_CONNECTION" value="pgsql"/>
+        <env name="DB_DATABASE" value="piju_test"/>
+        <!-- ⚠️ A CLUSTER OF ITS OWN, ON 5434, AND NOT THE DEVELOPMENT ONE.
+             `docker compose up -d` starts it; see the `db-test` service for
+             why a suite that rebuilds its schema on every process wants
+             fsync off and a tmpfs. Pointing this back at 5433 works and is
+             three times slower. -->
+        <env name="DB_HOST" value="127.0.0.1"/>
+        <env name="DB_PORT" value="5434"/>
+        <!-- Creating one database per parallel worker is the only thing in the
+             suite that needs more than the application role, which is
+             deliberately NOCREATEDB. tests/bootstrap.php uses these and
+             nothing else does. -->
+        <env name="DB_ROOT_USERNAME" value="piju_root"/>
+        <env name="DB_ROOT_PASSWORD" value="piju_root"/>
+        <env name="DB_URL" value=""/>
+        <!-- ⚠️ OFF, BECAUSE A DEVELOPER MACHINE THAT HAS EVER RUN
+             `npm run build:ssr` WOULD OTHERWISE MAKE THE SUITE TALK TO PORT
+             13714. `ensure_bundle_exists` short-circuits the gateway only
+             while no `bootstrap/ssr/*.js` exists, so the moment one does,
+             every Feature test that renders a guest page starts POSTing
+             /render to whatever is listening — a real socket, from a suite
+             that is supposed to touch nothing. And it would prove nothing
+             either way: `AssertableInertia` reads `viewData('page')`, the raw
+             array, so every prop assertion in this suite is blind to whether
+             SSR ran. What the render actually produces is checked by
+             tests/Feature/SsrHealthTest.php and by view-source on a cold
+             /login (plan §6), never here. -->
+        <env name="INERTIA_SSR_ENABLED" value="false"/>
+        <env name="MAIL_MAILER" value="array"/>
+        <!-- ⚠️ PINNED, BECAUSE A DEVELOPER'S .env WOULD OTHERWISE DECIDE IT.
+             `piju.timezone` is the zone a reader with none of their own is
+             read in, so it moves rendered hours (the ICS feed, the agenda);
+             left to .env, the same test passes here and fails in CI on nothing
+             but a local preference. UTC so wall clock and storage agree in
+             fixtures — a test about a reader's OWN zone sets it itself. -->
+        <env name="PIJU_TIMEZONE" value="UTC"/>
+        <!-- ⚠️ PINNED EMPTY, `PIJU_TIMEZONE`'s reason on a different setting.
+             The AI gate is "switched on AND keyed", and a whole family of tests
+             turns the flag on precisely to prove that the KEY is still what
+             refuses — PlannerPageTest's "a flag with no key draws no button",
+             PlannerAutoPlanTest's `disabled`, PlanWithAiTest's. A developer who
+             has a real ANTHROPIC_API_KEY in their .env would fail every one of
+             them locally and nowhere else, which reads as a broken branch. The
+             tests that want a key set one themselves, through config(). -->
+        <env name="ANTHROPIC_API_KEY" value=""/>
+        <env name="QUEUE_CONNECTION" value="sync"/>
+        <env name="SESSION_DRIVER" value="array"/>
+        <env name="PULSE_ENABLED" value="false"/>
+        <env name="TELESCOPE_ENABLED" value="false"/>
+        <env name="NIGHTWATCH_ENABLED" value="false"/>
+    </php>
+</phpunit>

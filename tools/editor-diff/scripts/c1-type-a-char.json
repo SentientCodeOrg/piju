@@ -1,0 +1,16 @@
+{
+  "name": "c1-type-a-char",
+  "chrome": "description",
+  "seed": "*i*",
+  "steps": [
+    {
+      "select": "end"
+    },
+    {
+      "type": "!"
+    },
+    {
+      "blur": true
+    }
+  ]
+}

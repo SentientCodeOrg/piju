@@ -1,0 +1,356 @@
+/* ============================================================================
+   Rich editor / Markdown rendering — shared across every client that draws
+   task descriptions, comments and notes (web, desktop, the phone's embedded
+   editor page). Moved out of app.css so a non-web client pulls in exactly
+   this file, not the 26k-line web cascade around it.
+   ============================================================================ */
+
+/* ---------------------------------------------------------------- Markdown
+
+   Rendered prose inside the drawer. Sized down from the page's body text —
+   this is a note about a task, not an article — and its tags are given explicit
+   spacing because UIkit's reset flattens margins inside an offcanvas.
+*/
+
+.tasks-markdown {
+    font-size: .84rem;
+    line-height: 1.55;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+}
+
+.tasks-markdown p { margin: 0 0 .5rem; }
+.tasks-markdown p:last-child { margin-bottom: 0; }
+.tasks-markdown ul,
+.tasks-markdown ol { margin: 0 0 .5rem; padding-left: 1.15rem; }
+.tasks-markdown li { margin: .1rem 0; }
+
+/* ------------------------------------------------------------ task lists
+
+   ⚠️ `:has()`, BECAUSE THE RENDERER LEAVES NO CLASS TO HOOK. league/commonmark
+   writes a task item as an `li` whose first child is a checkbox and nothing
+   else — no class, no attribute — so the item can only be recognised by what it
+   HOLDS. Anything that hides the bullet on every `li` would take it off the
+   ordinary lists too.
+
+   ⚠️ AND THE STRIKETHROUGH IS THE POINT OF TICKING ONE. A checked box that
+   still reads like the lines around it says nothing at a glance, which is the
+   only distance a checklist is ever read from. */
+.tasks-markdown li:has(> input[type="checkbox"]) {
+    list-style: none;
+    /* Back out the room the bullet had, so a checklist starts where the prose
+       does rather than indented past it. */
+    margin-left: -1.15rem;
+}
+
+/* ⚠️ AND THE PULL-BACK STOPS AT THE OUTERMOST LIST. Applied to a nested one it
+   cancels exactly the padding that says it IS nested, and a sub-task came out
+   level with its parent. */
+.tasks-markdown li li:has(> input[type="checkbox"]) { margin-left: 0; }
+
+/* ⚠️ MERGED — this rule and the `:has()` one above used to be repeated
+   verbatim further down this file (search "THE BOX IS THE MARKER"), with
+   different `margin-right`/`vertical-align` values in the second copy and no
+   `accent-color` in it at all. Same selector, same specificity, no
+   `!important` either side, so the cascade resolved it PER PROPERTY rather
+   than per rule: the later copy's `.35rem`/`-.05rem` won for the two
+   properties it restated, and `accent-color` survived only because nothing
+   later ever touched it. The values below are that computed result, not
+   this rule's own original ones — kept identical on purpose. */
+.tasks-markdown li > input[type="checkbox"] {
+    margin-right: .35rem;
+    vertical-align: -.05rem;
+    accent-color: var(--accent);
+}
+
+/* ⚠️ THE PROSE EDITOR DRAWS A TASK ITEM'S BOX BESIDE ITS PARAGRAPH, NOT INSIDE IT (a widget at the head of the
+   item), so a loose item — a paragraph that is a real `<p>`, a block — drew the box on a line of its own above the
+   words (seen in Chrome and WebKit, and on the Pixel). Inline, the first paragraph is what a tight item's
+   `span[data-tight]` already is; a second paragraph or a nested list in the item stays a block. */
+.tasks-markdown li > input[type="checkbox"] + p { display: inline; }
+
+/* Only where it IS a control. Everywhere a description is merely rendered —
+   a comment in the thread, a note somebody may only read — the renderer leaves
+   it disabled and a pointer would promise something that cannot happen. */
+.tasks-markdown li > input[type="checkbox"]:not(:disabled) { cursor: pointer; }
+
+.tasks-markdown li:has(> input[type="checkbox"]:checked) {
+    text-decoration: line-through;
+    color: var(--muted);
+}
+
+/* A list nested UNDER a ticked item is its own work, not part of the line that
+   was struck out — an unticked sub-task came back with a line through it.
+
+   ⚠️ `text-decoration: none` ON THE CHILD DOES NOT DO THIS. A decoration is
+   PROPAGATED to descendant boxes rather than inherited, and the spec gives a
+   descendant no way to refuse one: the child reported `none` in
+   getComputedStyle and was drawn struck through anyway. Measured, not assumed.
+   The one documented exception is an atomic inline — an inline-block is not
+   part of its ancestor's line box, so the line stops at it. Full-width and
+   top-aligned, it lays out exactly as the block it replaces. */
+.tasks-markdown li:has(> input[type="checkbox"]:checked) > ul,
+.tasks-markdown li:has(> input[type="checkbox"]:checked) > ol {
+    display: inline-block;
+    width: 100%;
+    vertical-align: top;
+    color: var(--ink);
+}
+/* ⚠️ SIX SIZES, AND THEY HAVE TO DIFFER. `# `, `## ` and `### ` all produced
+   the SAME .92rem bold line, so a document with a heading structure rendered as
+   a flat wall of bold — the marker was read, and then thrown away on screen.
+   The scale is ordered but shallow: it stays UNDER the task's own title
+   (`.tasks-drawer-title`, 1.12rem/800), because a heading inside the panel that
+   shouts louder than the thing it describes reads as a mistake.
+
+   ⚠️ h4-h6 were not styled AT ALL, so they fell through to UIkit's page scale —
+   an h4 came out at 20px with a 40px top margin, in the middle of .84rem prose. */
+.tasks-markdown h1 { font-size: 1.08rem; }
+.tasks-markdown h2 { font-size: .98rem; }
+.tasks-markdown h3 { font-size: .88rem; }
+.tasks-markdown h4 { font-size: .84rem; }
+.tasks-markdown h5 { font-size: .8rem; }
+.tasks-markdown h6 { font-size: .78rem; }
+.tasks-markdown h1,
+.tasks-markdown h2,
+.tasks-markdown h3,
+.tasks-markdown h4,
+.tasks-markdown h5,
+.tasks-markdown h6 {
+    font-weight: 800;
+    line-height: 1.3;
+    /* Out-specifies UIkit's `* + h1` (40px), which would otherwise open a hole
+       above every heading that follows a paragraph. */
+    margin: .9rem 0 .3rem;
+    color: var(--ink);
+}
+/* ⚠️ AFTER the shared block, or its `font-weight: 800` would win by order and
+   the three levels below h3 would be indistinguishable from h3 again. */
+.tasks-markdown h4,
+.tasks-markdown h5,
+.tasks-markdown h6 { font-weight: 700; }
+/* The deepest two are a label, not a heading — at or under the size of the
+   prose, so colour is the last thing left to separate them from it. */
+.tasks-markdown h5,
+.tasks-markdown h6 { color: var(--muted); letter-spacing: .02em; }
+/* Nothing above the first line to push away from. */
+.tasks-markdown > :first-child { margin-top: 0; }
+
+/* ⚠️ DOUBLED CLASS, ON PURPOSE. `@import` must be app.css's first line (CSS
+   drops one anywhere else), so this rule now sources before
+   `.tasks-shell a { text-decoration: none }` instead of after it — same
+   specificity, opposite tie. The repeat costs nothing else and restores the
+   underline a source-order tie used to give it. */
+.tasks-markdown.tasks-markdown a { color: var(--accent-deep); text-decoration: underline; }
+
+/* ⚠️ A WIKI LINK IS A LINK, and looks like one — the rule above already dressed
+   it, and this only adds the dotted underline that says "named by its title
+   rather than pinned to an id", which is the one thing a reader can act on: a
+   renamed note is why it stopped resolving. */
+.tasks-markdown a.tasks-wiki { text-decoration-style: dotted; }
+
+/* ⚠️ AND AN UNWRITTEN ONE IS NOT AN ERROR. Nothing red, nothing struck
+   through: `[[Cash-up]]` typed before that note exists is a plan, and the page
+   is remembering it rather than complaining about it. Muted with the same
+   dotted line, so the pair read as one idea in two states. It is a `span` with
+   no href — see WikiLinkRenderer for why it must not be a link. */
+.tasks-markdown .tasks-wiki--unwritten {
+    color: var(--muted);
+    text-decoration: underline dotted;
+    text-underline-offset: .15em;
+    cursor: default;
+}
+
+
+/* ⚠️ THE SAME UIkit-PAINTS-IT-WHITE TRAP, on the link itself, and this one
+   isn't about load order: `.uk-offcanvas-bar a:hover` is #fff at (0,2,1),
+   which outranks the bare rule above (0,1,1) on specificity alone — hovering
+   a link in a description or comment turned it white on the same panel and
+   it vanished under the pointer. Scoped like the file actions in the drawer,
+   at (0,4,1), so it wins outright rather than by accident of order. */
+.uk-offcanvas-bar.tasks-drawer-bar .tasks-markdown a:hover,
+.uk-offcanvas-bar.tasks-drawer-bar .tasks-markdown a:focus {
+    color: var(--accent);
+    text-decoration: underline;
+}
+
+/* ⚠️ THE SAME UIkit-PAINTS-IT-WHITE TRAP AS THE ITALICS BELOW, twice more, and
+   both were invisible on the light panel:
+
+     `.uk-offcanvas-bar h5` / `h6` — #fff, and the token above is (0,1,1), so it
+     only survives while tasks.css happens to load after UIkit. Written out at
+     (0,2,1) it wins on specificity instead of on load order. (h1-h4 are already
+     rescued near .tasks-drawer-bar, but that rule is about the DRAWER's own
+     headings; prose has to carry its own.)
+
+     `.uk-offcanvas-bar :not(pre) > code` — rgba(255,255,255,.7) at (0,1,2),
+     which a bare `.tasks-markdown code` at (0,1,1) LOSES to whatever the order
+     is. Inline code was a blank gap in the middle of a sentence. */
+.uk-offcanvas-bar .tasks-markdown h1,
+.uk-offcanvas-bar .tasks-markdown h2,
+.uk-offcanvas-bar .tasks-markdown h3,
+.uk-offcanvas-bar .tasks-markdown h4 { color: var(--ink); }
+.uk-offcanvas-bar .tasks-markdown h5,
+.uk-offcanvas-bar .tasks-markdown h6 { color: var(--muted); }
+.uk-offcanvas-bar .tasks-markdown code,
+.uk-offcanvas-bar .tasks-markdown pre,
+.uk-offcanvas-bar .tasks-markdown pre code { color: var(--ink); }
+
+/* ⚠️ UIkit COLOURS ITALICS, and one of the two ways it does it is invisible.
+   Its base sheet sets `em { color: #f0506e }` — its danger red — and
+   `.uk-offcanvas-bar em { color: #fff }`. The drawer IS an offcanvas bar, so
+   every italic word in a description or a comment was WHITE ON WHITE and read
+   as a gap in the sentence.
+
+   ⚠️ Out-specified, not merely overridden: UIkit is loaded twice and AFTER this
+   file, so `.tasks-markdown em` alone ties with `.uk-offcanvas-bar em` and
+   loses the tie. The Newsletter canvas hit the same rule and fixed it the same
+   way. */
+/* ------------------------------------------------------------------ mentions
+
+   ⚠️ A TAG IS A RENDERING, never what is stored. `@handle` is the text in the
+   database and the thing TaskCommentService matches; this is only how it is
+   drawn — in the comment box while it is being written, and in the thread for
+   the handles the server said actually reached somebody. */
+.tasks-mention {
+    display: inline-block;
+    padding: 0 .3rem;
+    border-radius: 999px;
+    background: var(--accent-tint);
+    color: var(--accent-deep);
+    font-weight: 700;
+    font-size: .95em;
+    white-space: nowrap;
+}
+
+/* The list of people, under the box it is being typed in. */
+.tasks-rich { position: relative; }
+
+.tasks-mention-menu {
+    position: absolute;
+    left: .4rem;
+    right: .4rem;
+    bottom: 100%;
+    z-index: 5;
+    max-height: 12rem;
+    overflow-y: auto;
+    margin-bottom: .25rem;
+    padding: .2rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    box-shadow: 0 8px 24px color-mix(in srgb, var(--shade-deep) 12%, transparent);
+}
+
+.tasks-mention-option {
+    display: block;
+    width: 100%;
+    padding: .3rem .4rem;
+    background: none;
+    border: 0;
+    border-radius: 6px;
+    font: inherit;
+    font-size: .78rem;
+    color: var(--ink);
+    text-align: left;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.tasks-mention-option.is-active,
+.tasks-mention-option:hover { background: var(--surface-2); }
+
+.tasks-markdown em,
+.tasks-markdown i,
+.uk-offcanvas-bar .tasks-markdown em,
+.uk-offcanvas-bar .tasks-markdown i,
+.uk-offcanvas-bar .tasks-rich-input em,
+.uk-offcanvas-bar .tasks-rich-input i { color: inherit; }
+/* ⚠️ THE BROWSER'S DEFAULT `mark` IS BLACK ON YELLOW and reads as an error
+   badge in a panel this quiet. Tinted with the accent instead, and `color:
+   inherit` so a highlight inside a heading or a link keeps the colour it
+   already had. */
+.tasks-markdown mark,
+.tasks-rich-input mark,
+.uk-offcanvas-bar .tasks-markdown mark {
+    background: var(--accent-tint);
+    color: inherit;
+    border-radius: 3px;
+    padding: 0 .12em;
+}
+
+/* Underline is not a link. Kept a hair away from the baseline so the two do not
+   read as the same thing at a glance. */
+.tasks-markdown u,
+.tasks-rich-input u {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.tasks-markdown code {
+    font-size: .78rem;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    padding: .05rem .25rem;
+}
+.tasks-markdown pre {
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: .5rem .6rem;
+    overflow-x: auto;
+}
+.tasks-markdown blockquote {
+    margin: 0 0 .5rem;
+    padding-left: .6rem;
+    border-left: 3px solid var(--line-strong);
+    color: var(--muted);
+}
+
+/* ⚠️ THE RENDERER ALREADY EMITS THESE — they were simply never styled, so a
+   table came out as its cells run together with no rule between them and a
+   `---` as whatever the browser draws by default. TaskMarkdown produces
+   `<table>`, `<hr>`, `<img>` and GFM task-list `<input type=checkbox>` today;
+   anything it can emit has to have a rendering here. */
+.tasks-markdown table {
+    width: 100%;
+    margin: 0 0 .5rem;
+    border-collapse: collapse;
+    font-size: .8rem;
+}
+.tasks-markdown th,
+.tasks-markdown td {
+    padding: .25rem .45rem;
+    border: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+}
+.tasks-markdown th { background: var(--surface-2); font-weight: 800; }
+
+.tasks-markdown hr {
+    margin: .8rem 0;
+    border: 0;
+    border-top: 1px solid var(--line-strong);
+}
+
+/* A screenshot dropped into a description is whatever width it was captured
+   at, which is wider than the panel. */
+.tasks-markdown img { max-width: 100%; height: auto; border-radius: 6px; }
+
+/* ⚠️ Coarse pointer, NOT narrow screen: a finger on a tablet needs the same
+   target a finger on a phone does, and a stylus on a phone does not. Moved
+   out of app.css's own (pointer: coarse) block, which otherwise stays put. */
+@media (pointer: coarse) {
+    .tasks-rich-button {
+        min-width: 34px;
+        min-height: 40px;
+    }
+}
+
+/* UIkit's [hidden] rule, scoped to these two surfaces so a non-UIkit client
+   (desktop, the phone page) gets the same behaviour without loading UIkit.
+   Changes nothing on the web, which already has UIkit's copy. */
+.tasks-rich [hidden], .tasks-markdown [hidden] { display: none !important; }

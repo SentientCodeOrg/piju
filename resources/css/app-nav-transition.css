@@ -1,0 +1,162 @@
+/**
+ * Moving between Tasks screens without the page going white.
+ *
+ * Every navigation in this product is a full document load, and the browser's
+ * default is to tear the old document down, paint the canvas, and show the new
+ * one when it is ready. Measured on a board: ~73ms of server time and ~260ms of
+ * parse, style and layout, which is a third of a second of nothing to look at.
+ * The work does not get shorter here — the FLASH goes away. The browser holds
+ * the outgoing paint on screen until the incoming document is ready to draw,
+ * then cross-fades. Same bytes, same time, no blank frame.
+ *
+ * ⚠️ BOTH DOCUMENTS MUST OPT IN, which is what scopes this to Tasks without a
+ * single selector saying so. This stylesheet is linked from
+ * tasks/layouts/admin.blade.php and nowhere else, so a navigation from a board
+ * to another board transitions and a navigation from a board to the dashboard
+ * does not — the dashboard never declares `@view-transition`, and one side
+ * declining is enough. There is nothing to un-scope if another module wants it.
+ *
+ * ⚠️ AND IT DEGRADES TO EXACTLY TODAY. Firefox does not implement cross-document
+ * view transitions; it parses the at-rule, finds nothing it knows, and navigates
+ * the way it always did. Nothing here is load-bearing for layout — remove the
+ * file and the product looks identical, it just blinks again.
+ *
+ * ⚠️ NOT A CACHE, AND NOT A SINGLE-PAGE APP. The document is still fetched,
+ * still parsed, and every script in it still runs. What this buys is the seam.
+ * Speculation rules (see the <script type="speculationrules"> in the layout) are
+ * what buy the time.
+ */
+
+@view-transition {
+    navigation: auto;
+}
+
+/*
+ * The work area, and only the work area.
+ *
+ * ⚠️ 140ms, NOT THE DEFAULT 250ms. The default cross-fade is tuned for a page
+ * whose whole content changes; here the rail and the bar are pinned below and
+ * what actually moves is a board turning into a list. At 250ms the fade is
+ * slower than the navigation that caused it and reads as sluggishness rather
+ * than as continuity.
+ */
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 140ms;
+    animation-timing-function: ease;
+}
+
+/*
+ * The chrome holds still.
+ *
+ * ⚠️ A NAMED ELEMENT IS LIFTED OUT OF THE ROOT SNAPSHOT, which is the whole
+ * point: without these three names the rail and the app bar are part of the
+ * page image and cross-fade along with it, so the one part of the screen that
+ * did NOT change is the part that visibly flickers. Named, they are matched
+ * across the two documents and animated on their own — and the animation is
+ * then switched off below, so they simply stay where they are.
+ *
+ * ⚠️ EVERY NAME MUST BE UNIQUE IN ONE DOCUMENT. The rail and the mobile bar are
+ * both in the markup on every page and exactly one of them is displayed at a
+ * time, so they carry different names rather than sharing one: a hidden element
+ * takes no snapshot, but two elements answering to the same name is an error
+ * that aborts the whole transition, and it would only happen at the one width
+ * where both are drawn.
+ *
+ * ⚠️ SCOPED TO body.tasks-page even though this file is only linked here. The
+ * rail and the app bar are shared components — Newsletter, Petitions and six
+ * others draw the same markup — and an unscoped `view-transition-name` in a
+ * file somebody later links from a shared layout would name two elements in one
+ * document the moment two modules' stylesheets met.
+ */
+body.tasks-page .app-sidebar {
+    view-transition-name: tasks-rail;
+}
+
+body.tasks-page .app-bar {
+    view-transition-name: tasks-app-bar;
+
+    /* ⚠️ THIS PAIR IS NOT OPTIONAL, AND NAMING THE BAR WITHOUT IT IS A BUG.
+       `view-transition-name` forces the element to form a STACKING CONTEXT —
+       a side effect nothing in its name suggests, and the whole of what went
+       wrong here.
+
+       The bar was `position: static; z-index: auto`, so it had no stacking
+       context of its own and the four popouts inside it — recent activity,
+       favourites, the notification bell and the hamburger — competed against
+       the whole page at their own `z-index: 1151` and won. Named, that 1151
+       became a number resolved INSIDE the bar, and the bar's context paints at
+       plain flow level: `.tasks-pane` comes later in the document, so the board
+       covered every one of them. They opened, and they opened underneath the
+       work. Measured 2026-08-29 on /tasks/{id}.
+
+       So the bar is given a context that sits where chrome belongs. 40 is
+       above the rail's 30 and far below the drawer (1000) and quick add
+       (1010), which must still come over the top.
+
+       ⚠️ ANYTHING ELSE THAT TAKES A `view-transition-name` HERE NEEDS THE SAME
+       QUESTION ASKED. The rail below is named too and is fine only because
+       nothing inside it escapes its box; give it a flyout and it acquires this
+       exact bug, silently, with no rule to grep for. */
+    position: relative;
+    z-index: 40;
+}
+
+body.tasks-page .app-bottom-bar {
+    view-transition-name: tasks-mobile-bar;
+}
+
+/*
+ * ⚠️ `animation: none` ON THE GROUP AS WELL AS THE IMAGES. The group is what
+ * would tween position and size between the two documents; the old and new
+ * images are what would cross-fade inside it. Switching off only the images
+ * leaves a rail that slides when a page happens to be one pixel taller.
+ *
+ * The new image is shown outright rather than faded in, because the only thing
+ * that differs between the two is which rail item is lit and what the bar's
+ * title says — and a nav highlight that dissolves rather than moves is the tell
+ * that this is a web page.
+ */
+::view-transition-group(tasks-rail),
+::view-transition-group(tasks-app-bar),
+::view-transition-group(tasks-mobile-bar) {
+    animation: none;
+}
+
+::view-transition-old(tasks-rail),
+::view-transition-old(tasks-app-bar),
+::view-transition-old(tasks-mobile-bar) {
+    animation: none;
+    opacity: 0;
+}
+
+::view-transition-new(tasks-rail),
+::view-transition-new(tasks-app-bar),
+::view-transition-new(tasks-mobile-bar) {
+    animation: none;
+    opacity: 1;
+}
+
+/*
+ * ⚠️ REDUCED MOTION KEEPS THE TRANSITION AND DROPS THE ANIMATION, rather than
+ * turning `navigation` back to `none`. What somebody asking for less motion
+ * wants here is not the white flash back — that is a bigger visual event than
+ * the fade it replaces. With every animation at zero the browser still holds
+ * the old paint until the new document is ready and then swaps it in one frame,
+ * which is the calmest of the three behaviours.
+ *
+ * ⚠️ NAMES SPELLED OUT rather than `::view-transition-group(*)`. The universal
+ * form is newer than the transitions themselves, so a browser that does the
+ * transition and not the wildcard would animate anyway — which is the one
+ * outcome this block exists to prevent.
+ */
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(root),
+    ::view-transition-old(root),
+    ::view-transition-new(root),
+    ::view-transition-group(tasks-rail),
+    ::view-transition-group(tasks-app-bar),
+    ::view-transition-group(tasks-mobile-bar) {
+        animation: none !important;
+    }
+}

@@ -1,0 +1,1570 @@
+/**
+ * Module Sidebar - reusable left-panel navigation for modules.
+ * Adopted by: Newsletter. Pairs with app-nav.css (secondary tabs).
+ *
+ * Desktop (>=960px): sticky left rail beside the module page content.
+ * Mobile (<960px): rail hidden; fixed bottom tab bar + "More" bottom sheet.
+ */
+
+/* --- Rail palette -----------------------------------------------------------
+   ON .app-shell, which is safe to lean on: layouts/admin.blade.php emits it
+   around @yield('sidebar') for every module that defines one, so a rail cannot
+   render outside it. The mobile bar and the More sheet are inside it too, and
+   UIkit does not re-parent the sheet to <body> on show (measured — it stays put
+   under .app-shell while open).
+
+   Names are `--rail-*` rather than the `--ink`/`--line` set that
+   dispatch-shell.css and newsletter-shell.css both define: those are two
+   definitions of `--ink` already, and a third is a collision waiting for
+   whichever stylesheet loads last.
+
+   ⚠️ The mobile block near the foot of this file is deliberately NOT on these
+   tokens. It paints a white bar and a white sheet against the page, not against
+   the tinted rail, so it needs its own values — pointing it at `--rail-ink-icon`
+   would tie together two surfaces that have never wanted the same colour. */
+/* ⚠️ HOW TALL THE MOBILE BAR IS, DECLARED ONCE — AND ON :root, not on
+   .app-shell where it began. Four things reserve room for
+   `.app-bottom-bar` now: this file pads the shell and the footer for the
+   pages that scroll like documents, app-chrome.css takes it off the
+   height of a work surface's shell, and tasks.css lifts the menu sheet above
+   it. That last one is why the declaration moved — the sheet is appended to
+   <body> to escape the board's clipping contexts, so it is not inside a
+   .app-shell and could not see a variable declared there. An unresolvable
+   var() makes the whole declaration invalid at computed-value time, which for
+   `bottom` means `auto`: the sheet would have been thrown to the top of the
+   screen rather than merely sitting too low.
+
+   The safe-area inset is part of the answer, not an addition to it: the bar
+   pads itself by that much, so a reservation that leaves it out is short by the
+   home indicator.
+
+   ⚠️ 3.25rem IS THE BAR'S MEASURED HEIGHT, and the bar is pinned to it below so
+   the two cannot drift. It said 4rem while nothing checked: the document pages
+   reserve room BELOW a page and 12px too much there is invisible, but a work
+   surface subtracts this from the window (see app-chrome.css), and 12px
+   too much is a strip of page between the last row of the pane and the bar. */
+:root {
+    --app-bottom-bar-h: calc(3.25rem + env(safe-area-inset-bottom, 0px));
+}
+
+.app-shell {
+    /* ⚠️ THE RAIL IS A TINT OF THE PAGE, NOT A COLOUR OF ITS OWN, and writing
+       it as one is why it stayed light when the theme went dark. These five
+       were `#e4e9f1`, `#d3dbe6`, `#c8d2e0`, `#475569` and `#556275` — a rail
+       that ignored `data-theme` completely while every panel beside it
+       inverted, which is the most visible half-migration this palette could
+       have.
+
+       ⚠️ MIXED TOWARDS `--ink` OVER `--paper`, so the DIRECTION inverts with
+       the theme and the light values do not move. `--ink` is near-black on a
+       light page, so 7% of it darkens the paper into the tint the rail has
+       always been; it is near-white on a dark one, so the same 7% LIFTS the
+       rail off the page, which is what a raised surface has to do in the dark.
+       Measured, light: #e5e8ee / #d8dbe2 / #cdd1d8 against the #e4e9f1 /
+       #d3dbe6 / #c8d2e0 they replace. Dark: #1f2229 / #2c2f36 / #373a41.
+
+       ⚠️ AND THE TWO INKS ARE MIXES RATHER THAN `--ink-soft`, because the rail
+       has three text weights and the palette has one between `--ink-soft` and
+       `--muted`. Idle reads 6.04:1 on the rail in the light and 8.37:1 in the
+       dark; the label 5.00:1 and 7.24:1. */
+    --rail-bg:        color-mix(in srgb, var(--ink) 7%, var(--paper));
+    --rail-border:    color-mix(in srgb, var(--ink) 13%, var(--paper));
+    --rail-divider:   color-mix(in srgb, var(--ink) 18%, var(--paper));
+    --rail-surface:   var(--surface);
+
+    /* ⚠️ HOVER LIFTS TOWARDS THE SURFACE, NOT TOWARDS WHITE. It was
+       `rgba(255, 255, 255, .7)` and then `--on-accent` at 70%, which is
+       near-BLACK in the dark theme — a hover that made the item recede.
+       `--surface-2` is lighter than the rail in both themes. */
+    --rail-hover:     color-mix(in srgb, var(--surface-2) 70%, transparent);
+
+    --rail-ink:       var(--ink);
+    --rail-ink-soft:  var(--ink-soft);
+    --rail-ink-idle:  color-mix(in srgb, var(--ink) 78%, var(--paper));
+    --rail-ink-label: color-mix(in srgb, var(--ink) 72%, var(--paper));
+    --rail-ink-icon:  var(--muted);
+
+    --rail-accent:    var(--accent);
+
+    /* Open width. The collapsed width is the same declaration on
+       .is-rail-collapsed below, so the rail animates between them with one
+       transition and nothing else in this file has to know which state it is
+       in. Border-box, so this is the whole column including padding and the
+       right border — the label area is 238 - 16 - 1 = 221px, within a pixel of
+       the 220px content box this file was measured against. */
+    --rail-width:     238px;
+
+    display: flex;
+    align-items: flex-start;
+    /* ⚠️ NO max-width AND NO auto margins ON THE SHELL. The reading-width cap
+       lives on .app-shell-main below instead. Capping the shell centred the
+       whole row, rail included: on a 1920px window that put 132px of page to
+       the left of a column whose entire point is to be against the edge, and
+       the wider the display the further in it sat. The cap has not gone away —
+       it moved to the only column that wants one. */
+    padding: 0 1rem 0 0;
+    /* The seam between the rail and the content column. The rail's own right
+       border draws the line; this is the air after it. */
+    gap: 1rem;
+}
+
+.app-shell.is-rail-collapsed {
+    --rail-width: 3.5rem;
+}
+
+/* ⚠️ THE FOOTER IS INSIDE THE SHELL — layouts/admin.blade.php emits
+   components.admin-footer BEFORE it closes .app-shell-main, so on a module
+   page the footer is the last row of the content column rather than a sibling
+   of the shell. That is what lets the rail be the full height of the page: a
+   sticky, stretched rail cannot paint outside its own containing block, so
+   while the footer sat after the shell there was always a footer-tall band at
+   the bottom of the window with no left column beside it.
+
+   `margin-top: auto` and not `0`, because the column is a flex column now: on
+   a page whose content does not fill the window the auto margin eats the free
+   space and holds the footer against the bottom edge — which is where it sat
+   when it followed a 100vh shell. On a full page it computes to 0.
+
+   Either way it replaces .page-footer's global `margin-top: 30px`. That was
+   30px of page showing through between two panels while the rail was an inset
+   card and nobody noticed; against a full-bleed coloured rail it reads as a
+   hole punched in the left column. Closed here rather than in the footer's own
+   stylesheet, because every page that is NOT a module page still wants the gap.
+   The footer keeps its own padding-top, so this closes the hole without
+   crowding the text.
+
+   The sibling combinator is kept beside it for a page that somehow renders a
+   shell with the footer still outside it — it costs nothing and the failure it
+   guards against is the 30px hole coming back. */
+.app-shell .page-footer,
+.app-shell ~ .page-footer {
+    margin-top: auto;
+}
+
+/* ⚠️ AND NO BAND OF ITS OWN INSIDE THE SHELL. .page-footer paints #f5f5f5 full
+   width, which read as one strip across the foot of the window while it sat
+   under the whole page. In the content column it is a strip the width of THAT
+   column — and the column is capped at 1370px, so measured at a 1920px window
+   the grey ran 212 -> 1764 with page either side of it: a floating band, and
+   the wider the display the more obvious. The text is what the footer is for;
+   #f8f8f8 behind it instead of #f5f5f5 is not a difference anyone can see. */
+.app-shell .page-footer {
+    background-color: transparent;
+}
+
+.app-shell-main {
+    flex: 1;
+    /* ⚠️ A COLUMN, not a block, and only so the footer can be pushed to the
+       foot of it — see `margin-top: auto` above. The rule below is what keeps
+       that from changing how anything else in the column is sized. */
+    display: flex;
+    flex-direction: column;
+    /* let wide children (DataTables) shrink instead of overflowing the row */
+    min-width: 0;
+    /* Exactly the width this column had while the shell carried the cap:
+       1640 less the rail, the gap and the shell's right padding. Written
+       against --rail-width rather than 238px so the content still widens when
+       the drawer closes, which is what the capped shell used to do for free.
+       Below ~1640px nothing binds and flex sizes the column as before. */
+    max-width: calc(1640px - var(--rail-width) - 2rem);
+    margin: 0 auto;
+}
+
+/* ⚠️ WHAT PAYS FOR THE FLEX COLUMN ABOVE, and it is not the rule you would
+   guess. A block child fills its parent and lets its own contents overflow it;
+   a flex child stretches to the same width UNLESS it has an auto margin on the
+   cross axis, and then it shrinks to fit its contents instead — which for a
+   page holding a wide DataTable is that table's min-content.
+
+   `.app-page` carries `margin: 0 auto` (app-nav.css) to centre itself
+   under its 1400px cap. In a row that margin is inert; in this column it is on
+   the cross axis, so the moment .app-shell-main became a flex container the
+   page stopped stretching. Measured on /newsletter/subscribers at a 1280px
+   window: .app-page went 1042 -> 1150 and the DOCUMENT gained 108px of
+   sideways scroll that block layout never had.
+
+   Zeroing it costs nothing: the column caps at 1640 - rail - 2rem = 1370px and
+   .app-page's own cap is 1400 (1464 border-box), so the centring this
+   removes could never have engaged inside a rail shell. `min-width` is the
+   companion guard — a flex item's automatic minimum size is its min-content,
+   and without this the same table would floor the item's width instead. */
+.app-shell-main > * {
+    margin-inline: 0;
+    min-width: 0;
+}
+
+/* --- Sidebar rail --- */
+.app-sidebar {
+    /* ⚠️ border-box, unlike almost everything else here. The collapsed rail is
+       specified as a total width (3.5rem is what the eye measures), and with
+       content-box the 0.5rem padding and the 1px border would push it to
+       4.56rem. The open width above absorbs the same 17px so the label column
+       does not move. */
+    box-sizing: border-box;
+    width: var(--rail-width);
+    flex-shrink: 0;
+    /* Column, always — the foot list's `margin-top: auto` needs a flex parent
+       with free space, and every rail now has the height to give it some. */
+    display: flex;
+    flex-direction: column;
+    /* Top to bottom: stuck against the top edge, exactly one viewport tall.
+       min-height and not height, so a rail with a dozen pinned boards still
+       grows past the fold and the page scroll reaches it — a scroll container
+       here is what used to clip the More flyout.
+
+       Before the first scroll the rail starts below the masthead rather than at
+       the top of the window, so it overhangs the fold by that much and the foot
+       item is one small scroll away. That resolves the moment the rail sticks. */
+    min-height: 100vh;
+    /* ⚠️ THE STICKY MOVED INSIDE, to `.app-sidebar-sticky` below, and the
+       reason is `align-items: stretch` on the shell (app-chrome.css):
+       the <aside> is as tall as the whole page, and a sticky box the height of
+       its own containing block never slides. It read as sticky on a short page
+       — where the rail IS a viewport tall — and scrolled away on a long one,
+       which is where a rail is worth having. Measured on /tasks/activity at a
+       1280x800 window: the aside came out 3812px tall.
+
+       The <aside> is still what paints the band, so it keeps the height. */
+    /* ⚠️ `position: relative` EARNS THE `z-index` BELOW ITS KEEP, AND HAS TO
+       SIT ON THIS ELEMENT SPECIFICALLY — not `.app-sidebar-sticky`, which
+       looked like the natural spot (it is what actually carries `sticky`)
+       and was tried first. `body.app .app-sidebar-sticky` (app-chrome.css)
+       forces that child back to `position: static` on every work surface —
+       Home, My tasks, every board — because the ASIDE is the scroll
+       container there, not the page (see that rule's own note), which makes
+       a z-index on the child inert on exactly the pages most readers spend
+       their time on. This element has no such per-page override: every mode
+       — document-scroll, work-surface, the sub-480px-tall rail — leaves it
+       exactly `position: static` until this rule, so it is the one place a
+       stacking fix reaches all three at once. `body.app .app-sidebar`
+       (app-chrome.css) still sets its OWN `position` for the scroll
+       container it needs; that rule now matches this one's `relative`
+       rather than reverting to `static`, for the same reason. */
+    position: relative;
+    /* Page content — a task card left at `transform: matrix(1,0,0,1,0,0)` by
+       a finished CSS entrance animation, which creates a stacking context
+       even at the identity matrix — sits later in the DOM than this sidebar
+       and, with neither side carrying a z-index, wins that tie: it paints
+       OVER anything in here, `.user-menu`'s own z-index: 1151 included,
+       because a descendant's z-index only outranks siblings inside the SAME
+       stacking context, and page content was never inside this one. Measured
+       opening the identity card's dropdown with the rail collapsed (56px
+       rail, a 292–320px panel): the right two-thirds of the panel painted
+       under the task list beside it. 30 carries forward the value an
+       earlier, silently-inert attempt at this same fix already picked —
+       comfortably clear of ordinary card content, which does not otherwise
+       set a z-index at all. */
+    z-index: 30;
+    /* Symmetric, because the rail is a panel now — the old asymmetric
+       `1rem 0.25rem 1rem 0` left the links flush against a background edge.
+
+       ⚠️ THE VERTICAL HALF IS ON THE STICKY CHILD, not here. Held on the
+       <aside>, the 1rem above the logo is a page-top inset the sticky box
+       scrolls out from under: the rail would pin flush to the window edge and
+       the air would only exist before the first scroll. On the child it is the
+       same 1rem in both states. */
+    padding: 0 0.5rem;
+    transition: width 0.18s ease;
+    /* One step darker than the page (body.app-chrome is var(--paper)) so
+       the rail reads as chrome and the content column reads as the work. The
+       active item stays #ffffff, which now separates from its own surround
+       instead of dissolving into it. */
+    background: var(--rail-bg);
+    /* One edge, on the content side. The other three are off the layout or off
+       the window, and a rounded corner on a full-bleed column reads as a panel
+       that failed to reach. Darker than the rail, not the page: at #e2e8f0 the
+       border was lighter than the thing it bounds. */
+    border-right: 1px solid var(--rail-border);
+}
+
+/* ⚠️ THE PART THAT ACTUALLY STICKS. Everything in the rail is inside it, so it
+   is the flex column the foot list's `margin-top: auto` pushes against — and
+   `100vh` rather than the aside's page-tall height is exactly what makes that
+   push land at the bottom of the WINDOW instead of the bottom of the document.
+
+   `height: auto` in the main axis (the default `flex: 0 1 auto` with no basis)
+   is what keeps it from being stretched along with its parent: a flex item's
+   cross-axis stretch gives it the rail's full width, which is wanted, while the
+   main axis stays content-sized and free to slide.
+
+   ⚠️ AND IT MUST STAY AHEAD OF THE SHORT-VIEWPORT OVERRIDE BELOW, which
+   unsticks it at the same specificity — source order is the whole of what
+   decides that one, and written after it this rule silently won.
+
+   Deliberately NO max-height/overflow-y: a scroll container here clips the
+   More flyout, which is the pairing that broke it originally. */
+.app-sidebar-sticky {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    padding-block: 1rem;
+    position: sticky;
+    top: 0;
+    /* ⚠️ NO `z-index` HERE — see `.app-sidebar`'s own note above. `body.app
+       .app-sidebar-sticky` (app-chrome.css) forces this element to
+       `position: static` on every work surface, which would make a z-index
+       here inert on exactly those pages; the fix sits one level up, on the
+       one element no per-page rule ever un-positions. */
+}
+
+/* The rail is taller than a very short desktop window. Sticky would pin it and
+   put the lower items permanently out of reach, so let it scroll with the page
+   instead. Deliberately NOT max-height/overflow-y: a scroll container here
+   clips the More flyout (that pairing is what broke it originally).
+   COUPLING: 480px must exceed rail height (now ~420px with 8 items + 1rem offset).
+   If nav items are added or labels wrap in 220px, re-measure or items become
+   permanently unreachable on short viewports. */
+@media (min-width: 960px) and (max-height: 480px) {
+    .app-sidebar-sticky {
+        position: static;
+        min-height: 0;
+    }
+}
+
+.app-sidebar-menu.app-sidebar-foot {
+    /* ⚠️ COMPOUND SELECTOR, and it is load-bearing. The foot list carries BOTH
+       classes, and `.app-sidebar-menu { margin: 0 }` is declared further
+       down this file — same specificity, later in source order, so a lone
+       `.app-sidebar-foot` lost the shorthand fight and this resolved to
+       `margin-top: 0px`. Do not "simplify" this back to one class.
+
+       ⚠️ NO `margin-top: auto` HERE, AND NONE ON `.app-sidebar-user-slot`
+       EITHER — see `.app-sidebar-foot-group` below for where it lives now.
+       Putting it on either sibling alone was tried and measured wrong both
+       ways: on this list alone, the CARD (which has none of its own) just
+       sits in normal flow right after it, wherever this list ends up. On the
+       user slot alone (a real regression, caught after it shipped), an auto
+       margin on the LAST flex child pulls only that child to the bottom —
+       nothing above it, this list included, has anything pulling IT down, so
+       it packs at the top of the column with a single large gap opening up
+       between it and the card, instead of sitting flush just above it. The
+       wrapper fixes both: the auto margin is on the group, so the group
+       (foot list plus card, moving as one) is what gets pushed to the
+       bottom, and inside the group ordinary flow puts this list directly
+       above the card with no gap of its own. This list wants ordinary flow
+       now, immediately before the card. */
+    padding-top: 1rem;
+    /* The line that says "what is below is not another place to work". Drawn
+       always rather than only under the pins: on a rail with no pinned board
+       the item above is still a destination, and the foot still needs to read
+       as a group of its own. */
+    border-top: 1px solid var(--rail-divider);
+}
+
+/* ⚠️ THE ONE `margin-top: auto` IN THIS COLUMN, AND IT IS ON A WRAPPER, NOT ON
+   EITHER OF ITS CHILDREN. The foot list (`.app-sidebar-menu.app-sidebar-foot`
+   above) can be empty or absent — `Rail.tsx`'s `footLinks` can have zero
+   entries, `SectionSidebar.tsx`'s `section.foot` is usually null — while the
+   identity card renders unconditionally in both. Only a shared wrapper around
+   BOTH is guaranteed to be the sticky column's last child in every case, which
+   is what the "push everything above me to the top" trick needs. Verified in
+   a browser: `margin-top: auto` on the wrapper pushes the wrapper itself to
+   the bottom of the column's free space, and the foot list and the card
+   inside it then stack in ordinary flow with nothing pulling them apart. */
+.app-sidebar-foot-group {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ⚠️ THE SAME TWO COLUMNS AS A RAIL ITEM, to the pixel: `.55rem .75rem` of
+   padding and a `.6rem` gap are .app-sidebar-link's, so the module's glyph
+   lands on x=20 and its name on x=48 — exactly where every icon and every label
+   below it sits. Measured before this change: the toggle came first in the row
+   and pushed them to x=60 and x=87, so the only thing aligned with the list was
+   the one control that is not part of it.
+
+   ⚠️ AND THE ROW IS A HEADING, so it keeps its own size and weight. Lining the
+   columns up is not the same as making it look like another link. */
+.app-sidebar-title {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    /* ⚠️ TIGHTER TOP AND BOTTOM THAN A LINK'S, and that is not a broken match:
+       the two columns are what have to line up, and the row's height is set by
+       a 2rem toggle rather than by a 14px label. At a link's .55rem it stood
+       50px tall against their 39. */
+    padding: 0.4rem 0.75rem;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--rail-ink);
+}
+
+
+/* ⚠️ THE GLYPH IS THE WIDTH OF A RAIL ITEM'S, not of its own drawing. Font
+   Awesome glyphs are between 14px and 20px wide depending on the shape, and
+   .app-sidebar-link i is already boxed for that reason — without the same
+   box here, a module whose icon is narrow puts its NAME a few pixels off the
+   label column below. */
+.app-sidebar-title-icon {
+    flex: 0 0 auto;
+    width: 18px;
+    text-align: center;
+}
+
+.app-sidebar-title-icon {
+    color: var(--rail-accent);
+    font-size: 0.95rem;
+}
+
+/* It is the heading's own word, so it may not be squeezed by a long one. */
+.app-sidebar-title-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ── Which workspace the product is showing ────────────────────────────────
+ *
+ * One control for a filter that is remembered across pages, in the seat that
+ * scopes everything under it. It replaced a row of pills on seven pages; see
+ * app.partials.rail-workspace for why it says "Showing" rather than naming the
+ * workspace flat.
+ *
+ * ⚠️ ALMOST NOTHING IS DECLARED HERE, and that is the point of the markup: the
+ * row IS an `.app-sidebar-link` and the menu IS a `uk-dropdown` opening to the
+ * right, so the rail's own rules give it the hover, the active fill, the
+ * collapsed icon-only state and the tooltip. What is left is the two-line
+ * label, which no other rail row has.
+ */
+.app-rail-lens {
+    margin: 0 0 .35rem;
+}
+
+/* ⚠️ TWO LINES IN ONE ROW, so the row is taller than a plain rail item and its
+   own line-height has to stop the pair from setting the height of every other
+   one. `align-items: center` comes from .app-sidebar-link. */
+.app-rail-lens-said {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.15;
+}
+
+/* ⚠️ THE SMALL LINE IS LOAD-BEARING. The name alone would read as "you are
+   inside this workspace", which is the one thing this control must not say —
+   reads span every workspace here, and where a create lands is a different
+   setting. */
+.app-rail-lens-label {
+    font-size: .68rem;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: var(--rail-ink-idle);
+    opacity: .75;
+}
+
+.app-rail-lens-name {
+    font-weight: 600;
+    color: var(--rail-ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* The flyout itself. ⚠️ IT IS A CHILD OF <body>, NOT OF THE RAIL — see the
+   `container: body` note in app.partials.rail-workspace — so this selector has
+   to stand on its own rather than hang off `.app-sidebar`.
+
+   ⚠️ AND IT IS SIZED HERE BECAUSE UIkit's OWN PANEL IS A POSTER. The default
+   `.uk-dropdown` is 25px of padding around a 200px column, which around three
+   one-line rows reads as a huge empty border. This is a menu: the rows are the
+   panel. */
+.app-rail-lens-drop {
+    min-width: 13rem;
+    padding: .3rem;
+    border-radius: 10px;
+}
+
+/* The flyout's own rows: UIkit draws the panel, this only puts the glyphs on
+   the same column the rail uses, tightens the rows to menu height, and marks
+   the one in force. */
+.app-rail-lens-menu > li > a {
+    padding: .4rem .55rem;
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+}
+
+.app-rail-lens-menu i { width: 1.1rem; text-align: center; }
+.app-rail-lens-menu .uk-active > a { font-weight: 600; }
+
+/* ⚠️ A WORKSPACE'S OWN PICTURE, IN THE GLYPH'S COLUMN. It stands in for the
+   <i> wherever a workspace is named — the switcher's row, its flyout, the
+   phone's sheet — so it has to measure what the glyph measured or the labels
+   beside it stop lining up. `1.1rem` is the width `.app-sidebar-link
+   i:first-child` and the flyout's rule both use; the sheet's own 1.5rem is
+   restated where that rule lives.
+
+   ⚠️ A ROUNDED SQUARE, NOT A DISC. A person is a circle everywhere in this
+   product and a workspace is not a person — and a logo cropped to a circle
+   loses the corners most logos are drawn in. */
+.app-workspace-mark {
+    width: 1.1rem;
+    height: 1.1rem;
+    flex: 0 0 auto;
+    border-radius: 4px;
+    object-fit: cover;
+    /* The rail's rows are `display: flex`; an inline image would sit on the
+       text baseline and drag the row's height with its descender space. */
+    display: block;
+}
+
+/* ⚠️ AND IT SURVIVES THE COLLAPSED RAIL, where `.app-sidebar-link span` is
+   hidden and the icon is the whole row. An <img> is not a span, so nothing
+   here hides it — this rule only gives it the room the glyph had, because at
+   3.5rem the mark IS the control. */
+.is-rail-collapsed .app-rail-lens-btn .app-workspace-mark {
+    width: 1.25rem;
+    height: 1.25rem;
+}
+
+/* And on the phone's sheet, where this is the only copy there is: the rail's
+   inks do not apply inside the offcanvas, so the row takes the sheet's. */
+.uk-offcanvas-bar .app-rail-lens { margin: 0 0 .75rem; }
+.uk-offcanvas-bar .app-rail-lens-label,
+.uk-offcanvas-bar .app-rail-lens-name { color: inherit; }
+
+.app-sidebar-menu {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.app-sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.55rem 0.75rem;
+    border-radius: 6px;
+    /* 6.2:1 on the rail. #64748b — this file's usual muted ink — measures
+       4.2:1 there and misses AA's 4.5 for 14px text. */
+    color: var(--rail-ink-idle);
+    font-weight: 500;
+    font-size: 0.875rem;
+    text-decoration: none;
+    /* Named, not `all`: `all` also animates whatever property the next edit
+       adds to this rule — including a layout one, which would then tween on
+       every hover. */
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.app-sidebar-link:hover {
+    color: var(--rail-ink);
+    /* Toward white, which is where `.active` already is. Darkening (what this
+       was) made hover and active move in opposite directions on a rail that is
+       itself the darker surface. Neither direction buys much ratio on a light
+       panel — 1.15:1 here — so the text colour above carries the state and the
+       fill only confirms it. */
+    background: var(--rail-hover);
+    text-decoration: none;
+}
+
+/* ⚠️ UIKIT'S GLOBAL `a:hover` UNDERLINE. The rule above kills it only for a
+   row that still wears `.app-sidebar-link`. The portable rail's anchors are
+   `[data-rail-link]` and carry no class, and the rail sits outside
+   `.tasks-shell`, so nothing else did — every row grew a line under its label
+   the moment the pointer crossed it. Same bargain as `.app-bar a:hover`. */
+.app-sidebar a,
+.app-sidebar a:hover { text-decoration: none; }
+
+.app-sidebar-link.active {
+    color: var(--rail-ink);
+    background: var(--rail-surface);
+    box-shadow: 0 1px 3px color-mix(in srgb, var(--shade) 8%, transparent);
+}
+
+.app-sidebar-link i:first-child {
+    width: 1.1rem;
+    text-align: center;
+    /* A real colour rather than `opacity: 0.7` over the link ink, which
+       resolved to #8d9aab — 2.5:1, under the 3:1 an icon carrying meaning
+       needs. This is 3.9:1 and still reads a step quieter than the label. */
+    color: var(--rail-ink-icon);
+}
+
+.app-sidebar-link.active i:first-child {
+    color: var(--rail-accent);
+}
+
+/* ⚠️ A PINNED BOARD'S GLYPH WEARS THE BOARD'S COLOUR, AND READS IT OFF THE ROW.
+   It used to be an inline `color` on the <i>, which cost two things: a board
+   recoloured without a page load repaints the ROW — space-identity.js writes
+   `--identity-color` on the unit — so the one thing that never changed was the
+   glyph itself; and an inline colour outranks every rule here, so a board with
+   no colour of its own could not be given the quieter icon ink or the accent an
+   active row draws. The fallbacks below ARE those two rules, restated where the
+   board's own colour can win over them.
+
+   Both need the same specificity as the rules they replace and to come after
+   them: (0,1,1) and (0,2,1). */
+.app-sidebar-pin i:first-child {
+    color: var(--identity-color, var(--rail-ink-icon));
+}
+
+.app-sidebar-pin.active i:first-child {
+    color: var(--identity-color, var(--rail-accent));
+}
+
+/* Without this the label goes near-black on hover and the icon stays put. */
+.app-sidebar-link:hover i:first-child {
+    color: var(--rail-ink-soft);
+}
+
+.app-sidebar-caret {
+    margin-left: auto;
+    font-size: 0.7em;
+    /* Was `opacity: 0.5` over the link ink. It says "this one opens onto more",
+       which is information, so it gets the same 3.9:1 treatment as the icons. */
+    color: var(--rail-ink-icon);
+}
+
+/* --------------------------------------------------------------- the drawer
+
+   The rail collapses to icons rather than to nothing: every destination stays
+   one click away, which is the whole reason it is a rail and not a menu. The
+   state lives on .app-shell (as --rail-width) and in localStorage, applied
+   by the inline script in components/app-sidebar.blade.php before the rail
+   is parsed — a class added on DOMContentLoaded would show the open rail for a
+   frame and snap it shut. */
+/* ⚠️ SMALL, AND IT IS NOT A MENU BUTTON. It sat at 2rem with three bars in it,
+   which is the sign for "this opens a menu" — but nothing opens: the rail
+   stays, in icons. A 1.5rem chevron beside the mark reads as what it does and
+   stops competing with the wordmark it now shares a row with.
+
+   ⚠️ 1.5rem IS THE FLOOR, not a size to keep shrinking. The hit area is the
+   button's own box and nothing enlarges it, so at 24x24 it is exactly WCAG
+   2.2's minimum target (2.5.8) — a 1.25rem button would be under it. */
+.app-sidebar-toggle {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    padding: 0;
+    border: none;
+    border-radius: 5px;
+    background: none;
+    color: var(--rail-ink-icon);
+    font-size: 0.7rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+/* ⚠️ THE ICON NO LONGER TURNS. It used to be `fa-chevron-left`, a directional
+   glyph that had to point the other way once the rail shut — hence a CSS
+   rotation, chosen over a JS class swap because the collapsed class is
+   restored from localStorage BEFORE the rail is parsed
+   (components/app-sidebar.blade.php), and only a CSS rule is guaranteed
+   correct in that first painted frame. `.piju-icon-sidebar` (Rail.tsx) reads
+   the same open or shut, so nothing rotates it any more, and no rule targets
+   `.app-sidebar-toggle-icon` here now — the class stays on the element as a
+   hook, not because anything below styles it. */
+
+/* Phosphor's `SidebarSimple` (regular), the toggle petlaw.it draws. Font
+   Awesome has no such glyph, so the path is a mask painted in `currentColor`:
+   the button's hover colour reaches it like any `<i>`. */
+.piju-icon-sidebar {
+    display: block;
+    width: 1rem;
+    height: 1rem;
+    background-color: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM40,56H80V200H40ZM216,200H96V56H216V200Z'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM40,56H80V200H40ZM216,200H96V56H216V200Z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.app-sidebar-toggle:hover,
+.app-sidebar-toggle:focus-visible {
+    background: var(--rail-hover);
+    color: var(--rail-ink);
+}
+
+/* ⚠️ THE WHOLE ROW GOES, not just its two children. It used to keep the
+   toggle, so it was centred and unpadded instead of hidden; with the toggle in
+   the head row above, a shut rail's heading is a row with nothing in it. */
+.is-rail-collapsed .app-sidebar-title {
+    display: none;
+}
+
+.is-rail-collapsed .app-sidebar-title-icon,
+.is-rail-collapsed .app-sidebar-title-text,
+.is-rail-collapsed .app-sidebar-link span,
+.is-rail-collapsed .app-sidebar-caret,
+.is-rail-collapsed .app-sidebar-pins-head,
+.is-rail-collapsed .app-sidebar-pins-empty,
+.is-rail-collapsed .app-sidebar-pins-hint,
+.is-rail-collapsed .app-sidebar-unpin {
+    display: none;
+}
+
+.is-rail-collapsed .app-sidebar-link {
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+    /* The anchor the collapsed badge's dot is positioned against. */
+    position: relative;
+}
+
+/* ============================================================================
+   How much is waiting behind an entry
+
+   Optional: a module declares `badge_id` on a nav item and the component
+   renders an empty, hidden <span> with that id, which the module's own script
+   fills after its fetch returns — see ModuleNavigation::items(). Advance
+   Expenses counts people, events, expenses and pending reimbursements this way.
+
+   ⚠️ IT SITS AT THE END OF THE ROW, not beside the label, so a two-word entry
+   and a one-word entry put their counts in the same column and the rail can be
+   read down rather than across.
+   ============================================================================ */
+.app-sidebar-badge {
+    margin-left: auto;
+    flex: 0 0 auto;
+    min-width: 1.25rem;
+    padding: 0 .35rem;
+    border-radius: 999px;
+    background: var(--rail-surface);
+    color: var(--rail-ink-soft);
+    font-size: .7rem;
+    font-weight: 700;
+    line-height: 1.45;
+    text-align: center;
+}
+
+.app-sidebar-link.active .app-sidebar-badge {
+    background: var(--rail-bg);
+}
+
+/* ⚠️ THE PIN'S FACE CAN BE A `<span>` TOO. An emoji face is
+   `.tasks-space-face--emoji`, drawn as a span (app.partials.space-glyph) —
+   so the row-above rule hiding every `.app-sidebar-link span` for its
+   label text was also blanking a pinned space's emoji, leaving only the
+   glyph and image faces visible on a collapsed rail. Two classes plus the
+   face's own beats the label rule's (0,2,1); `display` restates the base
+   `inline-block` for the same reason the badge's does. */
+.is-rail-collapsed .app-sidebar-link .tasks-space-face--emoji {
+    display: inline-block;
+}
+
+/* ⚠️ A DOT WHEN THE RAIL IS SHUT, not nothing. `.app-sidebar-link span` is
+   display:none in the collapsed state — which is right for the label and wrong
+   for this: "three are waiting over there" is exactly what the reader loses by
+   collapsing the rail, and it is the one thing in the row that is not already
+   said by the icon. Three classes, so it outranks that rule's (0,2,1).
+
+   The number itself goes: 8px of pill cannot hold a digit. What survives is
+   that there IS something. */
+.is-rail-collapsed .app-sidebar-link .app-sidebar-badge {
+    /* ⚠️ `display` HAS TO BE RESTATED. The rule above this one hides
+       `.app-sidebar-link span` outright, and the badge IS a span — set
+       everything else and it draws at 0x0, which is what the first version of
+       this did. Three classes beat that rule's (0,2,1). */
+    display: block;
+    position: absolute;
+    top: 4px;
+    right: 10px;
+    min-width: 0;
+    width: 8px;
+    height: 8px;
+    padding: 0;
+    margin: 0;
+    border-radius: 50%;
+    font-size: 0;
+    line-height: 0;
+    overflow: hidden;
+    background: var(--accent);
+}
+
+/* Tooltip is the shared driver's `data-tip` now (`SectionSidebar.tsx`'s
+   `shutTip()`), added and removed as the rail opens and closes so it never
+   repeats a label that is right there. `position: relative` stays here —
+   the badge's absolute dot (above) is positioned against this element and
+   only needs it while collapsed. */
+.is-rail-collapsed .app-sidebar-link {
+    position: relative;
+}
+
+/* Left-align secondary tabs when rendered inside the content column */
+.app-nav.app-subnav {
+    justify-content: flex-start;
+    padding: 0.75rem 2rem 0 2rem;
+}
+
+.app-nav.app-subnav .app-nav-menu {
+    justify-content: flex-start;
+}
+
+/* --- Mobile bottom bar (hidden on desktop) --- */
+.app-bottom-bar {
+    display: none;
+}
+
+@media (max-width: 959px) {
+    .app-shell {
+        display: block;
+        padding: 0;
+        /* keep the content clear of the fixed bottom bar */
+        padding-bottom: var(--app-bottom-bar-h);
+    }
+
+    /* ⚠️ AND WHERE THERE IS A FOOTER, THE FOOTER MAKES THE RESERVATION INSTEAD.
+       The footer is the last row of the shell now (layouts/admin.blade.php), so
+       the shell's own padding-bottom would be a strip of PAGE below it: the bar
+       is white, the footer is #f5f5f5 and the body is #f8f8f8, so the 12px the
+       bar does not cover read as a seam under the footer. Handing the same
+       reservation to the footer paints it in the footer's own grey, all the way
+       behind the bar.
+
+       Reserved on the shell rather than on <body>: the bar is drawn only where
+       the shell is, so a page without one needs no reservation and gets none.
+       The `:has()` is what keeps the two from stacking — a shell with no footer
+       (a work surface, which drops it) still reserves for itself.
+
+       padding rather than margin — a bottom margin on the last element in the
+       flow is not reliably scrollable to. */
+    .app-shell:has(> .app-shell-main > .page-footer) {
+        padding-bottom: 0;
+    }
+
+    .app-shell .page-footer,
+    .app-shell ~ .page-footer {
+        padding-bottom: calc(var(--app-bottom-bar-h) + 15px);
+    }
+
+    .app-sidebar {
+        display: none;
+    }
+
+    .app-bottom-bar {
+        display: flex;
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        /* below UIkit offcanvas (1000) so the More sheet covers the bar */
+        z-index: 980;
+        background: var(--surface);
+        border-top: 1px solid var(--line-soft);
+        box-shadow: 0 -2px 8px color-mix(in srgb, var(--shade) 6%, transparent);
+        /* ⚠️ PADDING, NOT INSETS — on all three axes and for the same reason.
+           The bar's white must run to the physical edges of the screen (a strip
+           of page showing beside a bottom bar reads as a rendering fault), so
+           it stays at left/right/bottom 0 and holds its ITEMS clear of the home
+           indicator and of the landscape ears instead. All three measured 0
+           until layouts/admin.blade.php gained `viewport-fit=cover`. */
+        /* ⚠️ EXACTLY WHAT EVERY RESERVATION SAYS IT IS. `min-height` and
+           border-box together mean the bar's own padding — the home indicator
+           included — is inside the number the token names, so "the height of
+           the bar" is one fact rather than two that agree by habit. */
+        box-sizing: border-box;
+        min-height: var(--app-bottom-bar-h);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        padding-left: env(safe-area-inset-left, 0px);
+        padding-right: env(safe-area-inset-right, 0px);
+    }
+
+    .app-bottom-bar-item {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        padding: 0.5rem 0 0.4rem 0;
+        color: var(--muted);
+        /* ⚠️ .72rem AND IT SAID .65, which is 10.4px — the smallest type in the
+           shell, on the four words that name where a phone reader is. The
+           ceiling is the bar: four items across 375px is 93px each, and
+           "Overview" measures about 52 at this size. */
+        font-size: 0.72rem;
+        font-weight: 500;
+        text-decoration: none;
+    }
+
+    /* The raised quick-add "+": an accent disc standing above the bar in the
+       middle slot. Home hides its own header button while this is drawn. */
+    .app-bottom-bar-add {
+        flex: 0 0 auto;
+        align-self: flex-start;
+        width: 3rem;
+        height: 3rem;
+        margin: -0.9rem 0.25rem 0;
+        padding: 0;
+        border: 3px solid var(--surface);
+        border-radius: 50%;
+        background: var(--accent);
+        color: var(--on-accent);
+        font-size: 1.1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        box-shadow: 0 2px 8px color-mix(in srgb, var(--shade) 18%, transparent);
+    }
+
+    body:has(.app-bottom-bar-add) .app-bar-add-task {
+        display: none;
+    }
+
+    .app-bottom-bar-item:hover {
+        color: var(--ink-soft);
+        text-decoration: none;
+    }
+
+    .app-bottom-bar-item i {
+        font-size: 1.1rem;
+    }
+
+    .app-bottom-bar-item.active {
+        color: var(--accent);
+    }
+
+    /* --- "More" bottom sheet -------------------------------------------
+       #app-mobile-more is a stock UIkit slide off-canvas re-anchored to the
+       bottom edge. UIkit 3 has no bottom mode, but its slide animation is plain
+       CSS on left/right and animate$1() (uikit.js:3059) waits on generic
+       transitionstart/transitionend, so animating transform instead is safe.
+
+       Every selector is ID-scoped on purpose: UIkit's off-canvas rules are
+       class-only, so an ID wins on specificity no matter where uikit.min.css
+       lands in the cascade. Do not "simplify" these to classes, and do not
+       reach for !important.
+
+       On show UIkit writes an inline max-width (uikit.js:8804), so the bar is
+       stretched with left/right, never width.
+    */
+    #app-mobile-more .uk-offcanvas-bar {
+        top: auto;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: auto;
+        /* hug the content, but never take more than 70% of the viewport */
+        height: auto;
+        max-height: 70vh;
+        /* Same bargain as the bar above: the sheet's own white reaches the
+           edges, its contents stop at the safe area. */
+        padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+        background: var(--surface);
+        border-radius: 18px 18px 0 0;
+        box-shadow: 0 -8px 30px color-mix(in srgb, var(--shade-deep) 18%, transparent);
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        /* UIkit's only scroll lock is horizontal, so without this a fling past
+           the end of the list scrolls the page behind the backdrop. */
+        overscroll-behavior: contain;
+        transform: translateY(100%);
+    }
+
+    #app-mobile-more.uk-open > .uk-offcanvas-bar {
+        transform: none;
+    }
+
+    #app-mobile-more .uk-offcanvas-bar.uk-offcanvas-bar-animation {
+        transition: transform 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+    }
+
+    /* UIkit's backdrop is rgba(0, 0, 0, 0.1) — invisible under a white sheet */
+    #app-mobile-more.uk-offcanvas-overlay::before {
+        background: color-mix(in srgb, var(--shade-deep) 45%, transparent);
+    }
+
+    /* Grab handle, also UIkit's close control. Sticky so it stays pinned while
+       a long menu scrolls underneath it. Resets UIkit's absolute top/right. */
+    #app-mobile-more .app-sheet-handle {
+        position: sticky;
+        top: 0;
+        right: auto;
+        z-index: 1;
+        display: block;
+        width: 100%;
+        padding: 12px 0;
+        border: none;
+        background: var(--surface);
+        cursor: pointer;
+    }
+
+    #app-mobile-more .app-sheet-handle::before {
+        content: '';
+        display: block;
+        width: 40px;
+        height: 4px;
+        margin: 0 auto;
+        border-radius: 999px;
+        background: var(--line-strong);
+    }
+
+    #app-mobile-more .app-sheet-nav {
+        margin: 0;
+        padding: 0 0.75rem 0.75rem 0.75rem;
+        list-style: none;
+    }
+
+    #app-mobile-more .app-sheet-nav > li {
+        margin: 0;
+    }
+
+    #app-mobile-more .app-sheet-item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        min-height: 48px;
+        padding: 0 0.75rem;
+        border-radius: 10px;
+        color: var(--ink-soft);
+        font-size: 0.9rem;
+        font-weight: 500;
+        text-decoration: none;
+    }
+
+    #app-mobile-more .app-sheet-item:hover,
+    #app-mobile-more .app-sheet-item:focus {
+        color: var(--ink-soft);
+        background: var(--surface-2);
+        text-decoration: none;
+    }
+
+    #app-mobile-more .app-sheet-item i {
+        width: 1.5rem;
+        color: var(--faint);
+        font-size: 1rem;
+        text-align: center;
+    }
+
+    /* The sheet's rows put their glyphs on a wider column than the rail's, so
+       a workspace's picture takes that width here rather than the 1.1rem it
+       wears beside the rail. */
+    #app-mobile-more .app-sheet-item .app-workspace-mark {
+        width: 1.5rem;
+        height: 1.5rem;
+    }
+
+    #app-mobile-more .app-sheet-item.active {
+        color: var(--accent);
+        background: var(--accent-tint);
+    }
+
+    #app-mobile-more .app-sheet-item.active i {
+        color: var(--accent);
+    }
+
+    #app-mobile-more .app-sheet-header {
+        padding: 0.9rem 0.75rem 0.35rem 0.75rem;
+        color: var(--faint);
+        font-size: 0.7rem;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+    }
+
+    #app-mobile-more .app-sheet-divider {
+        height: 1px;
+        margin: 0.5rem 0.75rem;
+        background: var(--line-soft);
+    }
+
+    .app-nav.app-subnav {
+        overflow-x: auto;
+        padding: 0.5rem 1rem 0 1rem;
+    }
+
+    .app-nav.app-subnav .app-nav-menu {
+        flex-wrap: nowrap;
+    }
+}
+
+/* ------------------------------------------------------- pinned destinations
+
+   ⚠️ Per-admin shortcuts, resolved by the module's own service — this file only
+   makes them read as a second, smaller list rather than as more rail items.
+   Without the heading a pinned board looks like a page of the module. */
+.app-sidebar-pins-head {
+    margin: .6rem .75rem .15rem;
+    font-size: .62rem;
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    /* `opacity: .55` resolved this ~10px label to #a3a5a7 — 2.2:1, the worst
+       contrast in the rail, on the one line that tells you a pinned board is
+       not a page of the module. */
+    color: var(--rail-ink-label);
+}
+
+.app-sidebar-pin span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Which workspace a pinned board is in, under its name — drawn only for a
+   reader in more than one, because two boards can share a name. */
+.app-sidebar-pin-org {
+    display: block;
+    font-size: .68rem;
+    line-height: 1.15;
+    color: var(--muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.is-rail-collapsed .app-sidebar-pin-org { display: none; }
+
+/* ⚠️ THE ROW IS THE POSITIONING CONTEXT, and the ✕ is absolutely placed in it
+   rather than laid out beside the link. Laid out, it would take width off every
+   pinned row whether or not anybody is hovering — and the label is already the
+   thing that truncates in a 200px rail. */
+.app-sidebar-pin-row {
+    position: relative;
+}
+
+/* The link keeps room for it so a long board name does not run underneath —
+   except collapsed, where the rail is icons only and the ✕ is not drawn. */
+.app-sidebar-pin-row .app-sidebar-pin { padding-right: 1.9rem; }
+.is-rail-collapsed .app-sidebar-pin-row .app-sidebar-pin { padding-right: 0; }
+
+/* ⚠️ SHOWN ON HOVER AND ON FOCUS, and `opacity` rather than `display` for both:
+   a control that is `display: none` until hover cannot be reached by the
+   keyboard at all, because it is not in the tree to be focused first. */
+.app-sidebar-unpin {
+    position: absolute;
+    top: 50%;
+    right: .35rem;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.35rem;
+    height: 1.35rem;
+    padding: 0;
+    border: 0;
+    border-radius: 5px;
+    background: none;
+    color: var(--rail-ink-icon);
+    font-size: .7rem;
+    line-height: 1;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity .12s ease, background-color .12s ease, color .12s ease;
+}
+
+.app-sidebar-pin-row:hover .app-sidebar-unpin,
+.app-sidebar-unpin:focus-visible {
+    opacity: 1;
+}
+
+.app-sidebar-unpin:hover {
+    background: var(--rail-hover);
+    color: var(--rail-ink);
+}
+
+.app-sidebar-unpin:focus-visible {
+    outline: 2px solid var(--rail-accent);
+    outline-offset: 1px;
+}
+
+/* ⚠️ SCOPED THROUGH THE ROW so it outranks the hover rule above, which it lost
+   to on specificity (0,3,0 against 0,2,0) at the one moment it matters: the ✕
+   is disabled the instant it is pressed, and the pointer is by definition still
+   over the row, so an in-flight button went on looking live and un-pressed. */
+.app-sidebar-pin-row .app-sidebar-unpin[disabled] {
+    opacity: .4;
+    cursor: default;
+}
+
+/* ⚠️ THE GRAB CURSOR IS THE ONLY AFFORDANCE, and that is deliberate: a handle
+   column would cost 20px of a 200px rail on every row, permanently, to advertise
+   something people do twice a year. Rows carry `data-pin-reorder` only where the
+   module gave somewhere to save the order — see
+   components/app-sidebar.blade.php — so that attribute is what carries the
+   cursor. It was `[draggable="true"]`, which is gone with the HTML5 drag it
+   belonged to. */
+.app-sidebar-pin-row[data-pin-reorder] { cursor: grab; }
+.app-sidebar-pin-row[data-pin-reorder]:active { cursor: grabbing; }
+
+/* ⚠️ AND NOTHING IN THE ROW IS SELECTABLE OR NATIVELY DRAGGABLE. The drag is
+   pointer events now, so the two things the browser would otherwise do with a
+   press-and-sweep across a link — select its text, or start its own "drag this
+   URL" — both have to be turned off, or they fire before the threshold is
+   crossed and the row never moves. `preventDefault()` in the move handler
+   cannot help: by then the selection has begun. */
+.app-sidebar-pin-row[data-pin-reorder],
+.app-sidebar-pin-row[data-pin-reorder] .app-sidebar-pin {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-user-drag: none;
+}
+
+/* Faded rather than hidden while it travels: the row IS the drag image, and a
+   list with a gap in it does not say where the thing came from. */
+.app-sidebar-pin-row.is-dragging {
+    opacity: .4;
+}
+
+/* ⚠️ IT TAKES NO ROOM WHEN IT IS NOT WANTED — `height: 0` rather than
+   `display: none`, so revealing it moves nothing under it. A hint that pushes
+   the bin and Settings down the rail every time the pointer crosses a pin is
+   worse than no hint.
+
+   ⚠️ AND IT IS A GENERAL SIBLING RULE, which is the whole reason this row is
+   rendered AFTER every pin: `~` only reaches forward. Hovering any row shows
+   it, and so does dragging one — `.is-dragging` travels with the row, and the
+   row may become the last, but the hint is always after it.
+
+   ⚠️ AND FOCUS SHOWS IT TOO, because the sentence names the keyboard path and a
+   keyboard is how you would reach that half. Hover alone left the Alt+arrow
+   reorder advertised only to the people who did not need telling. */
+/* ⚠️ `max-height`, NOT `height`, and it stopped being a choice when the string
+   grew to name the keyboard path as well: a fixed 1.1rem clipped the second
+   line off "Drag, or Alt + ↑ ↓, to reorder" in a 200px rail, and there is no
+   height a translation can be trusted to fit. A ceiling animates the same and
+   lets the text be as tall as it needs. */
+.app-sidebar-pins-hint {
+    max-height: 0;
+    overflow: hidden;
+    margin: 0 .75rem;
+    color: var(--rail-ink-label);
+    font-size: .66rem;
+    line-height: 1.4;
+    opacity: 0;
+    transition: opacity .12s ease, max-height .12s ease, margin-bottom .12s ease;
+}
+
+.app-sidebar-pin-row:hover ~ .app-sidebar-pins-hint,
+.app-sidebar-pin-row:focus-within ~ .app-sidebar-pins-hint,
+.app-sidebar-pin-row.is-dragging ~ .app-sidebar-pins-hint {
+    max-height: 4rem;
+    margin-bottom: .15rem;
+    opacity: 1;
+}
+
+/* ⚠️ WHAT AN EMPTY LIST SAYS, and it is drawn only where the module gave a
+   string to say — see components/app-sidebar.blade.php. Quieter than the
+   heading above it and wrapping, because it is a sentence rather than a
+   label. */
+.app-sidebar-pins-empty {
+    margin: 0 .75rem .35rem;
+    color: var(--rail-ink-label);
+    font-size: .7rem;
+    line-height: 1.35;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   THE HALF OF THE RAIL REACT NATIVE CANNOT SAY
+
+   ⚠️ EVERY RULE BELOW EXISTS BECAUSE `@piju/ui`'s STYLE GUARD REFUSES THE
+   PROPERTY, NOT BECAUSE IT WAS LEFT BEHIND. `packages/ui/style.ts` turns
+   `cursor` and `transition` into an error at import time — a native surface
+   has no pointer and animates with Animated, never in style — so the portable
+   rail owns the base and this owns the pointer-conditional bits. That is the
+   same bargain `resources/css/piju-ui.css` already keeps for the keyboard
+   focus ring, and these rules hang off the component's own `data-*` marks for
+   the reason that file states: react-native-web's class names are content
+   hashes and a rule keyed on one would break on an upgrade nobody made.
+
+   ⚠️ `:hover` IS NOT HERE, AND MUST NOT COME BACK. The rail draws every hover
+   state itself from react-native-web's `hovered`, which is false on a phone —
+   a stylesheet rule would be a second opinion the component cannot see.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ⚠️ THE GRAB CURSOR IS THE ONLY AFFORDANCE, and that is deliberate: a handle
+   column would cost 20px of a 200px rail on every row, permanently, to
+   advertise something people do twice a year. Rows carry
+   `data-rail-pin-reorder` only where the server gave somewhere to save the
+   order. */
+[data-rail-pin-reorder] { cursor: grab; }
+[data-rail-pin-reorder]:active { cursor: grabbing; }
+
+/* ⚠️ AND NOTHING IN THE ROW IS SELECTABLE OR NATIVELY DRAGGABLE. The drag is
+   pointer events, so the two things the browser would otherwise do with a
+   press-and-sweep across a link — select its text, or start its own "drag this
+   URL" — both have to be turned off, or they fire before the 5px threshold is
+   crossed and the row never moves. `preventDefault()` in the move handler
+   cannot help: by then the selection has begun. The anchor is named as well as
+   the row because `-webkit-user-drag` does not inherit. */
+[data-rail-pin-reorder],
+[data-rail-pin-reorder] [data-rail-pin-link] {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-user-drag: none;
+}
+
+/* ⚠️ THE "CUSTOMISE SIDEBAR" DIALOG'S ROWS, which are not in the rail but share
+   its gesture: `cursor` and `user-select` are refused by `@piju/ui`'s style
+   guard, so the stylesheet owns them. The arrows and the switch are children
+   with a cursor of their own. */
+[data-rail-layout-row] {
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+}
+[data-rail-layout-row] [data-rail-nodrag] { cursor: default; }
+
+/* The tweens `.app-sidebar-link`, `.app-sidebar-toggle`, `.app-sidebar-unpin`
+   and `.app-sidebar-pins-hint` each carried. Named, not `all`: `all` would also
+   animate whatever property the portable component adds next — including a
+   layout one, which would then tween on every hover. */
+[data-rail-link],
+[data-rail-pin-link],
+[data-rail-lens-btn],
+[data-rail-more],
+[data-rail-toggle] {
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+[data-rail-unpin] {
+    transition: opacity .12s ease, background-color .12s ease, color .12s ease;
+}
+
+[data-rail-pins-hint] {
+    transition: opacity .12s ease, max-height .12s ease, margin-bottom .12s ease;
+}
+
+/* ⚠️ THE KEYBOARD RING, WHICH `:focus-visible` IS THE ONLY WAY TO ASK FOR.
+   None of react-native-web's three press states means "focused, and the reader
+   got there by keyboard" — `focused` is plain focus, so drawing a ring from it
+   would put an accent rectangle round the ✕ the moment a mouse clicked it. The
+   component already reveals the ✕ on `focused`; this is only the outline. */
+/* ⚠️ `.app-sidebar` IN FRONT TO WIN A TIE ON PURPOSE. `piju-ui.css:72`'s
+   `[data-piju-pressable]:focus-visible` is an OUTSET-less ring at
+   `outline-offset: -2px` and exactly the same specificity, so without the extra
+   class whichever stylesheet happened to load last decided the ring. That file
+   names its own escape hatch — a control wanting a different ring sets it in
+   its portable style — and this one cannot take it: the offset the ✕ needs is
+   outset (it is a ~14pt box, and an inset ring lands on the glyph), and the
+   colour is `--rail-accent`, a `var()` no Tier A style may name. */
+.app-sidebar [data-rail-unpin]:focus-visible {
+    outline: 2px solid var(--rail-accent);
+    outline-offset: 1px;
+}
+
+/* ------------------------------------------------------------ reduced motion
+
+   ⚠️ THE SHEET RULE STAYS ID-SCOPED. Every selector in this file matching
+   /uk-offcanvas|app-sheet/ has to carry `#app-mobile-more` —
+   ModuleMobileSheetContractTest asserts it, because UIkit's own off-canvas
+   rules are class-only and an unscoped selector hands the cascade back to
+   uikit.min.css.
+
+   The closed-state `transform: translateY(100%)` is untouched on purpose: it is
+   where the sheet sits, not an animation, and the drag gesture in
+   app-mobile-bar.blade.php lands on it. Only the tween goes, so the sheet
+   still opens and closes — it just arrives. */
+@media (prefers-reduced-motion: reduce) {
+    .app-sidebar,
+    .app-sidebar-link,
+    .app-sidebar-toggle,
+    /* The chevron still points the right way; only the turn goes. */
+    .app-sidebar-toggle-icon,
+    /* The hint still appears and still takes its row; it just arrives. Same
+       bargain as the sheet below — the transform is where it sits, the tween is
+       the part that goes. */
+    .app-sidebar-pins-hint,
+    .app-sidebar-unpin,
+    /* The portable rail's own marks, for the same bargain: the state still
+       changes and still takes its room, it just arrives. */
+    [data-rail-link],
+    [data-rail-pin-link],
+    [data-rail-lens-btn],
+    [data-rail-more],
+    [data-rail-toggle],
+    [data-rail-unpin],
+    [data-rail-pins-hint] {
+        transition: none;
+    }
+
+    #app-mobile-more .uk-offcanvas-bar.uk-offcanvas-bar-animation {
+        transition: none;
+    }
+}
+
+/* --- The workspace's mark, at the head of the rail --------------------- */
+
+/* ⚠️ IT IS THE ONLY WAY HOME FROM INSIDE A MODULE that draws no global header,
+   so it is a link with a real target rather than decoration. */
+/* ⚠️ CENTRED, AND EVENLY PADDED. It was left-aligned with `.85rem` above and
+   `.35rem` below, so the mark sat 8px high in its own band and its left edge
+   landed at x=18 against a nav column at x=20 — near enough to read as a
+   mistake rather than as an alignment. A wordmark is not an icon and does not
+   belong in the icon column; given a band of its own it should be centred in
+   it, which is the one position that cannot look 2px out. */
+.app-sidebar-brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: .4rem .6rem;
+    border-bottom: 1px solid var(--rail-divider);
+    margin-bottom: .4rem;
+}
+
+/* --- The mark's row, which also carries the rail's own control -------------
+
+   ⚠️ ONLY components/app-sidebar.blade.php WRAPS THE MARK IN THIS. The
+   section rail (components/section-sidebar.blade.php) has no toggle and draws
+   the bare .app-sidebar-brand, so the divider and the space under it stay
+   on the brand above and are moved onto the wrapper here rather than out of
+   it — a section rail with no head element keeps exactly what it had. */
+.app-sidebar-head {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+    padding-right: .5rem;
+    border-bottom: 1px solid var(--rail-divider);
+    margin-bottom: .4rem;
+}
+
+/* ⚠️ `[data-rail-head]` IS THE SAME ROW, DRAWN BY `@piju/ui`. The rail's own
+   head is a React Native `View` now (packages/ui/components/app/chrome/Rail.tsx)
+   and carries no class; the MARK inside it is still this host's `<a
+   class="app-sidebar-brand">`, because a wordmark is sized by its intrinsic
+   aspect ratio and React Native's `Image` cannot ask for that. So the two rules
+   that reach the brand THROUGH the head name both. `components/section-sidebar`
+   still draws the bare `.app-sidebar-head`. */
+.app-sidebar-head .app-sidebar-brand,
+[data-rail-head] .app-sidebar-brand {
+    /* The wrapper draws them now, and drawing them twice would put a rule
+       across the rail under a row that already has one. */
+    border-bottom: none;
+    margin-bottom: 0;
+    /* ⚠️ IT TAKES THE REST OF THE ROW, so the mark is still centred in the
+       space that is actually left for it rather than in the rail's full width
+       with a button overhanging one side. */
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-right: 0;
+}
+
+/* ⚠️ STACKED WHEN SHUT, because 3.5rem of rail will not hold a 32px mark and a
+   button side by side. The mark keeps the top of the column and the toggle
+   sits under it, centred over the icon column every rail item stands in. */
+.app-shell.is-rail-collapsed .app-sidebar-head {
+    flex-direction: column;
+    gap: .15rem;
+    padding-right: 0;
+    padding-bottom: .5rem;
+}
+
+.app-shell.is-rail-collapsed .app-sidebar-head .app-sidebar-brand,
+.app-shell.is-rail-collapsed [data-rail-head] .app-sidebar-brand {
+    flex: 0 0 auto;
+    align-self: stretch;
+    padding-bottom: 0;
+}
+
+/* ⚠️ CAPPED ON BOTH AXES. The stored logo is whatever somebody uploaded — the
+   global header allowed it 400px of width — and an unbounded image here either
+   sets the rail's width or takes a third of its height. The height is the cap
+   that matters; the width follows.
+
+   44px, not the 32 it shipped at: a wordmark is mostly horizontal, so the cap
+   that binds is almost always the width — the rail is 15rem and the padding
+   leaves about 224px of it — and 32px of height simply left the mark small
+   inside the room it already had. */
+.app-sidebar-brand img {
+    max-width: 100%;
+    max-height: 44px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+}
+
+/* ⚠️ THE DARK MARK IS A SECOND FILE, SWAPPED HERE, not a media query inside the
+   first: WebKit answers that query from the window's theme and not the page's,
+   so a reader's own dark theme left the wordmark dark on dark. Only PiJu's own
+   mark (`getOrgLogoUrl()`'s fallback) — an uploaded logo has no dark twin. The
+   desktop, whose bundle renames the file, says the same in its styles.css. */
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .app-sidebar-brand-wide[src^="/assets/img/logo.svg"] {
+        content: url('../../public/assets/img/logo-dark.svg');
+    }
+}
+
+:root[data-theme="dark"] .app-sidebar-brand-wide[src^="/assets/img/logo.svg"] {
+    content: url('../../public/assets/img/logo-dark.svg');
+}
+
+/* ⚠️ CROPPED TO A SQUARE WHEN THE RAIL IS SHUT, not scaled and not hidden.
+   Scaled, a 2:1 wordmark squeezed into 40px is an illegible smear where the eye
+   expects the next icon; hidden — which is what this used to do — the shut rail
+   stopped saying whose installation it is at all, which is the whole reason the
+   mark is in the rail rather than in a header.
+
+   `object-fit: cover` with `object-position: left` keeps the left square of the
+   image at full height, which for a logo drawn as mark-then-wordmark is the
+   mark. That is the common shape and it is what the three instances ship, but
+   it IS an assumption: a logo that is a wordmark alone shows its first letters
+   here. Legible, and still recognisably theirs.
+
+   ⚠️ AND AN INSTANCE CAN NOW SAY OTHERWISE, which is what the crop always
+   wanted: Workspace → Media takes a Square Logo (`org_logo_square`), and
+   where one exists app-sidebar.blade.php emits a SECOND <img> that the two
+   rules at the foot of this section swap in. The crop is never applied to it —
+   a square asset cropped square is the identity, and `contain` keeps a mark
+   that is nearly-but-not-quite square whole. */
+.app-shell.is-rail-collapsed .app-sidebar-brand {
+    /* Same box the glyphs below stand in, so the column reads as one. */
+    padding: .35rem 0 .7rem;
+}
+
+.app-shell.is-rail-collapsed .app-sidebar-brand img {
+    width: 32px;
+    height: 32px;
+    max-height: none;
+    border-radius: 6px;
+    object-fit: cover;
+    object-position: left center;
+}
+
+/* --- The square variant, where the workspace uploaded one -------------- */
+
+/* Both directions are stated because the rail is toggled by a class on
+   .app-shell with no page load: whichever state it lands in, exactly one
+   mark is drawn, and the other is out of the layout rather than merely
+   invisible — they are two <img> in the same flex box. */
+.app-sidebar-brand-square {
+    display: none;
+}
+
+.is-rail-collapsed .app-sidebar-brand-square {
+    display: block;
+}
+
+/* ⚠️ `:has()`, AND IT IS NOT DECORATION. Hiding the wide mark whenever the rail
+   is shut is only right when there is something to show instead: measured
+   against a workspace with no square asset, the collapsed rail drew NO mark
+   at all — the exact regression the crop above exists to prevent. The wide mark
+   stands down only for a square sibling that is actually in the document. */
+.is-rail-collapsed .app-sidebar-brand:has(.app-sidebar-brand-square) .app-sidebar-brand-wide {
+    display: none;
+}
+
+/* ⚠️ `contain`, NOT the `cover` above. That crop exists to rescue a wordmark;
+   an asset uploaded AS the square mark is already the right shape, and cover
+   would silently trim a mark whose aspect is 1.05:1 rather than exactly 1:1. */
+/* ⚠️ `img.` IN THE SELECTOR, and it is load-bearing. The crop above is written
+   `.app-shell.is-rail-collapsed .app-sidebar-brand img` — three classes
+   AND an element, so a three-class selector of the same shape LOSES the tie and
+   the square asset was measured coming out `object-fit: cover` (harmless while
+   it is exactly 1:1, wrong the moment it is not). */
+.app-shell.is-rail-collapsed .app-sidebar-brand img.app-sidebar-brand-square {
+    object-fit: contain;
+    object-position: center;
+}
+
+
+/* ⚠️ `mute_colours` REACHES THE PIN GLYPH THROUGH A MARK NOW, NOT THROUGH THE
+   SOURCE PROPERTY. `app.css`'s `body.tasks-mute-colours [style*="--identity-color"]`
+   works by overriding the custom property the old rail wrote on each pin row,
+   which is why `App\Support\Theme::LIFTED` gets the preference for free
+   everywhere else. A Tier A component cannot write a custom property — the
+   portable rail puts the board's hex straight on the glyph as `color` — so that
+   selector matches nothing in the rail and a reader who asked for muted colours
+   still got coloured pin glyphs there and nowhere else. This is the same
+   question asked of the mark instead. */
+body.tasks-mute-colours [data-rail-pin-face='class'] {
+    color: var(--muted) !important;
+}

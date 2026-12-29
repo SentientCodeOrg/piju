@@ -1,0 +1,22 @@
+{
+  "name": "p8-paste-code-html",
+  "chrome": "description",
+  "seed": "```\nconst a = 1;\n```",
+  "steps": [
+    {
+      "select": "end"
+    },
+    {
+      "paste": {
+        "html": "<p>x <b>bold</b></p><p>y</p>",
+        "text": "x bold\ny"
+      }
+    },
+    {
+      "wait": 300
+    },
+    {
+      "blur": true
+    }
+  ]
+}

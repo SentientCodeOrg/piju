@@ -1,0 +1,3 @@
+[
+  "\ncreate table home_folds (\n  name text primary key,\n  open integer not null\n);\n"
+]

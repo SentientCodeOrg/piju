@@ -1,0 +1,22 @@
+{
+  "name": "b2-r2-checked",
+  "chrome": "description",
+  "seed": "",
+  "steps": [
+    {
+      "focus": true
+    },
+    {
+      "type": "[x] "
+    },
+    {
+      "wait": 60
+    },
+    {
+      "type": "d"
+    },
+    {
+      "blur": true
+    }
+  ]
+}

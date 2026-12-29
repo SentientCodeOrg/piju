@@ -1,0 +1,25 @@
+<?php
+
+return array (
+  'forgot_title' => 'Lupa kata sandi',
+  'forgot_lead' => 'Beri kami alamat tempat Anda masuk dan kami akan mengirimkan tautannya.',
+  'forgot_action' => 'Kirim tautannya',
+  'forgot_link' => 'Lupa kata sandi Anda?',
+  'back_to_sign_in' => 'Kembali untuk masuk',
+  'sent' => 'Jika alamat tersebut memiliki akun di sini, tautan sedang dikirim. Itu bagus selama satu jam.',
+  'reset_title' => 'Kata sandi baru',
+  'reset_lead' => 'Pilih kata sandi baru untuk akun ini.',
+  'reset_action' => 'Tetapkan kata sandi',
+  'new_password' => 'Kata sandi baru',
+  'confirm_password' => 'Konfirmasikan kata sandi',
+  'reset_failed' => 'Tautan itu tidak valid lagi. Minta yang baru.',
+  'reset_done' => 'Kata sandi Anda telah ditetapkan. Masuk dengan itu.',
+  'mail_subject' => 'Setel ulang kata sandi :app Anda',
+  'mail_greeting' => 'Halo',
+  'mail_intro' => 'Seseorang meminta untuk mereset kata sandi untuk akun ini.',
+  'mail_intro_support' => 'Seseorang yang menjalankan :app meminta tautan ini atas nama Anda, kemungkinan besar karena Anda meminta bantuan mereka untuk kembali ke akun Anda.',
+  'mail_action' => 'Pilih kata sandi baru',
+  'mail_expires' => 'Tautan berhenti berfungsi dalam :minutes menit.',
+  'mail_ignore' => 'Kalau bukan kamu, tidak akan terjadi apa-apa dan tidak akan terjadi apa-apa. Anda dapat mengabaikan ini.',
+  'mail_ignore_support' => 'Jika tidak ada permintaan dukungan Anda yang menjelaskan hal ini, jangan buka tautannya — beri tahu kami, karena tidak ada seorang pun yang mengirimkannya kepada Anda.',
+);

@@ -1,0 +1,100 @@
+[
+  {
+    "name": "Trash sits in More by default",
+    "saved": null,
+    "present": ["notes", "spaces", "plan", "focus", "habits", "trash"],
+    "top": ["notes", "spaces", "plan"],
+    "more": ["focus", "habits", "trash"]
+  },
+  {
+    "name": "a layout saved before Trash was a row puts it in More",
+    "saved": { "order": ["plan", "notes", "spaces", "focus", "habits"], "more": ["habits"] },
+    "present": ["notes", "spaces", "plan", "focus", "habits", "trash"],
+    "top": ["plan", "notes", "spaces", "focus"],
+    "more": ["habits", "trash"]
+  },
+  {
+    "name": "the default with Habits on",
+    "saved": null,
+    "present": ["notes", "spaces", "plan", "focus", "habits"],
+    "top": ["notes", "spaces", "plan"],
+    "more": ["focus", "habits"]
+  },
+  {
+    "name": "the default with Habits off keeps Focus flat",
+    "saved": null,
+    "present": ["notes", "spaces", "plan", "focus"],
+    "top": ["notes", "spaces", "plan", "focus"],
+    "more": []
+  },
+  {
+    "name": "a reorder",
+    "saved": { "order": ["plan", "spaces", "notes", "focus", "habits"], "more": ["focus", "habits"] },
+    "present": ["notes", "spaces", "plan", "focus", "habits"],
+    "top": ["plan", "spaces", "notes"],
+    "more": ["focus", "habits"]
+  },
+  {
+    "name": "More emptied",
+    "saved": { "order": ["notes", "spaces", "plan", "focus", "habits"], "more": [] },
+    "present": ["notes", "spaces", "plan", "focus", "habits"],
+    "top": ["notes", "spaces", "plan", "focus", "habits"],
+    "more": []
+  },
+  {
+    "name": "More with one row stays a group when saved",
+    "saved": { "order": ["notes", "spaces", "plan", "focus", "habits"], "more": ["plan"] },
+    "present": ["notes", "spaces", "plan", "focus", "habits"],
+    "top": ["notes", "spaces", "focus", "habits"],
+    "more": ["plan"]
+  },
+  {
+    "name": "Habits off with a saved More of Focus and Habits",
+    "saved": { "order": ["notes", "spaces", "plan", "focus", "habits"], "more": ["focus", "habits"] },
+    "present": ["notes", "spaces", "plan", "focus"],
+    "top": ["notes", "spaces", "plan"],
+    "more": ["focus"]
+  },
+  {
+    "name": "an unknown key is ignored",
+    "saved": { "order": ["ghost", "spaces", "notes", "plan", "focus", "habits"], "more": ["focus", "habits", "ghost"] },
+    "present": ["notes", "spaces", "plan", "focus", "habits"],
+    "top": ["spaces", "notes", "plan"],
+    "more": ["focus", "habits"]
+  },
+  {
+    "name": "a duplicate keeps its first place",
+    "saved": { "order": ["spaces", "notes", "spaces", "plan", "focus", "habits"], "more": ["focus", "habits"] },
+    "present": ["notes", "spaces", "plan", "focus", "habits"],
+    "top": ["spaces", "notes", "plan"],
+    "more": ["focus", "habits"]
+  },
+  {
+    "name": "a saved More key missing from the saved order takes its default place",
+    "saved": { "order": ["spaces", "plan", "focus", "habits"], "more": ["notes"] },
+    "present": ["notes", "spaces", "plan", "focus", "habits"],
+    "top": ["spaces", "plan", "focus", "habits", "notes"],
+    "more": []
+  },
+  {
+    "name": "a new key whose default is flat",
+    "saved": { "order": ["spaces", "plan", "focus", "habits"], "more": ["focus", "habits"] },
+    "present": ["notes", "spaces", "plan", "focus", "habits"],
+    "top": ["spaces", "plan", "notes"],
+    "more": ["focus", "habits"]
+  },
+  {
+    "name": "new keys whose default is More",
+    "saved": { "order": ["notes", "spaces", "plan"], "more": [] },
+    "present": ["notes", "spaces", "plan", "focus", "habits"],
+    "top": ["notes", "spaces", "plan"],
+    "more": ["focus", "habits"]
+  },
+  {
+    "name": "a single new key whose default is More makes a group of one",
+    "saved": { "order": ["notes", "spaces", "plan", "focus"], "more": [] },
+    "present": ["notes", "spaces", "plan", "focus", "habits"],
+    "top": ["notes", "spaces", "plan", "focus"],
+    "more": ["habits"]
+  }
+]

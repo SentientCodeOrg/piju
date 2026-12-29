@@ -1,0 +1,25 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "tray",
+  "description": "The task panel: read today's snapshot and shortcut labels, and ask main to act on tasks in that snapshot.",
+  "windows": ["tray"],
+  "permissions": [
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "allow-tray-snapshot",
+    "allow-tray-priority-set",
+    "allow-tray-scope-set",
+    "allow-tray-task",
+    "allow-tray-today-request",
+    "allow-tray-block",
+    "allow-tray-notes",
+    "allow-tray-search",
+    "allow-tray-focus",
+    "allow-tray-timer",
+    "allow-tray-note-open",
+    "allow-tray-action",
+    "allow-shortcuts",
+    "opener:allow-open-url",
+    "opener:allow-default-urls"
+  ]
+}

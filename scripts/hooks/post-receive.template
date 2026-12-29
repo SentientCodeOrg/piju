@@ -1,0 +1,437 @@
+#!/bin/bash
+# ---------------------------------------------------------------------------
+# GENERATED FILE — do not edit on the server.
+# Source of truth: scripts/hooks/post-receive.template
+# Installed by:    scripts/install-hooks.sh
+# ---------------------------------------------------------------------------
+#
+# Deploy is `git push`. This hook checks the pushed tree out over the running
+# application, installs dependencies, BUILDS THE ASSETS, migrates, rebuilds the
+# caches and reloads Apache to clear OPcache.
+
+set -euo pipefail
+
+CONTAINER="piju-app"
+TARGET="/srv/docker/piju/app"
+GIT_DIR="/srv/docker/piju/repo.git"
+STATUS_FILE="/tmp/piju-deploy-status"
+LOCK_FILE="/tmp/piju-deploy.lock"
+
+# ---------------------------------------------------------------------------
+# ⚠️ ONE DEPLOY AT A TIME, AND THIS IS NOT BELT AND BRACES — IT IS A MEASURED
+# FAILURE. Every step below shares one `node_modules` inside the container, and
+# `npm ci` DELETES it before repopulating it. On 2026-09-22 two pushes landed
+# minutes apart and the second deploy's `npm ci` was rewriting `node_modules`
+# while the first's `vite build --ssr` was reading it: the SSR pass died on
+# "Module not found: ../predicate/isEqual.mjs", a file that was present before
+# the race and present again after it. The client bundle had already swapped,
+# so the failure was invisible on the site and showed up only as
+# `::DEPLOY_ERROR:: step=vite-build-ssr` in one pusher's terminal.
+#
+# ⚠️ FILE DESCRIPTOR 9, NOT STDIN. This hook is fed the pushed refs on stdin;
+# taking the lock on 0 would eat them.
+#
+# The wait is generous because the thing being waited for is a whole deploy,
+# and a push that gives up is a deploy that did not happen — the caller sees
+# `step=lock` and pushes again.
+# ---------------------------------------------------------------------------
+exec 9>"$LOCK_FILE"
+if ! flock -w 900 9; then
+  echo "::DEPLOY_ERROR:: step=lock exit=1" >&2
+  echo "FAIL lock unknown" > "$STATUS_FILE"
+  exit 1
+fi
+
+fail() {
+  local step="$1"
+  local code="${2:-1}"
+  local commit
+  commit=$(git --git-dir="$GIT_DIR" rev-parse --short HEAD 2>/dev/null || echo "unknown")
+  echo "::DEPLOY_ERROR:: step=${step} exit=${code}" >&2
+  echo "FAIL ${step} ${commit}" > "$STATUS_FILE"
+  exit "$code"
+}
+
+# ---------------------------------------------------------------------------
+# ⚠️ THE CHECKOUT IS ALLOWED TO FAIL ON PLACEHOLDERS, AND ONLY ON THOSE.
+#
+# The container's entrypoint chowns `storage/` and `bootstrap/cache` to
+# www-data, so the pushing user can no longer rewrite the tracked `.gitignore`
+# files inside them: `git checkout -f` reports `unable to unlink old
+# 'storage/logs/.gitignore': Permission denied` and exits non-zero. Those files
+# never change between commits, so the checkout is complete regardless — but a
+# hook that treats it as a failure deploys nothing, for ever, from the first
+# container start onward. (Sentient OS met the same thing from the other end:
+# an untolerated error there aborted every instance's deploy on 2026-08-23,
+# leaving new code on disk under a stale OPcache.)
+#
+# Anything else is a real failure and still stops the deploy.
+# ---------------------------------------------------------------------------
+echo "==> Deploying PiJu to $TARGET..."
+checkout_err=$(git --work-tree="$TARGET" --git-dir="$GIT_DIR" checkout -f 2>&1) || {
+  real_errors=$(echo "$checkout_err" | grep '^error:' \
+    | grep -v '\.gitignore' \
+    | grep -v '\.gitkeep' || true)
+  if [ -n "$real_errors" ]; then
+    echo "$checkout_err"
+    fail "checkout" 1
+  fi
+  echo "⚠ Checkout ok (skipped permission-locked placeholders)"
+}
+
+cd "$TARGET"
+
+# ---------------------------------------------------------------------------
+# Reload Apache on the way out, whatever happens.
+#
+# opcache.validate_timestamps is Off, so the checked-out code above is NOT what
+# Apache is executing until this runs. Without the trap, a failure in any step
+# below would leave a new tree on disk and the previous commit's bytecode in
+# memory — which is the shape where the logs and the behaviour disagree.
+# ---------------------------------------------------------------------------
+trap 'echo "==> (trap) Refreshing OPcache (apache graceful)..."; docker exec "$CONTAINER" apache2ctl graceful >/dev/null 2>&1 || true' EXIT
+
+VERSION=$(git --git-dir="$GIT_DIR" describe --tags --always 2>/dev/null || git --git-dir="$GIT_DIR" rev-parse --short HEAD)
+if grep -q '^APP_VERSION=' .env 2>/dev/null; then
+  sed -i "s/^APP_VERSION=.*/APP_VERSION=${VERSION}/" .env
+else
+  echo "APP_VERSION=${VERSION}" >> .env
+fi
+
+# ---------------------------------------------------------------------------
+# ⚠️ PUT .env BACK IN www-data's GROUP, BECAUSE `sed -i` JUST TOOK IT OUT.
+#
+# GNU sed rewrites through a temporary file and a rename, so the result is owned
+# by whoever ran it — the pushing user — with their primary group. The file goes
+# from `alessandro:www-data 640` to `alessandro:alessandro 640`, and the
+# container can no longer read it.
+#
+# That failure is SILENT and delayed. docker-compose names .env as `env_file`,
+# so everything it held when the container started is already in the process
+# environment and `env()` still finds it there; only keys added since go
+# missing, and `config:cache` below then bakes their absence in and reports
+# success. It took the three SSO shared secrets out of a running production
+# forty minutes after they were installed, with no error anywhere but a generic
+# "that sign-in link is not valid any more" in somebody's browser.
+#
+# 33 is www-data inside the image and on this host alike; the bind mount maps
+# numerically.
+# ---------------------------------------------------------------------------
+sudo chown "$(id -u):33" .env && chmod 640 .env
+
+# ---------------------------------------------------------------------------
+# Drop the compiled caches with rm, BEFORE THE FIRST artisan BOOT.
+#
+# bootstrap/cache/config.php embeds app.providers verbatim, so a commit that
+# renames or deletes a provider leaves the cache naming a class the new tree no
+# longer has and RegisterProviders fatals during bootstrap. That kills EVERY
+# artisan call — `config:clear` included, since it has to boot the very cache it
+# was going to delete. rm has no such dependency and is what config:clear does.
+# ---------------------------------------------------------------------------
+echo "==> Dropping stale compiled caches..."
+docker exec "$CONTAINER" bash -c \
+  'rm -f bootstrap/cache/config.php bootstrap/cache/routes-v*.php bootstrap/cache/events.php bootstrap/cache/packages.php bootstrap/cache/services.php' \
+  || fail "cache-drop" $?
+
+# ---------------------------------------------------------------------------
+# ⚠️ SECURITY: A ROOT BOOT NEVER LOADS bootstrap/cache.
+#
+# Everything in bootstrap/cache is owned and writable by www-data (the web
+# process), and Laravel `require`s routes-v*.php, config.php, events.php,
+# packages.php and services.php on every boot. composer's `post-autoload-dump`
+# (`package:discover`) and `lang:js` / `theme:css` below boot artisan as ROOT,
+# so a file planted there by a compromised web process would run as container
+# root — and the rm above cannot stop that, because www-data can write the file
+# again between the rm and the boot.
+#
+# So each root boot gets its five cache paths pointed (APP_*_CACHE, read by
+# Illuminate\Foundation\Application::normalizeCachePath) into a directory only
+# root can write, made fresh for this deploy and removed on the way out. The
+# www-data steps further down take no such override and write the real files.
+# ---------------------------------------------------------------------------
+ROOT_CACHE=$(docker exec "$CONTAINER" mktemp -d /tmp/piju-root-boot.XXXXXX) \
+  && docker exec "$CONTAINER" chmod 700 "$ROOT_CACHE" \
+  || fail "root-cache-dir" $?
+trap 'echo "==> (trap) Refreshing OPcache (apache graceful)..."; docker exec "$CONTAINER" apache2ctl graceful >/dev/null 2>&1 || true; docker exec "$CONTAINER" rm -rf "$ROOT_CACHE" >/dev/null 2>&1 || true' EXIT
+ROOT_BOOT=(
+  -e "APP_PACKAGES_CACHE=$ROOT_CACHE/packages.php"
+  -e "APP_SERVICES_CACHE=$ROOT_CACHE/services.php"
+  -e "APP_CONFIG_CACHE=$ROOT_CACHE/config.php"
+  -e "APP_ROUTES_CACHE=$ROOT_CACHE/routes-v7.php"
+  -e "APP_EVENTS_CACHE=$ROOT_CACHE/events.php"
+)
+
+echo "==> composer install..."
+docker exec "${ROOT_BOOT[@]}" "$CONTAINER" composer install --no-dev --optimize-autoloader --no-interaction \
+  || fail "composer-install" $?
+
+# ---------------------------------------------------------------------------
+# The asset build.
+#
+# ⚠️ public/build IS NOT IN THE REPOSITORY. Sentient OS commits its built Tasks
+# bundle because its deploy runs no npm; this one runs npm, so committing the
+# output would be a second place the same bytes live. The consequence is that
+# a FAILED BUILD IS A BROKEN SITE: every view calls @vite, and @vite throws when
+# the manifest names nothing. So this step fails the deploy loudly.
+#
+# ⚠️ BUILT ASIDE, THEN SWAPPED. `vite build` empties its output directory first,
+# so building straight into public/build would take the manifest away from live
+# requests for the whole build. Two renames instead — the window is the second
+# between them rather than the minute of the build.
+#
+# ⚠️ npm ci, not npm install: the lockfile is the input, and `ci` fails rather
+# than quietly resolving a different tree when the two disagree.
+#
+# Runs as root, like composer above, and the chown that follows is what repairs
+# the ownership both of them leave behind.
+# ---------------------------------------------------------------------------
+echo "==> npm ci..."
+docker exec -e HOME=/tmp "$CONTAINER" npm ci --no-audit --no-fund || fail "npm-ci" $?
+
+echo "==> Building assets..."
+docker exec "${ROOT_BOOT[@]}" -e HOME=/tmp "$CONTAINER" php artisan lang:js || fail "lang-js" $?
+#
+# ⚠️ AND `theme:css`, FOR EXACTLY THE SAME REASON `lang:js` IS HERE. Both write
+# a GENERATED, GITIGNORED file that a view then names through @vite —
+# `resources/js/lang/{locale}.js` and `resources/css/tokens.css` — so neither
+# exists in the checkout and neither reaches the manifest unless it is written
+# BEFORE vite globs `resources/css/*.css`.
+#
+# `package.json`'s own `build` script runs both. This hook does not use it: it
+# calls `npx vite build` directly, so every step that script performs has to be
+# repeated here, and one of them was not. Measured, 2026-09-03: the deploy
+# succeeded, the build succeeded, and every application page answered 500 with
+# `Unable to locate file in Vite manifest: resources/css/tokens.css (View:
+# layouts/admin.blade.php)`. The sign-in host stayed up throughout — its layout
+# renders the same tokens INLINE through partials.theme-tokens — which is the
+# worst shape this failure could take: the page a deploy is checked on was the
+# one page that still worked.
+docker exec "${ROOT_BOOT[@]}" -e HOME=/tmp "$CONTAINER" php artisan theme:css || fail "theme-css" $?
+docker exec -e HOME=/tmp "$CONTAINER" npx vite build --outDir public/build.next --emptyOutDir \
+  || fail "vite-build" $?
+docker exec "$CONTAINER" test -f public/build.next/manifest.json \
+  || fail "vite-build-manifest" 1
+docker exec "$CONTAINER" bash -c '
+  set -e
+  rm -rf public/build.prev
+  if [ -d public/build ]; then mv public/build public/build.prev; fi
+  mv public/build.next public/build
+  rm -rf public/build.prev
+' || fail "vite-swap" $?
+
+# ---------------------------------------------------------------------------
+# Hand the writable tree back to www-data BEFORE anything below writes to it.
+#
+# Apache, the queue worker and the scheduler all run as www-data; `docker exec`
+# runs as root. Anything root leaves in a cache directory is a path www-data
+# can never write again, and the failure is silent until some unrelated code
+# path needs that exact key — a root-created storage/framework/cache/data/xx/yy
+# is mode 755, so every cache key hashing into it dies with "Permission denied"
+# for good.
+#
+# AFTER composer and the build, not before: both run as root. (Their
+# `package:discover` writes into $ROOT_CACHE, not bootstrap/cache; the first
+# www-data boot below rebuilds packages.php and services.php there.)
+# ---------------------------------------------------------------------------
+echo "==> Handing storage, caches and build output back to www-data..."
+#
+# ⚠️ NOT `resources/js/lang`. `php artisan lang:js` writes the generated
+# {locale}.js files there, but it runs as root in this hook and root can write
+# anywhere — while chowning the DIRECTORY makes its two TRACKED files
+# (package.json, store.js) unwritable by the pushing user, and the next
+# `checkout -f` then fails on them. That is not a placeholder the checkout can
+# skip, so it correctly aborts the whole deploy, permanently.
+#
+# ⚠️ NOT `bootstrap/ssr` EITHER, ANY MORE — that directory is written further
+# down, after the migration, and is chowned there beside its own swap.
+docker exec "$CONTAINER" chown -R www-data:www-data \
+  /var/www/html/storage \
+  /var/www/html/bootstrap/cache \
+  /var/www/html/public/build \
+  || fail "chown-writable" $?
+
+# ⚠️ GROUP-WRITABLE, NOT `chown -R`. `piju:ota publish` (Phase 2) writes
+# every asset as www-data, but the OWNER of public/ota has to stay the
+# pushing user — a later `git checkout -f` still has to be able to rewrite
+# `.htaccess` there, which an `-R` chown to www-data would take away from it
+# the same way it would from `public/build` above. Group `33` (www-data) with
+# the setgid bit is what lets both write without either losing the other.
+docker exec "$CONTAINER" chgrp 33 /var/www/html/public/ota \
+  && docker exec "$CONTAINER" chmod 2775 /var/www/html/public/ota \
+  || fail "ota-writable" $?
+
+# The compiled caches were dropped with rm above composer; migrate boots against
+# none of them.
+
+echo "==> php artisan migrate --force..."
+docker exec -u www-data "$CONTAINER" php artisan migrate --force || fail "migrate" $?
+
+# ⚠️ `view:cache` EMPTIES THE COMPILED VIEW DIRECTORY BEFORE REBUILDING IT, and
+# this hook runs against live traffic. A request landing in that gap dies with
+# `filemtime(): stat failed for storage/framework/views/<hash>.php` — Sentient
+# OS logged 566 of those across 23 deploy windows, which is what its custom
+# `view:warm` command was written to remove.
+#
+# Accepted here for now because PiJu has no traffic to lose yet. The moment
+# it does, port ViewWarmCommand: it compiles straight over the existing files,
+# and BladeCompiler writes through rename(2), so a reader always sees a whole
+# file.
+#
+# config and routes were already dropped with rm above, before migrate; only
+# their rebuild remains here.
+for step in config:cache route:cache view:cache queue:restart; do
+  echo "==> php artisan ${step}..."
+  docker exec -u www-data "$CONTAINER" php artisan "$step" || fail "artisan-${step}" $?
+done
+
+# ---------------------------------------------------------------------------
+# The server bundle — a SECOND Rollup pass, over a much smaller graph.
+#
+# ⚠️ DOWN HERE, AFTER `migrate --force` AND THE CACHES, NOT BESIDE THE CLIENT
+# SWAP, AND THAT POSITION IS THE POINT. This is the most memory-hungry step in
+# the file — `ssr.noExternal: true` pulls the whole of react-native-web into a
+# ~2.9 MB output, and vite.config.js records a measured dependency failure in
+# this exact pass on 2026-09-06. Built where it first sat, between the client
+# swap and the migration, an OOM here reached `fail "vite-build-ssr"` with the
+# new client bundle ALREADY in public/build, the new PHP already checked out
+# and the EXIT trap gracefuling Apache on the way out — and `migrate` never
+# run. A commit that pairs a migration with code reading the new column then
+# 500s on `column does not exist` on every page until somebody re-pushes.
+# Nothing between the checkout and the restart below needs this bundle, so it
+# is built where a failure costs only the server render, which degrades into
+# client rendering rather than into a broken site.
+#
+# ⚠️ ASIDE AND SWAPPED, FOR A SHARPER REASON THAN THE CLIENT BUILD ABOVE.
+# `vite build --ssr` writes into bootstrap/ssr and EMPTIES IT FIRST, so a build
+# straight into place takes the bundle away for the length of the build — and
+# what happens then is not a 500 anybody would notice. The gateway
+# short-circuits on `ensure_bundle_exists` BEFORE it dials, so every sign-in
+# page client-renders with NOTHING logged, and a FAILED SSR build leaves the
+# directory empty and the site on client rendering until somebody lands a green
+# deploy. Two renames instead: the window is the moment between them, and a
+# build that fails never reaches the swap.
+#
+# ⚠️ `theme:css` HAS ALREADY RUN, ABOVE, AND THE SSR BUILD NEEDS IT TOO.
+# `resources/js/tokens.ts` is generated and gitignored, and the guest tree's
+# token provider imports it. `package.json`'s `build:ssr` runs the generator
+# for exactly this reason; here it is the same one call that fed the client
+# build.
+# ---------------------------------------------------------------------------
+echo "==> Building the SSR bundle..."
+docker exec -e HOME=/tmp "$CONTAINER" npx vite build --ssr --outDir bootstrap/ssr.next --emptyOutDir \
+  || fail "vite-build-ssr" $?
+docker exec "$CONTAINER" test -f bootstrap/ssr.next/ssr.js \
+  || fail "vite-build-ssr-bundle" 1
+docker exec "$CONTAINER" bash -c '
+  set -e
+  rm -rf bootstrap/ssr.prev
+  if [ -d bootstrap/ssr ]; then mv bootstrap/ssr bootstrap/ssr.prev; fi
+  mv bootstrap/ssr.next bootstrap/ssr
+  rm -rf bootstrap/ssr.prev
+' || fail "ssr-swap" $?
+
+# ⚠️ CHOWNED HERE, AND `bootstrap/ssr` RATHER THAN `bootstrap`. The bundle is
+# written by root (docker exec) and READ by www-data (supervisor runs
+# `inertia:start-ssr` as that user), so ownership only has to be consistent —
+# and it is written after the chown block above has already run, so the chown
+# travels with the swap. Never the parent: that would take bootstrap/app.php
+# and bootstrap/providers.php, both TRACKED, away from the pushing user, and
+# the next `checkout -f` would fail on files it cannot treat as skippable
+# placeholders. Permanently. Same trap as resources/js/lang above.
+docker exec "$CONTAINER" chown -R www-data:www-data /var/www/html/bootstrap/ssr \
+  || fail "chown-ssr" $?
+
+# ---------------------------------------------------------------------------
+# Restart the SSR process, and GUARDED, which is the whole point of this block.
+#
+# ⚠️ THERE IS NO `queue:restart` FOR THIS ONE. The queue worker polls a cache
+# flag and stands itself down; `inertia:start-ssr` just streams a child node
+# process's stdout for ever, and a new bootstrap/ssr/ssr.js is read only at
+# start. Forget this line and the site serves the PREVIOUS commit's HTML from a
+# process nothing complains about — the deploy is green, the page is stale, and
+# no signal anywhere disagrees.
+#
+# ⚠️ AFTER THE CACHES, NOT BESIDE THE SWAP. The command reads config on the way
+# up, so restarting it before `config:cache` would start it against the old
+# compiled config for no reason.
+#
+# ⚠️ GUARDED ON *ABSENCE*, NEVER ON FAILURE, AND THE DIFFERENCE IS THE WHOLE
+# BLOCK. `[program:inertia-ssr]` is baked into the image
+# (docker/supervisord.conf), and the documented order — install this hook, push
+# once, THEN rebuild the image — deliberately runs one deploy in between with
+# no such program; an unguarded `supervisorctl` would `fail` that otherwise
+# green deploy on the thing it was supposed to be preparing for. See
+# dev-docs/deployment.md. But `|| echo` excused EVERY non-zero for ever, and
+# printed a cause it had never checked:
+#
+#   * a dependency bump that makes `node bootstrap/ssr/ssr.js` die at process
+#     start — the `createPrefixer is not a function` shape vite.config.js
+#     records as measured — stops the old process, never raises the new one,
+#     and reported a green deploy over a FATAL program;
+#   * worse, if supervisord itself dies inside piju-app while Apache (the
+#     container's foreground CMD) keeps the container alive, the orphaned node
+#     process goes on answering /health on 13714 with the PREVIOUS commit's
+#     bundle. Every later push writes a new ssr.js, `supervisorctl` fails on a
+#     refused socket, the echo excuses it — and /system/jobs reports enabled,
+#     Built and Answering over a site server-rendering a commit from weeks ago.
+#     Three greens over the exact failure this restart exists to prevent.
+#
+# So supervisor's own words are the only excuse: `status` is asked first, and
+# only its "no such process" answer skips the restart. A refused socket, a
+# FATAL program, an unreachable container — anything else — `fail`s the deploy
+# with the bundle already swapped in, which is the harmless half of the tree.
+# And the restart is re-asserted afterwards, because `supervisorctl restart`
+# exits 0 having merely SPAWNED something that may already be gone.
+# ---------------------------------------------------------------------------
+echo "==> Restarting the SSR process..."
+ssr_status=$(docker exec "$CONTAINER" supervisorctl status inertia-ssr 2>&1) || true
+if printf '%s' "$ssr_status" | grep -qi 'no such process'; then
+  echo "⚠ No inertia-ssr program in this container (the image predates it) — the site client-renders until it is rebuilt."
+else
+  docker exec "$CONTAINER" supervisorctl restart inertia-ssr || fail "ssr-restart" $?
+  docker exec "$CONTAINER" supervisorctl status inertia-ssr | grep -q RUNNING \
+    || fail "ssr-not-running" 1
+fi
+
+# ---------------------------------------------------------------------------
+# The collaboration server (docs/handbook/collab/server.md): built every push,
+# RESTARTED ONLY WHEN ITS BUNDLE CHANGED.
+#
+# ⚠️ NOT LIKE inertia-ssr ABOVE, WHICH RESTARTS ON EVERY PUSH. This repository deploys
+# many times a day and a restart drops every open room: clients reconnect and merge
+# (nothing is lost) but each person sees a second of "reconnecting". `build.mjs` writes
+# the bundle's sha256 beside it; a push that changed neither collab/ nor the editor
+# modules it bundles builds the byte-identical file and leaves the process alone.
+#
+# ⚠️ AFTER THE ROOT `npm ci` AND config:cache, AND HERE: the bundle is built from the
+# ROOT node_modules (one copy of yjs and prosemirror), and SIGTERM flushes pending
+# stores through Laravel, which must already be on the new code. A running process holds
+# the bundle in memory, so the `npm ci` above cannot pull anything from under it.
+#
+# ⚠️ A FAILED BUILD FAILS THE DEPLOY, A MISSING PROGRAM DOES NOT. The old process keeps
+# serving the old bundle; the guard is on "no such process" only, for the reason the
+# inertia-ssr block gives (the image rebuild comes later than the first hook run).
+# ---------------------------------------------------------------------------
+echo "==> Building the collab bundle..."
+collab_was=$(docker exec "$CONTAINER" cat collab/dist/collab.js.sha256 2>/dev/null || true)
+docker exec -e HOME=/tmp "$CONTAINER" node collab/build.mjs || fail "collab-build" $?
+collab_now=$(docker exec "$CONTAINER" cat collab/dist/collab.js.sha256) || fail "collab-hash" $?
+if [ "$collab_now" = "$collab_was" ]; then
+  echo "    collab bundle unchanged - not restarting (a restart drops every room)."
+else
+  collab_status=$(docker exec "$CONTAINER" supervisorctl status collab 2>&1) || true
+  if printf '%s' "$collab_status" | grep -qi 'no such process'; then
+    echo "⚠ No collab program in this container (the image predates it) - live editing is off until it is rebuilt."
+  else
+    docker exec "$CONTAINER" supervisorctl restart collab || fail "collab-restart" $?
+    docker exec "$CONTAINER" supervisorctl status collab | grep -q RUNNING || fail "collab-not-running" 1
+  fi
+fi
+
+echo "==> Clearing OPcache (apache graceful)..."
+docker exec "$CONTAINER" apache2ctl graceful || fail "apache-graceful" $?
+
+commit=$(git --git-dir="$GIT_DIR" rev-parse --short HEAD)
+echo "OK ${commit}" > "$STATUS_FILE"
+echo "==> Version: ${VERSION}"
+echo "==> PiJu deploy complete!"

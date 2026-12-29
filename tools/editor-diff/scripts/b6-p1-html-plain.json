@@ -1,0 +1,21 @@
+{
+  "name": "b6-p1-html-plain",
+  "chrome": "description",
+  "seed": "",
+  "steps": [
+    {
+      "focus": true
+    },
+    {
+      "paste": {
+        "html": "<p>C:\\Users\\me</p>"
+      }
+    },
+    {
+      "wait": 150
+    },
+    {
+      "blur": true
+    }
+  ]
+}

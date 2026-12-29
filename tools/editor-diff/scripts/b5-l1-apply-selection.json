@@ -1,0 +1,25 @@
+{
+  "name": "b5-l1-apply-selection",
+  "chrome": "description",
+  "seed": "beta",
+  "steps": [
+    {
+      "select": "all"
+    },
+    {
+      "click": "[data-rich-do=\"link\"]"
+    },
+    {
+      "type": "https://example.org/x"
+    },
+    {
+      "key": "Enter"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "blur": true
+    }
+  ]
+}

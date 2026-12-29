@@ -1,0 +1,62 @@
+{
+    "me": 5,
+    "cases": [
+        {
+            "query": {},
+            "state": ""
+        },
+        {
+            "query": {
+                "sort": "due",
+                "group": "due",
+                "done": "hide",
+                "assignee": "me"
+            },
+            "state": "assignee=me&done=hide&group=due&sort=due"
+        },
+        {
+            "query": {
+                "q": "lunch *plans* & co~",
+                "sort": "priority:desc,title",
+                "group": "label",
+                "label": "none",
+                "creator": "none"
+            },
+            "state": "creator=none&group=label&label=none&q=lunch+%2Aplans%2A+%26+co%7E&sort=priority%3Adesc%2Ctitle"
+        },
+        {
+            "query": {
+                "workspace": 3,
+                "space": 12,
+                "due": "overdue",
+                "completed": "set",
+                "priority": "high",
+                "kind": "milestone",
+                "created": "week",
+                "modified": "month",
+                "assignee": 42,
+                "creator": "me",
+                "label": 9
+            },
+            "state": "assignee=42&completed=set&created=week&creator=me&due=overdue&kind=milestone&label=9&modified=month&priority=high&space=12&workspace=3"
+        },
+        {
+            "query": {
+                "field": 7,
+                "fv": "a/b=c+d",
+                "group": "field.7",
+                "sort": "field.7:desc,due"
+            },
+            "state": "field=7&fv=a%2Fb%3Dc%2Bd&group=field.7&sort=field.7%3Adesc%2Cdue"
+        },
+        {
+            "query": {
+                "field": 7,
+                "fvop": "none",
+                "group": "assignee",
+                "due": "none"
+            },
+            "state": "due=none&field=7&fvop=none&group=assignee"
+        }
+    ]
+}

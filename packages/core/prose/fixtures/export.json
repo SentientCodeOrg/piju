@@ -1,0 +1,29 @@
+[
+  {
+    "name": "mentions named, an unknown one said as nobody in particular",
+    "title": "Rota",
+    "body": "Ask <@18> and <@99>.",
+    "names": { "18": "Ada Lovelace" },
+    "unknown": "someone",
+    "origin": "https://app.piju.test",
+    "expected": "# Rota\n\nAsk @Ada Lovelace and @someone."
+  },
+  {
+    "name": "rooted links and images absolute, others untouched, wiki kept",
+    "title": "Floor plan",
+    "body": "![shot](/attachments/5/preview) [n](/notes/3/open) [t](/items/4/open \"Task\")\n[[Shift plan]] [x](https://example.test/a) [y](//cdn.test/b) [z](#top)",
+    "names": {},
+    "unknown": "someone",
+    "origin": "https://app.piju.test",
+    "expected": "# Floor plan\n\n![shot](https://app.piju.test/attachments/5/preview) [n](https://app.piju.test/notes/3/open) [t](https://app.piju.test/items/4/open \"Task\")\n[[Shift plan]] [x](https://example.test/a) [y](//cdn.test/b) [z](#top)"
+  },
+  {
+    "name": "an empty body is the heading alone",
+    "title": "Empty",
+    "body": "",
+    "names": {},
+    "unknown": "someone",
+    "origin": "https://piju.app",
+    "expected": "# Empty\n\n"
+  }
+]

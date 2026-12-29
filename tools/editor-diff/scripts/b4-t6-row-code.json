@@ -1,0 +1,28 @@
+{
+  "name": "b4-t6-row-code",
+  "chrome": "description",
+  "seed": "",
+  "steps": [
+    {
+      "focus": true
+    },
+    {
+      "type": "/"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "click": "[data-insert-pick=\"pre\"]"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "type": "x"
+    },
+    {
+      "blur": true
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "name": "b2-r2-block-rules",
+  "chrome": "description",
+  "seed": "",
+  "steps": [
+    {
+      "focus": true
+    },
+    {
+      "type": "# "
+    },
+    {
+      "wait": 60
+    },
+    {
+      "type": "T"
+    },
+    {
+      "key": "Enter"
+    },
+    {
+      "type": "###### "
+    },
+    {
+      "wait": 60
+    },
+    {
+      "type": "six"
+    },
+    {
+      "key": "Enter"
+    },
+    {
+      "type": "- "
+    },
+    {
+      "wait": 60
+    },
+    {
+      "type": "b"
+    },
+    {
+      "key": "Enter"
+    },
+    {
+      "key": "Enter"
+    },
+    {
+      "type": "1. "
+    },
+    {
+      "wait": 60
+    },
+    {
+      "type": "n"
+    },
+    {
+      "key": "Enter"
+    },
+    {
+      "key": "Enter"
+    },
+    {
+      "type": "3) "
+    },
+    {
+      "wait": 60
+    },
+    {
+      "type": "three"
+    },
+    {
+      "blur": true
+    }
+  ]
+}

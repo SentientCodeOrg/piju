@@ -1,0 +1,20 @@
+<!--
+  The wide mark: the tile plus the wordmark. Written by `php scripts/build-icons.php`
+  from App\Support\Mark — edit the class, not this file. Its dark or light twin
+  is beside it; app-sidebar.css picks one.
+
+  The wordmark is "PiJu" alone. It carried ".App" in a lighter grey until the
+  domain stopped being the name — the box is 124 wide rather than 196 because
+  of it, and a caller that hard-coded the old width will letterbox the mark.
+
+  ⚠️ THE WORDMARK IS LIVE TEXT IN A SYSTEM SERIF, not Fraunces and not outlines.
+  This file is loaded through <img src>, which resolves no webfont and applies no
+  external stylesheet, so naming Fraunces here would silently render whatever the
+  machine happened to have. Georgia is the closest face present on effectively
+  every device. Outline it the day the wordmark is finalised.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 124 48" width="124" height="48" role="img" aria-label="PiJu">
+  <rect class="tile" width="48" height="48" rx="13" fill="#e6eaf1"/>
+  <path class="cat" fill="#1e293b" d="M10.89 38.12L11 24.97C11.04 20.76 11.83 18.13 13.32 14.88L16.74 7.6C17.18 6.86 18.67 6.77 19.28 7.52L21.65 11.46C23.4 11.14 25.42 11.14 27.22 11.46L30.02 7.56C30.59 6.82 32.08 6.86 32.61 7.69L34.8 12.87C36.21 16.2 37.11 19.44 37.11 22.6C37.11 29.35 31.12 34.73 24.02 34.73L23.84 34.73C22.37 34.73 21.18 33.53 21.18 32.06C21.18 30.59 22.37 29.39 23.84 29.39L24.81 29.37C28.05 29.33 31.12 26.37 31.12 22.6C31.12 19 28.14 16.5 24.28 16.5C19.9 16.5 16.65 19.97 16.65 24.53L16.65 38.12C16.65 39.71 15.36 41 13.77 41C12.18 41 10.89 39.71 10.89 38.12Z"/>
+  <text x="60" y="33" fill="#1e293b" font-family="Georgia, 'Iowan Old Style', 'Times New Roman', serif" font-size="27" font-weight="700" letter-spacing="-0.2">PiJu</text>
+</svg>

@@ -1,0 +1,37 @@
+{
+  "name": "b4-m2-task-link-typed",
+  "chrome": "description",
+  "seed": "",
+  "steps": [
+    {
+      "focus": true
+    },
+    {
+      "type": "/"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "click": "[data-insert-pick=\"link-tasks\"]"
+    },
+    {
+      "wait": 400
+    },
+    {
+      "type": "v"
+    },
+    {
+      "wait": 400
+    },
+    {
+      "key": "Enter"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "blur": true
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+"NSCalendarsFullAccessUsageDescription" = "PiJu 显示所选日历中的事件以及您的任务。它们保留在这台 Mac 上：PiJu 从不存储或上传它们。";
+"NSCalendarsUsageDescription" = "PiJu 显示所选日历中的事件以及您的任务。它们保留在这台 Mac 上：PiJu 从不存储或上传它们。";
+"NSRemindersFullAccessUsageDescription" = "PiJu 从所选列表中读取提醒，将其导入为任务。它永远不会将提醒标记为完成或更改提醒应用程序。";
+"NSRemindersUsageDescription" = "PiJu 从所选列表中读取提醒，将其导入为任务。它永远不会将提醒标记为完成或更改提醒应用程序。";

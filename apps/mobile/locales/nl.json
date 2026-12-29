@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSCalendarsFullAccessUsageDescription": "PiJu toont je agenda-afspraken naast je taken. Ze blijven op deze telefoon: PiJu verzendt of wijzigt ze nooit.",
+    "NSCalendarsUsageDescription": "PiJu toont je agenda-afspraken naast je taken. Ze blijven op deze telefoon: PiJu verzendt of wijzigt ze nooit.",
+    "NSCameraUsageDescription": "PiJu gebruikt de camera om de koppelcode in je browser te lezen en een pagina te fotograferen voor plannen met AI.",
+    "NSPhotoLibraryUsageDescription": "PiJu vraagt alleen om een foto of video wanneer je die aan een taak toevoegt."
+  }
+}

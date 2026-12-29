@@ -1,0 +1,12 @@
+{
+  "name": "b7-k3-move-up-twice-then-type",
+  "seed": "one\n\ntwo\n\nthree",
+  "chrome": "note",
+  "steps": [
+    { "select": { "text": "three" } },
+    { "key": "ControlOrMeta+Shift+ArrowUp" },
+    { "key": "ControlOrMeta+Shift+ArrowUp" },
+    { "type": "!" },
+    { "blur": true }
+  ]
+}

@@ -1,0 +1,1511 @@
+/* ============================================================================
+   Module App Shell — a module's work surfaces as an application, not a page.
+
+   WHAT THIS CHANGES, and why it is a stylesheet rather than a tidy-up:
+
+   A work surface used to be a DOCUMENT. Measured on a Tasks board at 1440x900,
+   the module this was written for: 80px of global header, 111px of serif
+   masthead, 24px of rule, 30px of description, 45px of toolbar — 328px, 36% of
+   the viewport, before the first column head. The board itself then rode the
+   PAGE scroll, so its bottom edge landed 42px under the fold, `+ Add task` at
+   the foot of every column was off-screen, and scrolling to reach a card took
+   the view tabs, the filters and the search away with it. Under the kanban sat
+   an 84px marketing footer.
+
+   Here the module owns the viewport: one bar, and a pane that is the only
+   thing that scrolls. Chrome goes 328px -> 52px, plus whatever sub-bar the
+   module puts under it.
+
+   ⚠️ DESKTOP ONLY, and deliberately. Everything in the geometry section is
+   inside a `min-width: 960px` query — the SAME breakpoint at which
+   app-sidebar.css hides the rail and shows the bottom bar. A phone keeps
+   document scroll: a 100vh pane there fights the browser's own collapsing
+   chrome, `100vh` is not the visible height while the URL bar is out, and the
+   bottom nav would sit on top of the pane's last row.
+
+   ⚠️ TWO BODY CLASSES, AND THEY ARE NOT THE SAME OPT-IN. `app-bar` says
+   the page wears the app bar, which is every page in a module that has one —
+   settings screens and trash included, because a module has one top chrome or
+   it has none. `app` says the page is a work surface and takes the
+   geometry too. A module layout adds the first always and the second where a
+   view asks for it; see tasks/layouts/admin.blade.php.
+
+   ⚠️ FLEX ALL THE WAY DOWN, NOT `position: fixed`. The Forms builder pins its
+   panels with fixed offsets computed from --forms-chrome-h, which works because
+   that page has no rail. A module with the rail means every offset is
+   hand-maintained against a --rail-width that ANIMATES when the rail collapses.
+   A chain of `flex: 1; min-height: 0` costs nothing and cannot drift.
+
+   ⚠️ `min-height: 0` ON EVERY LINK IN THAT CHAIN. A flex item's default
+   `min-height: auto` refuses to shrink below its content, so one missing
+   declaration anywhere between <body> and the pane and the whole column grows
+   to fit the work instead of the work scrolling inside it — which looks
+   exactly like this stylesheet not being loaded.
+
+   ⚠️ THE MODULE'S OWN PANES ARE NOT HERE. This file takes the column as far as
+   .app-section; what a module hangs inside that — Tasks' board, its
+   sideways scroller, its sub-bar — is the module's own stylesheet, loaded
+   after this one.
+
+   Load order: dispatch-shell.css -> the module's css -> THIS.
+   ============================================================================ */
+
+/* ⚠️ BOTH SELECTORS, because the bar outlives the shell. Settings, Trash and
+   the Spaces list wear .app-bar and scroll like documents, so they never
+   carry `app` and would otherwise read these tokens as unset — which for
+   a `height` resolves to `auto` and quietly gives those pages a bar of a
+   different height from every other page in the module. */
+.app,
+.app-bar {
+    /* ⚠️ ONE HARD HEIGHT, AND ONLY THE TOP BAR HAS ONE. Whatever sub-bar a
+       module bands under it is deliberately unmeasured: Tasks' toolbar opens a
+       picker's panel as a ROW BENEATH THE CONTROLS rather than as a dropdown
+       over the work, so its height is however tall the open panel makes it. A
+       `--app-subbar-h` would be a number that is right until somebody
+       presses Filter, and the pane below simply takes whatever is left — which
+       is what the flex chain is for. */
+    --app-bar-h: 52px;
+
+    /* The air around a pane's content. On the horizontal axis it replaces
+       .app-page's `padding: 0 2rem` — which is removed below, because a
+       board that scrolls horizontally must run to the edge of the window and
+       carry the gutter on its first and last column instead. */
+    --app-pane-pad: 1.25rem;
+}
+
+/* ============================================================================
+   The geometry — one viewport, one scrolling pane. NOW AT EVERY WIDTH.
+
+   ⚠️ THIS BLOCK USED TO BE `min-width: 960px`, and the comment above still
+   explains why: `100vh` is not the visible height while iOS's URL bar is out,
+   so a phone was left with document scroll. `100dvh` is that objection's
+   answer — it IS the visible height, and it tracks the browser's chrome as it
+   collapses. The `100vh` line above each is the fallback for an engine that
+   predates it (Safari < 15.4, Chrome < 108), which lands exactly where this
+   file already was.
+
+   ⚠️ THE OTHER OBJECTION WAS THE BOTTOM NAV, and it is answered further down
+   rather than by staying on desktop: `.app-bottom-bar` is fixed and 4rem
+   tall, so on a phone the shell is `100dvh` LESS that bar and the pane's last
+   row ends where the bar begins.
+
+   What the two rules held back in `min-width: 960px` below have in common:
+   they are about the RAIL, which no phone draws.
+   ============================================================================ */
+
+/* --- The window itself ------------------------------------------------ */
+
+/* ⚠️ THE DOCUMENT STOPS SCROLLING, which is the whole change and the reason
+   everything else here is needed. `height` and not `min-height`: the point
+   is that <body> is exactly the viewport and cannot be taller.
+
+   ⚠️ AND scroll-behaviour STAYS WITH THE PANE, not here. Three scripts move
+   the reader — keep-place.js after a reload, resources/js/web/drag/helpers.ts while auto-scrolling,
+   agenda.js onto today — and each asks TasksScroller which element to
+   address rather than assuming `window`. A `window.scrollTo` against a body
+   that cannot scroll is a silent no-op, which is how a restore stops
+   working without anything in the console. */
+body.app {
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+}
+
+/* ⚠️ AND THE ROOT ELEMENT TOO, WHICH body ALONE DOES NOT COVER. `overflow`
+   on <body> stops BODY scrolling; <html> keeps its own scrollport, and
+   anything absolutely positioned that escapes body's box still lengthens
+   it. Measured on the list view: body.scrollHeight was a correct 800px
+   while documentElement.scrollHeight was 1049px and `window.scrollTo(0,300)`
+   moved the page 249px — an app shell that still scrolled, with nothing on
+   screen to show what was scrolling.
+
+   What was doing it: the activity dropdown from components
+   .header-notifications, which is `visibility: hidden` rather than
+   `display: none` and whose content is 1276px inside a 486px box it does
+   not clip. It has always been that shape; it was invisible while the whole
+   page scrolled and the header sat at the top of it. */
+html:has(body.app) {
+    height: 100%;
+    overflow: hidden;
+}
+
+/* ⚠️ THE GLOBAL HEADER GOES, the way .forms-builder-page hides it — but not
+   for the same reason and not with the same consequence. The builder is a
+   modal editor with a Close button, so it can drop the bar outright. A
+   module is a place you LIVE in, so the three things in that bar worth
+   keeping — notifications, favourites, the user menu — are re-rendered at
+   the right end of the app bar (components.app-bar). What dies is
+   80px of logo, software name and slogan, which said nothing about the work
+   and scrolled away on the first gesture anyway.
+
+   Hidden, not covered: covered leaves it in the tab order and in the
+   accessibility tree behind a workspace it is not part of. */
+body.app .header-container {
+    display: none;
+}
+
+/* --- The shell row ---------------------------------------------------- */
+
+/* The viewport lock is the work surfaces' alone. */
+body.app .app-shell {
+    height: 100vh;
+    height: 100dvh;
+}
+
+/* The reading-measure cap is a rule about prose. A kanban is not prose, and
+   the cap centred the whole work surface with dead margin either side. */
+body.app .app-shell-main {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    min-width: 0;
+    max-width: none;
+    margin: 0;
+}
+
+/* --- The column: bar, sub-bar, pane ----------------------------------- */
+
+body.app .app-page {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    /* ⚠️ min-width AND AN EXPLICIT width, AND THE SECOND ONE IS THE ONE
+       THAT WORKS. Every element from here down to the pane is a flex item
+       in a COLUMN container, where the cross axis is horizontal and
+       `align-items: stretch` is supposed to size it to the parent. It does
+       not here: measured on the board at a 1440px window, with the parent
+       .app-shell-main correctly 1202px and `min-width` computing to 0px,
+       this element still came out 2272.75px — and forcing `align-self:
+       stretch` by hand changed nothing, while `width: 100%` gave 1202px on
+       the same DOM. The board's min-content is every column laid end to
+       end, so what leaked was a 2511px document scrollWidth and a pane with
+       nothing left for its `overflow-x` to clip.
+
+       So the width is stated rather than inferred, on all four members of
+       the column. `min-width: 0` stays beside it: it is what lets the
+       declared width actually be honoured rather than floored at
+       min-content. */
+    min-width: 0;
+    width: 100%;
+    max-width: none;
+    /* ⚠️ ZERO, INCLUDING THE HORIZONTAL 2rem. The bar draws its own gutter
+       and the pane draws its own; a board that scrolls sideways has to run
+       to the window edge or the last column disappears under a margin. */
+    padding: 0;
+}
+
+/* The white card, the radius and the 2rem of padding are a DOCUMENT's
+   affordances — they say "this is a sheet on a page". The pane is the page. */
+body.app .app-section {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    min-width: 0;
+    width: 100%;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+/* --- Desktop only: both of these are about the rail ---------------------- */
+
+@media (min-width: 960px) {
+
+    /* ⚠️ EVERY PAGE IN THE MODULE, NOT JUST THE WORK SURFACES, and this one bit
+       is why. The shell ships with `padding-right: 1rem` and `gap: 1rem`, which
+       were the air around a content column sitting UNDER an 80px global header.
+       With that header gone the app bar is the top chrome, and 16px of untinted
+       shell between the rail's right edge and the bar's left edge reads as the
+       tinted rail peeking out beside it — measured on /tasks/{space}/settings:
+       rail ending at 238, bar starting at 254. The bar has to run to the rail's
+       own border, which is the seam.
+
+       `align-items: stretch` overrides app-sidebar.css's `flex-start` so the
+       two columns end together rather than leaving the rail standing 360px
+       below a short settings form. */
+    body.app-chrome .app-shell {
+        align-items: stretch;
+        padding: 0;
+        gap: 0;
+    }
+
+    /* ⚠️ `position: static`, UNDOING THE STICKY. Sticky was how a rail stayed
+       put while the DOCUMENT scrolled past it; with no document scroll it has
+       nothing to stick to, and `min-height: 100vh` on a flex item in a 100vh
+       row is what pushed the rail 84px past the fold in the first place.
+       Its own scroll container comes back here, which it could not have while
+       the page scrolled — a dozen pinned boards now scroll inside the rail
+       instead of lengthening the page.
+
+       ⚠️ `overflow-x: clip`, NOT `hidden` — the two clip identically but only
+       `hidden` also makes the axis a SCROLLABLE region, and this axis has one
+       now that the foot card can carry `.user-menu` (user-menu.css): a 292px
+       popup, absolutely positioned and always in the DOM (only `opacity`/
+       `visibility` toggle it shut), anchored `left: 0` in card mode. Collapsed,
+       the card is ~39px wide, so the shut popup's box still extends ~253px past
+       it — geometry `visibility: hidden` does not remove — and that stretched
+       this axis's scrollable width to 315px. Measured in a browser: toggling
+       the rail shut, with nothing else touched, left `aside.scrollLeft` at 78
+       afterwards (browsers scroll-anchor a shrinking scroll container against
+       its own scrollable content during the width transition), which scrolled
+       the ENTIRE rail off screen with no way back short of a reload. `clip`
+       still clips the popup exactly as `hidden` did; it just refuses to let
+       either the browser or a script scroll along an axis nothing should ever
+       scroll on. */
+    /* ⚠️ `relative`, NOT `static` — app-sidebar.css's own `.app-sidebar` rule
+       now carries `position: relative; z-index: 30;` so the sidebar's own
+       stacking context (and the identity card's dropdown inside it) clears
+       page content that happens to have one of its own. `static` here would
+       silently win the specificity fight (`body.app .app-sidebar` beats a
+       bare `.app-sidebar`) and put the whole sidebar back at square one on
+       every work surface — see that rule's own note for the measured defect
+       this caused. `overflow-y`/`overflow-x` below need no particular
+       position value; `relative` costs nothing else here, since neither
+       offset (`top`/`left`/etc.) is set. */
+    body.app .app-sidebar {
+        position: relative;
+        min-height: 0;
+        height: 100vh;
+        height: 100dvh;
+        /* ⚠️ `clip`, NOT `auto` — THE SCROLL MOVED ONE LEVEL IN, to the nav
+           list below, so the foot group (Trash/System plus the identity card)
+           stays on screen however many boards are pinned. An `auto` here as
+           well would be a second scroller wrapping the first: the aside can
+           no longer overflow — the sticky column is exactly its height and
+           the list inside it shrinks — so this only forbids the axis rather
+           than clipping anything. */
+        overflow-y: clip;
+        overflow-x: clip;
+    }
+
+    /* ⚠️ THE ONE SCROLLER IN THE RAIL, AND IT IS THE NAV LIST ITSELF RATHER
+       THAN A WRAPPER. `> ` is what keeps the foot list out of it: that one
+       carries `.app-sidebar-menu` too, but it lives inside
+       `.app-sidebar-foot-group`, so a child combinator picks the main list
+       and nothing else. `min-height: 0` is the half that actually lets it
+       shrink — a flex item's default `min-height: auto` is its content, so
+       without it the list pushes the foot group off the bottom exactly as
+       before.
+
+       ⚠️ TWO SELECTORS BECAUSE TWO RAILS RENDER INTO THIS BOX. The web rail
+       is `@piju/ui` now, so it has no classes to match: its list is
+       `[data-rail-menu]`, one level further in behind `[data-rail-root]`.
+       The `.app-sidebar-menu` arm is NOT dead — `apps/desktop` still draws
+       its own rail inside the same `.app-sidebar-sticky` wrapper and matches
+       only that arm until it mounts the shared component. Deleting either
+       arm clips the foot group (Trash, System and the identity card) off the
+       bottom of an `overflow-y: clip` aside for anyone with enough pins.
+
+       ⚠️ AND THE OLD "NO overflow IN THE RAIL" WARNINGS DO NOT REACH HERE.
+       They were written when UIkit positioned the More and lens dropdowns and
+       measured the room against the nearest scrolling ancestor; `Flyout.tsx`
+       portals both to <body> at `position: fixed` now, and the account menu
+       is in the foot group, outside this box entirely. */
+    body.app .app-sidebar-sticky > .app-sidebar-menu,
+    body.app .app-sidebar-sticky > [data-rail-root] > [data-rail-menu] {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        /* Same reasoning as the aside's own clip above: `hidden` would make
+           this axis a scrollable region for a row that only ever overflows
+           while the rail is mid-transition. */
+        overflow-x: clip;
+        overscroll-behavior: contain;
+    }
+
+    /* ⚠️ THE ONE EXCEPTION TO THE CLIP ABOVE, AND IT HAS TO BE AN EXCEPTION
+       RATHER THAN A CHANGE TO THE RULE ITSELF — the clip's own job (stopping
+       the CLOSED popup's residual 315px-wide box from becoming a scroll-anchor
+       trap, see that rule's note) is still real and still needed every other
+       moment. `:has()` scopes the relief to exactly the moment the popup is
+       genuinely OPEN and needs to be seen past the 56px collapsed rail's own
+       edge — `.open` is the same class `UserMenu.tsx`'s own outside-click and
+       Escape handling already keys off. `overflow: visible` on BOTH axes,
+       not `overflow-x: visible` alone: a mismatched visible/auto pair is
+       computed as auto/auto by spec (CSS2.1 §11.1.1), which would have
+       silently clipped X anyway. The vertical scroll this trades away for
+       that one moment is not a loss the reader notices — nobody scrolls the
+       rail's own nav list while reading their own account menu. */
+    body.app .app-sidebar:has(.user-menu-dropdown.is-card.open) {
+        overflow: visible;
+    }
+
+    /* ⚠️ AND THE STICKY BOX INSIDE IT GOES WITH IT. The rail's contents live in
+       `.app-sidebar-sticky` (app-sidebar.css) so they can stay put while
+       a DOCUMENT page scrolls past. Here the aside is the scroller, so a sticky
+       child would pin against the aside's own scrollport — the rail's items
+       would refuse to scroll inside their own rail. `min-height: 100%` and not
+       `100vh`: the aside is the window's height less nothing, and 100vh inside
+       it would be a viewport tall PLUS the wrapper's own padding, which is a
+       scrollbar on a rail that fits. */
+    body.app .app-sidebar-sticky {
+        position: static;
+        /* ⚠️ `height`, NOT `min-height`, AND THE 100vh MINIMUM HAS TO GO WITH
+           IT. The nav list above scrolls inside this column, which needs the
+           column to have a definite size to take its share of — a minimum
+           lets the column grow with its content instead, and the list never
+           learns it has to shrink. `min-height: 0` is not tidiness either:
+           `.app-sidebar-sticky`'s own `min-height: 100vh` (app-sidebar.css)
+           out-lives a `height` that does not mention it, and a minimum beats
+           a height. Measured on `/` at 1280x700 with a banner on the page —
+           the aside is 642px there, the column stayed 700, and the identity
+           card hung 42px below the fold with nothing to scroll it back. */
+        min-height: 0;
+        height: 100%;
+    }
+}
+
+/* --- Phones: the bottom bar is chrome, not content ------------------------ */
+
+@media (max-width: 959px) {
+
+    /* ⚠️ THE SHELL STOPS ABOVE THE BAR rather than reserving room inside
+       itself. app-sidebar.css pads the shell by the bar's height for the
+       pages that still scroll like documents — that is the right answer there,
+       where the bar overlays the end of a long page. Here nothing scrolls
+       behind it: the pane is the only scroller and its last row has to be
+       reachable, so the bar gets its own band of the window and the shell gets
+       the rest.
+
+       `--app-bottom-bar-h` is declared on :root in app-sidebar.css,
+       safe-area inset included — one definition of how tall it is, reachable
+       from outside the shell too (the Tasks menu sheet is appended to <body>
+       and lifts itself above the same bar). */
+    body.app .app-shell {
+        display: flex;
+        flex-direction: column;
+        /* ⚠️ `stretch`, AND IT IS NOT DECORATION. app-sidebar.css declares
+           `align-items: flex-start` on the shell for the row it is on desktop,
+           and the override that turns it to `stretch` lives in a
+           `min-width: 960px` block. Turning the shell back into a flex
+           container here without saying so left the content column at
+           flex-start — which on a cross axis means shrink-to-fit, and what it
+           fitted was the board's min-content: measured at 375px, the column
+           came out 679px wide and the document scrolled 617px sideways under a
+           375px window. */
+        align-items: stretch;
+        height: calc(100vh - var(--app-bottom-bar-h));
+        height: calc(100dvh - var(--app-bottom-bar-h));
+        padding-bottom: 0;
+    }
+
+    /* The shell is a COLUMN here and a row on desktop, so the content column
+       takes the leftover height rather than a stated one. */
+    body.app .app-shell-main {
+        flex: 1 1 auto;
+        height: auto;
+        min-height: 0;
+    }
+}
+
+
+/* ============================================================================
+   Text does not highlight, because this is not prose.
+
+   Drag a card across a board and the browser painted every label it passed
+   blue; double-click a chip and you selected the word inside it. That is a
+   DOCUMENT's default, and on a work surface it is noise — an application's
+   chrome does not highlight.
+
+   ⚠️ SO IT IS A BLANKET WITH AN EXEMPTION LIST, not a per-component rule. The
+   list below is the part worth reading: everything a reader has a real reason
+   to select stays selectable, and the blanket catches the rest — including
+   every component nobody has written yet.
+
+   ⚠️ AND THE PREFIX IS NOT OPTIONAL. Safari still ships `user-select` behind
+   `-webkit-` (17.x), so the unprefixed property alone leaves Safari selecting
+   the whole board.
+
+   ⚠️ `body.app-chrome` — the eight modules wearing the rail shell, work
+   surfaces and their document pages alike. Members, Accounting, the donor
+   portal and every public page are untouched and select as they always did.
+   ============================================================================ */
+
+body.app-chrome {
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+/* ⚠️ THE FIELDS ARE FIRST BECAUSE THEY ARE NOT NEGOTIABLE. A `user-select:
+   none` inherited into an <input> takes double-click-to-select-a-word and
+   drag-to-select away from typing, which is not a styling choice, it is a
+   broken field.
+
+   `.uk-table` is the app's data table and `.dataTable` is what DataTables adds
+   to one: a contacts list, a subscriber list, an invoice table. People copy
+   addresses and ids out of those constantly. `.tasks-table` is deliberately NOT
+   here — it looks like a table and behaves like a board, dragged and dropped
+   row by row.
+
+   `.tasks-markdown` is rendered prose — a note, a task description. Prose is
+   for reading and quoting.
+
+   `[data-selectable]` is the escape hatch: a surface that needs selection back
+   says so on itself rather than adding a line here. */
+body.app-chrome :is(
+    input,
+    textarea,
+    select,
+    option,
+    [contenteditable=""],
+    [contenteditable="true"],
+    .uk-table,
+    table.dataTable,
+    .tasks-markdown,
+    code,
+    pre,
+    [data-selectable]
+) {
+    -webkit-user-select: text;
+    user-select: text;
+}
+
+/* ============================================================================
+   Touch behaves like an application's, not a document's.
+
+   Three separate defaults, all of them a browser being helpful to a PAGE:
+
+   1. iOS raises its own callout on a long press — Copy, Look Up, Share, Open in
+      New Tab. It is the touch counterpart of the right-click menu that
+      app-context-menu.js already takes away, and WITHOUT THIS RULE that whole
+      pass is desktop-only: iOS Safari barely fires `contextmenu` at all, so
+      the JS never gets asked.
+
+   2. Android paints a grey box over whatever was tapped, and both engines wait
+      ~300ms after a tap in case a second one arrives meaning "zoom".
+
+   3. A drag that starts at the top of a board pulls the page down and reloads
+      it; a drawer scrolled to its end hands the rest of the gesture to the page
+      underneath.
+
+   ⚠️ THE EXEMPTIONS ARE THE SAME ONES app-context-menu.js KEEPS, deliberately:
+   fields, editors, links, images and `data-native-menu`. The two files describe
+   one behaviour through two mechanisms — a long press on a link should offer
+   Open in New Tab whichever engine the reader is holding.
+   ============================================================================ */
+
+body.app-chrome {
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+    /* ⚠️ `-y` ONLY. `overscroll-behavior: none` would take the horizontal axis
+       with it, and on macOS that axis is the two-finger swipe back — a
+       navigation gesture, not an overscroll effect. */
+    overscroll-behavior-y: none;
+}
+
+body.app-chrome :is(
+    input,
+    textarea,
+    select,
+    [contenteditable=""],
+    [contenteditable="true"],
+    a[href],
+    img,
+    [data-native-menu]
+) {
+    -webkit-touch-callout: default;
+}
+
+/* ⚠️ NAMED TYPES, NOT A BLANKET, because `touch-action` does not inherit and a
+   blanket would have to be written per element anyway — and because Tasks
+   declares `touch-action: none` on its five drag grips, which is what says "a
+   finger here drags rather than scrolls". Every grip is a <span>; nothing in
+   this list can reach one. */
+body.app-chrome :is(a, button, [role="button"], label, summary, .uk-button) {
+    touch-action: manipulation;
+}
+
+/* ⚠️ THE `overscroll-behavior` THAT USED TO BE HERE MOVED ONE LEVEL IN, onto
+   `body.app .app-sidebar-sticky > .app-sidebar-menu` above, with the scroll
+   itself: the aside is `overflow: clip` now so the foot group cannot scroll
+   away, and a containment rule on a box that never scrolls contains nothing.
+   Reaching the end of a dozen pinned boards still must not scroll the page
+   the rail sits on — it is the list that answers that now. */
+
+/* ============================================================================
+   The app bar itself — at every width, on every page in the module.
+
+   ⚠️ OUTSIDE THE `min-width: 960px` QUERY ABOVE, and that is the split this
+   whole file turns on: the GEOMETRY (one viewport, no document scroll) is
+   desktop-only, the BAR is not. A phone gets the bar because hiding the global
+   header is what would otherwise take the user menu and the notification
+   badges off the page entirely.
+   ============================================================================ */
+
+.app-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    height: var(--app-bar-h);
+    /* `flex: none` in the app shell's column, so the pane below it takes the
+       rest. Inert on the pages that still scroll like documents. */
+    flex: 0 0 auto;
+    padding: 0 var(--app-pane-pad);
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    font-family: var(--font-sans);
+    color: var(--ink);
+}
+
+/* ⚠️ THE BAR GROWS FOR ITS NAV GROUP. `--app-bar-h` is the height of one row
+   and stays the floor; on the settings screens the module's tab strip is a
+   second full-width row inside the same bar, so the fixed height becomes a
+   minimum. `chrome/AppBar.tsx` measures the bar rather than assuming it now
+   (round 6, 2026-09-18, deleted `chrome-height.js`, which did this before),
+   so the drawer's offset follows this without being told. */
+.app-bar:has(.app-subnav) {
+    height: auto;
+    min-height: var(--app-bar-h);
+    flex-wrap: wrap;
+    padding-bottom: 0;
+}
+
+/* ⚠️ THE FIRST ROW STAYS 52px WHEN THE BAR GROWS A SECOND ONE. `height: auto`
+   above lets the row collapse to its tallest item — measured on Newsletter's
+   Subscribers screen, 37px against the 53px of every page without a nav group,
+   which put the page's title at y=9 there and y=16 everywhere else. The same
+   heading sitting seven pixels higher on the pages that happen to have tabs is
+   exactly the kind of difference you see without being able to name it.
+
+   On a phone the bar wraps into three or four rows by design, and a 52px floor
+   under each of them would make it half the screen — so this is desktop only,
+   stated inside the media query below rather than here. */
+@media (min-width: 960px) {
+    .app-bar:has(.app-subnav) .app-bar-lead,
+    .app-bar:has(.app-subnav) .app-bar-actions,
+    .app-bar:has(.app-subnav) .app-bar-global {
+        min-height: var(--app-bar-h);
+    }
+}
+
+/* A whole line of its own, under everything else in the bar. */
+.app-bar-nav {
+    flex: 1 1 100%;
+    order: 9;
+    min-width: 0;
+}
+
+/* Empty on every page but Settings, and an empty flex item still takes the
+   row's gap. `:empty` is exact here: the include emits nothing at all. */
+.app-bar-nav:not(:has(.app-subnav)) { display: none; }
+
+/* ⚠️ THE STRIP LOSES ITS OWN TOP CHROME. Standing alone above the bar it drew
+   its own background and bottom border; inside the bar those are the bar's, and
+   drawing them again is two rules 40px apart. */
+.app-bar-nav .app-subnav {
+    background: none;
+    border: 0;
+    margin: 0;
+    /* ⚠️ AND ITS OWN GUTTER GOES. app-nav.css pads the strip 2rem, from when
+       it was a full-width band under a 2rem-padded page; inside the bar the bar
+       supplies that gutter already, so the tabs sat 48px right of the page's
+       own name — the title, the content below and the tabs starting at three
+       different x. The 16px the first tab keeps is its own padding, which is
+       what makes it a tab rather than a word. */
+    padding-inline: 0;
+}
+
+.app-bar * { box-sizing: border-box; }
+.app-bar a,
+.app-bar a:hover { text-decoration: none; }
+
+/* ⚠️ `min-width: 0` ON THE LEAD, or a long board name refuses to shrink and
+   pushes the global menus off the right edge of the window instead of
+   ellipsing. A flex item's default `min-width: auto` is the content's width. */
+/* ⚠️ `display: contents` SO A REACT SCREEN'S MASTHEAD IS A FLEX ITEM AND ITS
+   ANCHOR IS NOT. `<x-app-bar :page-slots>` emits an empty `<span>` for the page
+   half to portal into; left as an ordinary box, THAT becomes the flex child of
+   `.app-bar-lead` and the title and the chips stack inside it — one line became
+   two, which is most of what the masthead was redesigned to stop.
+
+   The anchor exists to mark a position in the DOM, not to be a box. */
+[data-app-bar-page] {
+    display: contents;
+}
+
+.app-bar-lead {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+/* ⚠️ THE MODULE'S NAME READS AS A BREADCRUMB, NOT A HEADING. It is muted,
+   lighter and the same size as the chips, so the page's own name is still the
+   thing the eye lands on — the module is context, and context that competes
+   with the page title is just two titles.
+
+   ⚠️ `flex: 0 0 auto` AND `white-space: nowrap`: the page's name truncates
+   before this does. Losing which module you are in is a worse loss than losing
+   the tail of a long campaign name. */
+.app-bar-name {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    flex: 0 0 auto;
+    font-size: .82rem;
+    font-weight: 600;
+    color: var(--muted);
+    white-space: nowrap;
+    border-radius: 6px;
+    padding: 0 .2rem;
+    margin-left: -.2rem;
+    transition: color .12s ease, background .12s ease;
+}
+
+a.app-bar-name:hover {
+    background: var(--surface-2);
+    color: var(--ink);
+}
+
+.app-bar-name i { font-size: .9em; opacity: .8; }
+
+/* The separator between the module and the page. `aria-hidden`, because a
+   screen reader gets the link and then the <h1> and needs no punctuation. */
+.app-bar-crumb {
+    flex: 0 0 auto;
+    color: var(--faint);
+    font-size: .82rem;
+    opacity: .7;
+    margin: 0 -.15rem;
+}
+
+/* ⚠️ THE WORKSPACE'S MARK IS THE PHONE'S ALONE. Above 960px the rail draws
+   it at its own head; drawing it here as well would be the same logo twice,
+   40px apart. Below, there is no rail. */
+.app-bar-org { display: none; }
+
+/* The rail's collapse toggle (AppBar.tsx), first in the lead the way petlaw.it
+   has it. Below 960px there is no rail to collapse. The button is a <button>,
+   so it drops the UA border and background `.app-bar-icon` never needed on an <a>. */
+.app-bar-rail-toggle {
+    flex-shrink: 0;
+    margin-left: -.5rem;
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+}
+
+@media (max-width: 959px) {
+    /* Two classes: `.app-bar-icon`'s `display: flex` comes later in the file. */
+    .app-bar .app-bar-rail-toggle { display: none; }
+}
+
+/* --- The name ------------------------------------------------------------ */
+
+/* ⚠️ AN <h1> THAT DOES NOT LOOK LIKE ONE, on purpose. It is still the page's
+   heading for a screen reader and for the document outline; what it is not any
+   more is a display-serif banner. The masthead ran this at
+   `clamp(1.75rem, 2.6vw, 2.4rem)` in Fraunces — right for a dashboard you read,
+   wrong for a surface you work on, where the name is a label on the thing in
+   front of you rather than the reason you are here. */
+.app-bar-title {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    font-weight: 650;
+    line-height: 1.2;
+    color: var(--ink);
+    letter-spacing: -.005em;
+    /* The identity unit inside is `display: inline-flex`; this keeps the icon
+       button and the name box on one line with the chips. */
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+    /* ⚠️ IT DOES NOT SHRINK, AND THAT IS THE WHOLE ORDER OF PRECEDENCE IN THIS
+       BAR. The name is what the page IS; the chips beside it are what is true
+       about it. Left to the default `flex-shrink: 1` they compete as equals and
+       the widest wins — measured, a 406px chip row squeezed "Demo space" into a
+       61px box holding 97px of text, so the board's own name was the one thing
+       on the bar that was clipped. Everything that gives way is in the chip
+       row, and the note at the end of it gives way first. */
+    flex: 0 0 auto;
+    min-width: 0;
+}
+
+/* A HEADING THAT IS ALSO THE WAY OUT. Tasks' one-task page names the BOARD up
+   here — the task's own name is the field in the panel below, and printing it
+   twice is what this replaced — so the heading is a link back to that board,
+   and on a page reached from an email it is the only route off it.
+
+   ⚠️ NOT `.app-bar-link`. That one is scoped to `.app-bar-chips`,
+   where this link used to live; inside the heading the selector does not match
+   and the link renders as default browser blue with an underline, in a bar
+   where every other colour is deliberate. */
+.app-bar-title-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    min-width: 0;
+    color: inherit;
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+}
+
+.app-bar-title-link:hover {
+    color: var(--ink);
+    border-bottom-color: var(--line-strong);
+}
+
+.app-bar-title-link:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 3px;
+}
+
+/* The board's own icon, quieter than its name: it identifies, it is not the
+   thing being read. */
+.app-bar-title-link > i {
+    flex: 0 0 auto;
+    font-size: .85em;
+    color: var(--muted);
+}
+
+/* ⚠️ THE NAME ELLIPSES, THE ICON DOES NOT. The heading does not shrink against
+   the chips (see above), but a 40-character board name on a 375px phone still
+   has to end somewhere, and it must not be the icon that goes. */
+.app-bar-title-link > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* --- Back --- */
+
+.app-bar-back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    flex: 0 0 auto;
+    border-radius: 8px;
+    color: var(--muted);
+    transition: background .12s ease, color .12s ease;
+}
+
+.app-bar-back:hover {
+    background: var(--surface-2);
+    color: var(--ink);
+}
+
+/* ⚠️ 28px IS THE CHIP, NOT THE TARGET. This is a square with a background on
+   hover, so the breadcrumb's padding trick would draw a 40px chip round a 16px
+   glyph — it grows a hit area instead, which paints nothing and leaves the chip
+   the size it was designed at.
+
+   ⚠️ HEIGHT ONLY, the rule every sheet in this application now follows for a
+   coarse pointer: the crumb sits immediately to its right and a wider pad would
+   take presses meant for it. The bar's rows are 40px and this is centred in
+   one, so the pad tiles inside its own row and reaches neither neighbour. */
+@media (pointer: coarse) {
+    .app-bar-back { position: relative; }
+
+    .app-bar-back::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 0;
+        right: 0;
+        height: 40px;
+        transform: translateY(-50%);
+    }
+}
+
+/* --- The chips ------------------------------------------------------------ */
+
+/* The masthead's dateline, moved onto the title's line. Same facts, same order,
+   same rule about separators: each one takes the dot BEFORE it, never the one
+   after, or dropping a fact leaves "Spaces · · 11 tasks". */
+.app-bar-chips {
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+    /* The one flexible thing in the lead: it absorbs whatever is left after the
+       name, and hands that on to the note at its end. */
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    font-size: .78rem;
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+/* Every fact except the note is as wide as it is; the row narrows by dropping
+   whole facts at the breakpoints below, not by squeezing them. */
+.app-bar-chips > * { flex: 0 0 auto; }
+
+/* ⚠️ THE NOTE IS THE ONE THING THAT TRUNCATES, and it is the only thing on the
+   bar that should: it is prose, and a board's description is written to be
+   read at a glance or hovered for the rest. `title` carries the full text —
+   see the chips slot in tasks/space.blade.php.
+
+   A button where the reader may edit, a span where they may not, styled as one
+   thing: pressing it opens the same panel the board's icon does, which is where
+   the field lives now. */
+.app-bar-note {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 46ch;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: var(--faint);
+    text-align: left;
+}
+
+button.app-bar-note {
+    cursor: pointer;
+    border-radius: 6px;
+    padding: 0 .25rem;
+    margin-left: -.25rem;
+}
+
+button.app-bar-note:hover {
+    background: var(--surface-2);
+    color: var(--muted);
+}
+
+/* ⚠️ THE SEPARATOR ON EITHER SIDE FOLLOWS THE NOTE INTO AND OUT OF HIDING, and
+   which side it is on is the module's call. Tasks ends its chip row with the
+   board's description, so the dot that pairs with it is the one BEFORE and
+   carries `.app-bar-note-dot`. Newsletter opens with the page's subtitle
+   instead — its own reading order, kept — so there the note's separator is the
+   plain `.dot` AFTER it. Both are dropped with the note; neither leaves a
+   stranded "· 5 campaigns" or "Owner · · 14 tasks".
+
+   ⚠️ THE SEPARATOR FOLLOWS THE NOTE INTO AND OUT OF HIDING. A manager's note
+   is rendered on every board and carries `hidden` until there is something in
+   it — space-identity.js toggles that attribute as the panel saves — so the dot
+   before it has to answer to the same state or an empty board reads
+   "Owner · · 14 tasks". It cannot carry `hidden` itself: the script writes only
+   to the node holding `data-identity-intro`. */
+.app-bar-note-dot:has(+ .app-bar-note[hidden]),
+.app-bar-note[hidden] + .dot { display: none; }
+
+/* ⚠️ THE SAME RULE FOR A CHIP THAT COUNTS SOMETHING, and it needs its own
+   selector because the separator is BEFORE this one rather than after. Tasks'
+   Overview draws "1 Today" at nothing so that a script can bring it back when a
+   task due today is reopened — a chip that was never rendered is one nothing
+   can restore — and without this the bar reads "10 Overdue ·" with a stranded
+   dot on every page where nothing is due today. */
+.app-bar-chips .dot:has(+ [data-urgency-chip][hidden]) { display: none; }
+
+.app-bar-chips .dot {
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: var(--line-strong);
+    flex: 0 0 auto;
+}
+
+.app-bar-chips i { font-size: .72em; }
+
+/* ⚠️ A CHIP THAT IS A LINK, and until the task page there was not one. Every
+   other fact on this row is text — an audience, a role, a count — so a bare
+   `<a>` in here inherited the document's link colour and read as the one loud
+   thing in a muted row. It is the same fact as its neighbours (which board this
+   is) that happens to be reachable, so it wears the row's colour and says so on
+   hover instead. */
+.app-bar-chips a.app-bar-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    color: inherit;
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+}
+
+.app-bar-chips a.app-bar-link:hover {
+    color: var(--ink);
+    border-bottom-color: var(--line-strong);
+}
+
+.app-bar-chips a.app-bar-link.is-late { color: var(--brick); }
+.app-bar-chips .is-clear { color: var(--forest-ink); font-weight: 600; }
+
+.app-bar-chips a.app-bar-link:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 3px;
+}
+
+/* --- Actions, and the seam before the application's own menus ------------- */
+
+.app-bar-actions {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+    flex: 0 0 auto;
+}
+
+/* ⚠️ A UIkit BUTTON IS RESIZED HERE, and it is the one control this bar has to
+   argue with. `.uk-button` is 40px tall with 30px of horizontal padding and
+   UPPERCASE text — a page button, sized for a form, and three of them on the
+   Fundraising campaigns bar came to 480px. Measured there, the page's own
+   subtitle was squeezed from its 200px to 65px: the bar's own facts gave way to
+   make room for chrome that was simply drawn too big for it.
+
+   The modules built on the Dispatch shell pass `.nl-btn`, which is already this
+   size, so nothing below changes them. What is stated here is the bar's rule
+   rather than any one module's: a control ON the bar is bar-sized, whichever
+   button vocabulary the page happens to speak.
+
+   ⚠️ HEIGHT AND line-height TOGETHER. UIkit sets `line-height: 38px` to centre
+   the label in its own 40px box; leaving that behind a shorter height pushes
+   the text out of the button rather than resizing it. */
+.app-bar-actions .uk-button {
+    height: 32px;
+    line-height: 30px;
+    padding: 0 .8rem;
+    font-size: .8rem;
+    text-transform: none;
+    letter-spacing: .01em;
+}
+
+.app-bar-actions .uk-button-small {
+    height: 28px;
+    line-height: 26px;
+    padding: 0 .6rem;
+}
+
+/* ⚠️ THE SAME FOR A FIELD ON THE BAR, and the `:not()`s are not decoration:
+   UIkit sizes these as `.uk-select:not([multiple]):not([size])`, which is three
+   compound parts to a bare `.app-bar-actions .uk-select`'s two — so the
+   short version loses the tie and the year picker stands 40px tall beside two
+   32px buttons. Matching the shape wins it. */
+.app-bar-actions .uk-select:not([multiple]):not([size]),
+.app-bar-actions .uk-input:not([type="radio"]):not([type="checkbox"]) {
+    height: 32px;
+    font-size: .8rem;
+}
+
+/* ⚠️ THE OVERFLOW IS A MARK, NOT A BUTTON. Everything past the page's second
+   control lives behind it (components/app-bar-more.blade.php), so it sits
+   between the page's own actions and the rule before the application's menus —
+   and it has to read as belonging to the left side. Drawn as a bordered button
+   it would be a third equal control, which is the thing it exists to prevent. */
+.app-bar-more-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+    transition: background .12s ease, color .12s ease;
+}
+
+.app-bar-more-btn:hover,
+.app-bar-more-btn[aria-expanded="true"] {
+    background: var(--surface-2);
+    color: var(--ink);
+}
+
+/* A menu item in the overflow is a row, not a paragraph: the glyph column keeps
+   the labels aligned whether or not every item has one. */
+.app-bar-more + .uk-dropdown .uk-dropdown-nav > li > a,
+.app-bar-more .uk-dropdown-nav > li > a,
+.app-bar-more .uk-dropdown-nav > li > button {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    width: 100%;
+    padding: .3rem 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.app-bar-more .uk-dropdown-nav > li > a > i,
+.app-bar-more .uk-dropdown-nav > li > button > i {
+    width: 1em;
+    text-align: center;
+    opacity: .75;
+}
+
+/* ⚠️ THE RULE IS LOAD-BEARING, not trim. Left of it, every control acts on THIS
+   board — add a task, who can see it, pin it, its settings. Right of it is the
+   application: your notifications, your favourites, you. Stacked 80px apart in
+   two separate bars that distinction drew itself; on one 52px line it has to be
+   drawn. */
+.app-bar-global {
+    display: flex;
+    align-items: center;
+    gap: .25rem;
+    flex: 0 0 auto;
+    padding-left: .7rem;
+    margin-left: .3rem;
+    border-left: 1px solid var(--line);
+}
+
+/* An icon in the application's half (Activity) — the avatar button's own box
+   (user-menu.css), so the two read as one row of controls. */
+.app-bar-icon {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    font-size: 1.0625rem;
+    color: var(--ink-soft);
+    text-decoration: none;
+    transition: background-color .15s ease, color .15s ease;
+}
+
+.app-bar-icon:hover,
+.app-bar-icon.is-current {
+    background: var(--accent-tint);
+    color: var(--accent-deep);
+}
+
+.app-bar-icon-badge {
+    position: absolute;
+    top: 3px;
+    right: 1px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 8px;
+    background: var(--accent);
+    color: var(--on-accent);
+    /* ⚠️ PX, DELIBERATELY (adversarial review, "text size" policy) — a
+       fixed 16px badge, same rule as `.user-menu-button .user-avatar`
+       (`user-menu.css`): the box does not grow with the reader's text-size
+       setting, so its digit must not either. */
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 16px;
+    text-align: center;
+}
+
+/* --- Narrowing ------------------------------------------------------------ */
+
+/* Facts about the board go before the board's name does, one band at a time,
+   longest and least load-bearing first. The name and the count are the last two
+   standing, and the name never goes.
+
+   ⚠️ THE NOTE GOES FIRST, AND EARLY. It is the only chip that truncates, and a
+   truncated one stops being worth its width fast: measured at 1280px with the
+   rail out, 200px of description was being shown in 43px of box — "Scra…",
+   which is not a note, it is noise where a note used to be. Below this it is
+   not drawn at all and the board's icon still opens the panel holding it. */
+@media (max-width: 1400px) {
+    .app-bar-note,
+    .app-bar-note-dot,
+    .app-bar-note + .dot { display: none; }
+}
+
+/* Who may see this board, and what the reader's role on it is. Worth a line on
+   a laptop and worth none of an 812px phone.
+
+   ⚠️ Each fact takes the dot BEFORE it, never the one after — the markup pairs
+   them that way, so hiding `.app-bar-aside` takes its own separator with
+   it and never leaves "· · 11 tasks". */
+@media (max-width: 1180px) {
+    .app-bar-chips .app-bar-aside { display: none; }
+}
+
+/* ⚠️ THE CHIPS STAY ON A PHONE, and they used to be dropped here. That was
+   right when they were provenance — "14 Tasks · 5 CRM tasks" is a breakdown by
+   plumbing and no loss at 375px. They are urgency now, and "10 overdue" is the
+   single most useful thing on the screen for somebody checking their phone.
+
+   Everything long is already gone by this width: the note at 1400 and the
+   audience and role at 1180. What is left is two counts. */
+@media (max-width: 720px) {
+    .app-bar { padding: 0 .75rem; }
+}
+
+/* ============================================================================
+   The bar on the pages that still scroll like documents.
+
+   Settings, Trash, Search and the Spaces list are forms and lists. They wear
+   the bar — the module has one top chrome, not two — and none of the geometry
+   above: no 100vh, no pane, and they keep the footer.
+
+   ⚠️ WHICH LEAVES THE BAR AS A BLOCK IN A PADDED COLUMN, and it looked like
+   one: inset 2rem from the content edge, scrolling away with the page, reading
+   as a card rather than as chrome. These two rules are what make it read the
+   same on both kinds of page.
+   ============================================================================ */
+
+@media (min-width: 960px) {
+    body.app-chrome:not(.app) .app-bar {
+        /* It is chrome, so it stays. Nothing above it on these pages any more —
+           the global header is gone app-wide — so 0 is the whole offset. */
+        position: sticky;
+        top: 0;
+        /* Over the content it holds still while, and over UIkit's own low
+           layers; under the drawer and the modals, which are 1000+. */
+        z-index: 20;
+
+        /* ⚠️ NEGATIVE MARGINS RATHER THAN UNPADDING .app-page. That padding
+           is what every settings form below is laid out against; taking it away
+           for the bar's sake would move all of them. This cancels it for one
+           element so the bar's BOX runs to the rail's border, then gives the
+           identical 2rem back as padding so the bar's TEXT sits on the same
+           left edge as the content under it.
+
+           ⚠️ EXACTLY 2rem, NOT `calc(--app-pane-pad + 2rem)`. That was the
+           work surfaces' 20px gutter added on top, and it put the bar's title
+           at 290px while the settings form and the module sub-nav both started
+           at 270 — the one element on the page that did not line up with
+           anything. The work surfaces keep their own gutter because there is no
+           page padding there to agree with.
+
+           ⚠️ AND THE READING COLUMN IS FOLLOWED WHERE THERE IS ONE. `.nl-shell`
+           and `.tasks-shell` cap the page at 1180px and CENTRE it, so past a
+           window of about 1620px the content starts drifting right while the
+           bar's title stays where the padding put it — measured at 1700px, the
+           title at 175 and the first card at 288, 113px apart, on every
+           Dispatch page in every module. That is the misalignment you see
+           without being able to name it.
+
+           The max() is what keeps the narrow case exactly as it was: below the
+           cap the second term is zero and this is `2rem` again. The .25rem is
+           .nl-shell's own inner padding, so the bar's text lands on the card's
+           edge rather than on the column's.
+
+           ⚠️ 1188px, NOT 1180. The column's `max-width: 1180px` is a CONTENT
+           box and it carries .25rem of padding either side, so the box the
+           browser centres is 1188 wide — measured, not derived. And `100%`
+           here is .app-page's content box, which already excludes its own
+           2rem, so subtracting that again put the title 31px short. */
+        margin: 0 -2rem 1.25rem;
+        padding-inline: calc(2rem + .25rem + max(0px, (100% - 1188px) / 2));
+    }
+
+    /* ⚠️ AND THE BAND ITSELF RUNS TO THE EDGE OF THE WINDOW. Two caps outside
+       every module hold the content column in: `.app-shell-main` at
+       `calc(1640px - var(--rail-width) - 2rem)` — 1370px — with `margin: 0
+       auto` (app-sidebar.css), and `.app-page` at 1400px
+       (app-nav.css). The bar is inside both, so past about 1640px it
+       stopped where the column did: measured on /newsletter/subscribers at a
+       2000px window, the white band ran 434 -> 1804 with 196px of bare paper
+       beside it, and the wider the display the more of it. Below the cap
+       nothing binds and this changes nothing.
+
+       ⚠️ THE READING COLUMN IS UNAFFECTED, which is what makes this safe to
+       state once for every module rather than per module. `.nl-shell` and
+       `.tasks-shell` are still 1180px and still centred — inside a wider
+       parent now — and the rule above follows them there, so the title, the
+       sub-nav and the actions keep landing on the column's own edges while the
+       band behind them spans the window.
+
+       ⚠️ `body.app-chrome`, NOT `body`: a page outside a module renders the
+       same shell and keeps its cap.
+
+       ⚠️ EIGHT MODULES ALREADY SAID THIS THEMSELVES — advance-expenses,
+       fundraising, meetpoll, newsletter, projects, tasks, ticketing and voting
+       each carry a copy scoped to their own body class, several of them also
+       flattening the `padding-inline` above because they have no reading
+       column. Those copies are now dead weight rather than a second opinion;
+       the `padding-inline` half of each still does its job. Deleting the
+       redundant half is a separate change with its own blast radius. */
+    body.app-chrome .app-shell-main,
+    body.app-chrome .app-page {
+        max-width: none;
+        margin-inline: 0;
+    }
+}
+
+/* ============================================================================
+   The bar on a phone.
+
+   ⚠️ IT HAS TO WRAP, and measured at 375px it is not close: the tail alone
+   wants 429px — the board's own actions (99px of quick add, a 59px face pile,
+   two 32px icon buttons) plus 176px of notifications, favourites and user menu
+   — inside a 343px bar. One line crushed the LEAD to zero, so the board's name
+   was the thing that disappeared, and the tail ran 98px past the right edge of
+   the window.
+
+   ⚠️ AND THE GLOBALS CANNOT SIMPLY BE DROPPED HERE, which is what makes this a
+   layout problem rather than a hiding problem. The global header is suppressed
+   on every page of a module wearing this bar — the layout passes
+   `hideHeader => true` — so these three ARE the only way to reach a
+   notification or sign out on a phone.
+
+   So: two lines, which is what the masthead it replaced did at this width.
+   ============================================================================ */
+
+@media (max-width: 959px) {
+    .app-bar {
+        flex-wrap: wrap;
+        height: auto;
+        min-height: var(--app-bar-h);
+        /* ⚠️ THE ROWS NEED AIR OR THEY ARE NOT ROWS. Measured on a 402px
+           phone with `row-gap: 0`: the workspace's mark ended at y=42, the
+           page's name began at y=42, and its controls at y=62 — three
+           different KINDS of thing (whose installation this is, where you are,
+           what you can do here) stacked with nothing between them, reading as
+           one dense block of chrome. 10px between them is what makes them
+           three answers instead of one paragraph.
+
+           ⚠️ AND THE BOTTOM IS DEEPER THAN THE TOP. 4px under the primary
+           button left it touching the bar's own border — the button looked
+           like it had fallen out of the bar onto the page. 12px sits it inside
+           the chrome it belongs to; 10px above is enough because the first row
+           is small type and glyphs, which carry their own optical margin. */
+        row-gap: .625rem;
+        padding-block: .625rem .75rem;
+        /* ⚠️ FULL-BLEED, cancelling .app-page's gutter and giving the same
+           air back as padding. The bar is the phone's title bar — the row a
+           thumb reaches for the menu on — and one inset 16px from both edges
+           with the page background showing beside it reads as a card that
+           failed to lay out, not as chrome. `.app-page` is padded 2rem down
+           to 480px and 1rem below that, so both are cancelled and the bar's own
+           .75rem gutter replaces them. */
+        margin-inline: -2rem;
+        padding-inline: calc(2rem + .25rem);
+    }
+
+    @media (max-width: 480px) {
+        .app-bar {
+            margin-inline: -1rem;
+            padding-inline: calc(1rem + .25rem);
+        }
+    }
+
+    /* ⚠️ NOTHING TO CANCEL UNDER `body.app`: its `.app-page` is unpadded (top
+       of this file), so the two rules above pushed the bar 32px, then 16px,
+       past both edges of every React page and put its name 4px from the
+       glass while the pane's content sat at 20. The bar is already full
+       bleed there; it takes the pane's own gutter so the two line up. */
+    body.app .app-bar {
+        margin-inline: 0;
+        padding-inline: var(--app-pane-pad);
+    }
+
+    /* ⚠️ THE .25rem IS THE SAME ONE THE DESKTOP RULE ADDS, and for the same
+       reason: it is `.nl-shell`'s own inner padding, so the bar's text lands on
+       the edge of the card under it rather than a few pixels inside it. It was
+       .625rem, chosen to buy width for a cramped actions row — which put the
+       page's name 6px right of the first card on every phone screen, the kind
+       of misalignment you feel before you can point at it. The row got its
+       width back from the gap instead. */
+
+    /* ⚠️ FOUR ROWS, AND `order` IS WHAT BUILDS THEM. Top: whose installation
+       this is on the left, the global menus hard right — the application's own
+       row, and the one place the notification badge and the way out are
+       reliably found. Then this page's identity, then its controls, then the
+       module's tabs. Each row answers one question, in the order you ask them:
+       whose, where, what, which.
+
+       ⚠️ THE MODULE'S NAME IS NOT A ROW OF ITS OWN ANY MORE. It moved into the
+       lead, in front of the page's name, where it is left-aligned by
+       construction and reads as the breadcrumb it is — rather than a centred
+       band that said the module and nothing else. */
+    .app-bar-org {
+        display: inline-flex;
+        align-items: center;
+        order: 1;
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    .app-bar-org img {
+        max-height: 26px;
+        max-width: 150px;
+        width: auto;
+        object-fit: contain;
+    }
+
+    .app-bar-global {
+        order: 2;
+        flex: 0 0 auto;
+        /* The rule between "the board" and "the application" is a DESKTOP
+           distinction, drawn because the two sit 12px apart on one line. Up
+           here the four are alone on their row and there is nothing to divide
+           them from. */
+        padding-left: 0;
+        margin-left: 0;
+        border-left: 0;
+    }
+
+    /* ⚠️ AND IT WRAPS TOO, for the reason the actions row does but one level in.
+       The name and the chips beside it are a nowrap row on a laptop, where
+       there is always somewhere for the chips to give way TO; at 375px there is
+       not, and `overflow: hidden` then cuts the last fact mid-glyph — measured
+       on a Fundraising campaign, "Campaign Goal: 1.000,0(" against the right
+       edge of the screen.
+
+       ⚠️ WRAP, NOT `flex: 1 1 100%` ON THE CHIPS. Flexbox breaks a line only
+       when the item's own content will not fit, so a short chip row — "5
+       campaigns", "10 Overdue · 1 Today" — still shares the title's line and
+       the bar stays one row tall. Forcing the full width would give every bar
+       in every module a second line to say two words on. */
+    .app-bar-lead {
+        order: 3;
+        flex: 1 1 100%;
+        flex-wrap: wrap;
+        row-gap: .1rem;
+        min-width: 0;
+        /* ⚠️ A LITTLE MORE AIR ABOVE THIS ONE THAN BELOW IT, because the break
+           it marks is the bigger one: everything above is the APPLICATION —
+           whose installation this is, your notifications, you — and everything
+           from here down is this page. A uniform gap makes three equal rows;
+           4px more here makes two groups, which is what they are. */
+        margin-top: .25rem;
+    }
+
+    /* ⚠️ IT WRAPS, AND `flex-end` IS EXACTLY WHY IT HAS TO. A nowrap flex row
+       whose content does not fit overflows towards its START edge when it is
+       end-justified — so on the Spaces page at 375px the actions sat at x=-93
+       and "Show archived" was cut in half by the left edge of the screen, with
+       nothing scrollable and no scrollbar to say so (the document's width was
+       a clean 375px throughout). Wrapping is what keeps every control on the
+       page; the bar grows a line instead. */
+    /* ⚠️ LEFT-ALIGNED, LIKE EVERYTHING ELSE ON THE BAR. End-justified they read
+       as pinned to nothing: the org mark, the module's name and the page's name
+       all start at the same left edge, and the controls floating away from it
+       on the fourth row is the one thing on the bar that answers to no margin.
+       They start where the title starts.
+
+       ⚠️ AND THEY BREATHE. Squeezing the gap to .25rem to fit three controls on
+       one line bought a row and spent it on a huddle — 4px between two 34px
+       buttons is not a gap, it is a mistake. .5rem, and a row that does not fit
+       wraps, which left-aligned looks deliberate and end-justified does not. */
+    .app-bar-actions {
+        order: 4;
+        flex: 1 1 100%;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        column-gap: .5rem;
+        row-gap: .4rem;
+    }
+
+    /* ⚠️ AND THE MARK STAYS IN READING ORDER. Pushed to the right edge with
+       `margin-left: auto` it was fine while it shared a line and absurd when it
+       wrapped — a lone 32px glyph pinned to the far side of an empty row. It
+       follows the last control, wherever that leaves it. */
+    .app-bar-actions .app-bar-more { margin-left: 0; }
+
+    /* ⚠️ AND THE MODULE'S NAME IS THE FIRST THING ON THE SECOND ROW, hard left,
+       ahead of the page's own name. On a phone the rail is a bottom bar of
+       icons, so this line is the only place the module says its name in words.
+       It keeps the breadcrumb weight it has on a laptop rather than becoming a
+       heading again: the page is still what you are looking at.
+
+       ⚠️ AND IT IS A LINK, SO IT IS THUMB-SIZED. The row is 20px tall, which is
+       right for the type and wrong for a target; padding takes the tap area to
+       40px and the equal negative margin gives the layout its 20px back, so the
+       bar does not grow to hold a hitbox.
+
+       ⚠️ .625rem, AND IT SAID .45 — which is 10px of the 20 this needs, so the
+       box came out at 35 against the 38 the line above it claimed. The number
+       is arithmetic, not taste: (40 - 20) / 2. */
+    .app-bar-name {
+        font-size: .84rem;
+        padding-block: .625rem;
+        margin-block: -.625rem;
+    }
+
+    /* ⚠️ THE NAME TRUNCATES HERE AND NOWHERE ELSE. On a desktop bar it is the
+       one thing that never gives way (see .app-bar-title above); on a
+       line of its own at 375px there is nothing left for it to give way TO, so
+       a long board name ellipses instead of pushing the chevron off the edge. */
+    .app-bar-title {
+        min-width: 0;
+        overflow: hidden;
+    }
+}
+
+/* Personal help extends below the chips only while its prose is visible.
+   Keep the resting clipping/ellipsis contract for the rest of the bar. */
+/* Raise the lead above its sibling actions too: the popup's own z-index
+   cannot escape a lower ancestor stacking context on the wrapped phone bar. */
+.app-bar-lead:has([data-personal-note-panel]),
+.app-bar-chips:has([data-personal-note-panel]) { position: relative; z-index: 30; }
+.app-bar-chips:has([data-personal-note-panel]) { overflow: visible; }
+.app-bar-chips [data-personal-note-panel] { white-space: normal; }
+@media (max-width: 600px) {
+    .app-bar-chips [data-personal-note-panel] {
+        position: fixed !important;
+        top: 54px !important;
+        left: 12px !important;
+        width: calc(100vw - 24px) !important;
+        max-height: calc(100dvh - 66px);
+        overflow-y: auto;
+        white-space: normal;
+        z-index: 30;
+    }
+}
+
+/* ── The Notes page bar's actions (`web/app/notes/NotesPageActions.tsx`): a
+   New note split button and a ⋯ menu. Here, not in app.css, because the
+   desktop window loads this file too. The menus are `.tasks-menu` hung from
+   their trigger rather than fixed to the window — two class parts, so the
+   desktop's own later `.tasks-menu { position: fixed }` copy does not win. */
+.notes-actions { display: inline-flex; align-items: stretch; gap: .4rem; }
+.notes-actions-pop { position: relative; display: inline-flex; }
+.notes-actions-split > .nl-btn:first-child { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.notes-actions-split > .nl-btn:nth-child(2) {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+    margin-left: 1px;
+    padding-left: .5rem;
+    padding-right: .5rem;
+}
+.notes-actions-pop > .tasks-menu {
+    position: absolute;
+    top: calc(100% + 4px);
+    right: 0;
+    left: auto;
+}
+.notes-actions .tasks-menu-item { text-decoration: none; }
+/* "From template…" is Tier A's own bordered button (`NoteTemplates`); inside
+   this menu it draws as a row like its siblings. !important: RNW's atomic
+   classes are single-class rules and the hover state is theirs too. */
+.notes-actions .tasks-menu > [role="button"] {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: .6rem !important;
+    width: 100% !important;
+    padding: .45rem .55rem !important;
+    border: 0 !important;
+    border-radius: 7px !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: inherit !important;
+    text-align: left;
+    cursor: pointer;
+}
+.notes-actions .tasks-menu > [role="button"]:hover { background: var(--surface-2) !important; }
+.notes-actions .tasks-menu > [role="button"] > i { flex: 0 0 1rem; text-align: center; color: var(--muted); font-size: inherit; }
+.notes-actions .tasks-menu > [role="button"] > div { font: inherit !important; font-weight: 400 !important; color: inherit !important; line-height: inherit !important; }
+/* A phone: app.css's `.tasks-menu` bottom sheet pins `left`/`top` with
+   !important, which hung from the trigger threw the menu off screen — so here
+   it is that sheet too, whole, since the desktop window loads no app.css. */
+@media (max-width: 640px) {
+    .notes-actions-pop > .tasks-menu {
+        position: fixed;
+        left: 8px;
+        right: 8px;
+        top: auto;
+        bottom: calc(8px + var(--app-bottom-bar-h, 0px));
+    }
+}

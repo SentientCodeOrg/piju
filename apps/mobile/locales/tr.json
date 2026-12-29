@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSCalendarsFullAccessUsageDescription": "PiJu, görevlerinizin yanında takvim etkinliklerini de gösterir. Bu telefonda kalıyorlar: PiJu bunları asla göndermiyor veya değiştirmiyor.",
+    "NSCalendarsUsageDescription": "PiJu, görevlerinizin yanında takvim etkinliklerini de gösterir. Bu telefonda kalıyorlar: PiJu bunları asla göndermiyor veya değiştirmiyor.",
+    "NSCameraUsageDescription": "PiJu, tarayıcınızdaki eşleştirme kodunu okumak ve AI planlaması için bir sayfanın fotoğrafını çekmek için kamerayı kullanır.",
+    "NSPhotoLibraryUsageDescription": "PiJu yalnızca bir göreve eklediğinizde fotoğraf veya video ister."
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "name": "b2-r4-hand-typed-tight",
+  "chrome": "description",
+  "seed": "",
+  "steps": [
+    {
+      "focus": true
+    },
+    {
+      "type": "- "
+    },
+    {
+      "wait": 60
+    },
+    {
+      "type": "a"
+    },
+    {
+      "key": "Enter"
+    },
+    {
+      "type": "b"
+    },
+    {
+      "key": "Enter"
+    },
+    {
+      "type": "c"
+    },
+    {
+      "blur": true
+    }
+  ]
+}

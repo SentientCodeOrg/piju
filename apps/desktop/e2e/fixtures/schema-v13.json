@@ -1,0 +1,3 @@
+[
+  "\nalter table spaces add column is_personal_mine integer;\nalter table links add column is_listed integer;\n"
+]

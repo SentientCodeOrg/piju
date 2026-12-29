@@ -1,0 +1,34 @@
+{
+  "name": "b2-r3-heading-in-list",
+  "chrome": "description",
+  "seed": "",
+  "steps": [
+    {
+      "focus": true
+    },
+    {
+      "type": "- "
+    },
+    {
+      "wait": 60
+    },
+    {
+      "type": "item"
+    },
+    {
+      "key": "Enter"
+    },
+    {
+      "type": "# "
+    },
+    {
+      "wait": 60
+    },
+    {
+      "type": "not heading"
+    },
+    {
+      "blur": true
+    }
+  ]
+}

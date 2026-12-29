@@ -1,0 +1,609 @@
+/* The note post-it's own look — moved out of app.css so the desktop, which
+   hosts the same module (`web/notePostIt`), draws the same paper. app.css
+   imports it second, after rich.css, which its (0,2,0)+ overrides beat. */
+
+/* ==========================================================================
+   Post-its: one note, laid over the page it was opened from
+
+   A note's row on the front page and in a search result used to be a link to
+   its board's notes tab, so reading four lines of the rota cost you the page
+   you were reading it from. A post-it is that note laid OVER the page instead:
+   it opens, it moves, it rolls up to its title bar, and what was underneath
+   never went anywhere. note-postit.js owns the behaviour; everything here is
+   what it looks like.
+
+   ⚠️ IT IS PAPER, AND DELIBERATELY NOT ONE OF THE PRODUCT'S SURFACES. Every
+   other floating thing here — the drawer, the menus, the pickers — is
+   `var(--surface)` on `var(--line)`, because they are all parts of the
+   application showing you the application. This is a piece of paper somebody
+   stuck on the screen, and it has to read as one at a glance among six things
+   that do not: half the point of a post-it is knowing, without looking, which
+   of the boxes on your screen is the one you put there.
+   ========================================================================== */
+
+/* ⚠️ FIXED, FULL-WINDOW, AND IT DOES NOT TAKE THE POINTER. A layer over the
+   whole viewport that accepted presses would swallow every click on the page it
+   is laid over; `pointer-events: none` here with `auto` on the boxes inside is
+   the whole of that.
+
+   ⚠️ AND IT SITS BELOW THE ROW MENUS, which are 1030 and are appended to
+   <body>. A note's own menu, opened from a row underneath a post-it, still
+   paints over it — and above the 980 the sticky bars claim, so a post-it is not
+   buried by the foot of a screen. */
+.tasks-postits {
+    position: fixed;
+    inset: 0;
+    z-index: 1010;
+    pointer-events: none;
+}
+
+.tasks-postit {
+    position: absolute;
+    width: 320px;
+    max-width: calc(100vw - 16px);
+    pointer-events: auto;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--note-line);
+    border-radius: 10px;
+    /* Paper, and a shadow deep enough to say "this is on top of that". */
+    background: var(--note-paper);
+    box-shadow: 0 10px 30px color-mix(in srgb, var(--shade-deep) 22%, transparent), 0 2px 6px color-mix(in srgb, var(--shade-deep) 12%, transparent);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    /* ⚠️ `--muted` ITSELF FAILS ON THIS PAPER — config/theme.php's own
+       comment on `--note-muted`: #64748b measures under 4.5:1 on the five
+       `postit_colour` papers. Redefined here, scoped to the post-it, so
+       every rule below keeps reading `var(--muted)` unchanged and only the
+       text drawn INSIDE a post-it darkens. */
+    --muted: var(--note-muted);
+}
+
+/* `postit_colour`: one attribute, six custom properties redefined on the box
+   they are attached to — every rule below still reads `var(--note-paper)`
+   and its five partners, so nothing else in this file changes. `yellow`
+   carries no attribute at all; it IS `--note-*`, unchanged. `AppearancePreference
+   ::postitColours()` names the same five. */
+.tasks-postit[data-postit-colour="pink"] {
+    --note-paper: var(--postit-pink-paper);
+    --note-paper-bar: var(--postit-pink-paper-bar);
+    --note-line: var(--postit-pink-line);
+    --note-line-soft: var(--postit-pink-line-soft);
+    --note-field: var(--postit-pink-field);
+    --note-field-line: var(--postit-pink-field-line);
+}
+
+.tasks-postit[data-postit-colour="blue"] {
+    --note-paper: var(--postit-blue-paper);
+    --note-paper-bar: var(--postit-blue-paper-bar);
+    --note-line: var(--postit-blue-line);
+    --note-line-soft: var(--postit-blue-line-soft);
+    --note-field: var(--postit-blue-field);
+    --note-field-line: var(--postit-blue-field-line);
+}
+
+.tasks-postit[data-postit-colour="green"] {
+    --note-paper: var(--postit-green-paper);
+    --note-paper-bar: var(--postit-green-paper-bar);
+    --note-line: var(--postit-green-line);
+    --note-line-soft: var(--postit-green-line-soft);
+    --note-field: var(--postit-green-field);
+    --note-field-line: var(--postit-green-field-line);
+}
+
+.tasks-postit[data-postit-colour="orange"] {
+    --note-paper: var(--postit-orange-paper);
+    --note-paper-bar: var(--postit-orange-paper-bar);
+    --note-line: var(--postit-orange-line);
+    --note-line-soft: var(--postit-orange-line-soft);
+    --note-field: var(--postit-orange-field);
+    --note-field-line: var(--postit-orange-field-line);
+}
+
+.tasks-postit[data-postit-colour="lilac"] {
+    --note-paper: var(--postit-lilac-paper);
+    --note-paper-bar: var(--postit-lilac-paper-bar);
+    --note-line: var(--postit-lilac-line);
+    --note-line-soft: var(--postit-lilac-line-soft);
+    --note-field: var(--postit-lilac-field);
+    --note-field-line: var(--postit-lilac-field-line);
+}
+
+/* The colour picker's own swatch dots, painted from the same tokens rather
+   than a seventh copy of the six hexes. */
+.tasks-postit-colour-wrap {
+    position: relative;
+}
+
+.tasks-postit-colours {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    z-index: 1;
+    margin-top: .25rem;
+    padding: .25rem;
+    display: flex;
+    flex-direction: column;
+    min-width: 9rem;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+    box-shadow: var(--shadow-md);
+}
+
+.tasks-postit-colour-option {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .35rem .5rem;
+    border: none;
+    border-radius: 6px;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    font-size: .82rem;
+    text-align: left;
+    cursor: pointer;
+}
+
+.tasks-postit-colour-option:hover,
+.tasks-postit-colour-option:focus-visible {
+    background: var(--hover);
+}
+
+/* ⚠️ `aria-pressed`, WHICH IS WHAT `chrome.ts` WRITES — this read
+   `aria-checked` and so drew no option as chosen. A tick at the row's end
+   says which one is in effect, on top of the weight. */
+.tasks-postit-colour-option[aria-pressed="true"] {
+    font-weight: 600;
+}
+
+.tasks-postit-colour-option[aria-pressed="true"]::after {
+    content: "\f00c";
+    font: var(--fa-font-solid);
+    margin-left: auto;
+    padding-left: .5rem;
+    color: var(--accent);
+}
+
+/* `hidden` is how `chrome.ts` shuts the colour menu and the rename field; the
+   web's `uikit.min.css` enforces it, and a desktop window loads no UIkit, so
+   `display: flex` above left the menu open from the first paint. */
+.tasks-postit [hidden] { display: none !important; }
+
+.tasks-postit-colour-swatch {
+    width: 14px;
+    height: 14px;
+    border-radius: 999px;
+    flex-shrink: 0;
+    border: 1px solid var(--line);
+}
+
+.tasks-postit-colour-swatch[data-postit-colour-swatch="yellow"] { background: var(--note-paper-bar); }
+.tasks-postit-colour-swatch[data-postit-colour-swatch="pink"] { background: var(--postit-pink-paper-bar); }
+.tasks-postit-colour-swatch[data-postit-colour-swatch="blue"] { background: var(--postit-blue-paper-bar); }
+.tasks-postit-colour-swatch[data-postit-colour-swatch="green"] { background: var(--postit-green-paper-bar); }
+.tasks-postit-colour-swatch[data-postit-colour-swatch="orange"] { background: var(--postit-orange-paper-bar); }
+.tasks-postit-colour-swatch[data-postit-colour-swatch="lilac"] { background: var(--postit-lilac-paper-bar); }
+
+/* The panel is focused when it opens — see note-postit.js for why that is the
+   panel and not the prose — and a focus ring on a box somebody just pressed is
+   noise. The ring stays for the keyboard. */
+.tasks-postit:focus { outline: none; }
+.tasks-postit:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ⚠️ THE BAR IS THE HANDLE, so it says so with the cursor — and `touch-action`
+   is what stops a drag on a touch screen from scrolling the page out from under
+   the box being dragged. `user-select` because a drag across a title that could
+   be selected leaves the title selected. */
+.tasks-postit-bar {
+    display: flex;
+    align-items: center;
+    gap: .3rem;
+    padding: .35rem .4rem .35rem .6rem;
+    border-bottom: 1px solid var(--note-line-soft);
+    border-radius: 9px 9px 0 0;
+    background: var(--note-paper-bar);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+}
+
+.tasks-postit.is-moving .tasks-postit-bar { cursor: grabbing; }
+
+/* Rolled up: the bar and nothing else, which is the whole gesture. It keeps its
+   full radius, because a bar with two square corners reads as a box whose
+   contents failed to draw. */
+.tasks-postit.is-shaded .tasks-postit-bar {
+    border-bottom: none;
+    border-radius: 9px;
+}
+
+.tasks-postit.is-shaded .tasks-postit-panel { display: none; }
+
+/* ⚠️ `min-width: 0` IS WHAT LETS THE TITLE ELLIPSIS. A flex child's automatic
+   minimum is its content, so without this the heading pushes the three buttons
+   off the end of the bar instead of being cut. */
+.tasks-postit-name {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1 1 auto;
+    line-height: 1.15;
+}
+
+.tasks-postit-title {
+    align-self: flex-start;
+    /* Leave a patch of the bar to grab even when the name is truncated. */
+    max-width: max(0px, calc(100% - 3rem));
+    font-size: .82rem;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* ⚠️ THE HEADING IS A CONTROL ONLY FOR A WRITER, and `role` is what says which
+   — the partial draws it only where the reader may rename. A caret cursor
+   rather than a pointer because what it opens is a field, and the bar around it
+   already says `grab`. */
+.tasks-postit-title[role="button"] {
+    cursor: text;
+    border-radius: 4px;
+    padding: 0 .15rem;
+    margin: 0 -.15rem;
+}
+
+/* ⚠️ `--hover` RATHER THAN A WASH OF `--shade-deep`, and the same for the
+   buttons below. A shadow token is black in the dark theme by design — there is
+   no hole to draw on a dark ground — so 8% of it over dark paper is a hover
+   state nobody can see. `--hover` is a mix of `--ink`, which is what inverts. */
+.tasks-postit-title[role="button"]:hover,
+.tasks-postit-title[role="button"]:focus-visible {
+    background: var(--hover);
+}
+
+/* Renaming, in the heading's own place. ⚠️ IT TAKES THE TITLE'S TYPE, not a
+   form control's: it stands exactly where the heading stood, and a field a
+   third larger would push the bar's three buttons about the moment it opened.
+
+   ⚠️ `user-select: text` BECAUSE THE BAR SAYS `none`. That is there so a drag
+   across the title does not leave it selected — and inherited into a field it
+   is a field whose own text cannot be selected, which is most of what renaming
+   something is. */
+.tasks-postit-rename {
+    /* ⚠️ AS WIDE AS THE NAME, not as wide as the bar — notePostIt measures the
+       rendered title text. `content-box` so that figure is the
+       TEXT's width rather than the text minus the padding; the cap leaves a
+       handle beside a long heading. */
+    box-sizing: content-box;
+    width: auto;
+    max-width: max(0px, calc(100% - 3rem));
+    min-width: 0;
+    padding: 0 .15rem;
+    margin: 0 -.15rem;
+    border: 1px solid var(--note-field-line);
+    border-radius: 4px;
+    background: var(--note-field);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: .82rem;
+    font-weight: 600;
+    line-height: 1.15;
+    user-select: text;
+}
+
+.tasks-postit-rename:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: -1px;
+}
+
+/* Which board. The one fact the note does not carry on its face, and the reason
+   it is here rather than in the panel: rolled up, the bar is all there is. */
+.tasks-postit-where {
+    font-size: .68rem;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* What the save says while it is saying it. ⚠️ IT TAKES NO ROOM WHEN IT IS
+   EMPTY — the element stays in the document so a live region has something to
+   announce from, and a gap held open for a word that is not there would push
+   the buttons about every time one appeared. */
+.tasks-postit-state {
+    flex: 0 1 auto;
+    min-width: 0;
+    font-size: .66rem;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.tasks-postit-state.is-bad { color: var(--brick-ink); }
+
+.tasks-postit-button {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--muted);
+    font-size: .72rem;
+    cursor: pointer;
+}
+
+.tasks-postit-button:hover,
+.tasks-postit-button:focus-visible {
+    background: var(--hover);
+    color: var(--ink);
+}
+
+/* Keep the title bar quiet until it is being used. The controls remain in the
+   tab order; focusing one reveals both through :focus-within. */
+.tasks-postit-bar .tasks-postit-colour-wrap,
+.tasks-postit-bar > a.tasks-postit-button {
+    width: 0;
+    min-width: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.tasks-postit-bar .tasks-postit-colour-wrap > [data-postit-colour-toggle] {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.tasks-postit-bar .tasks-postit-colour-wrap { min-width: 0; }
+
+.tasks-postit-bar > a.tasks-postit-button {
+    padding: 0;
+    overflow: hidden;
+}
+
+.tasks-postit-bar:is(:hover, :focus-within) .tasks-postit-colour-wrap,
+.tasks-postit-bar:is(:hover, :focus-within) > a.tasks-postit-button {
+    width: 22px;
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.tasks-postit-bar:is(:hover, :focus-within) .tasks-postit-colour-wrap > [data-postit-colour-toggle] {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+@media (hover: none) {
+    .tasks-postit-bar .tasks-postit-colour-wrap,
+    .tasks-postit-bar > a.tasks-postit-button { width: 22px; opacity: 1; pointer-events: auto; }
+    .tasks-postit-bar > a.tasks-postit-button { padding: 0; }
+    .tasks-postit-bar .tasks-postit-colour-wrap > [data-postit-colour-toggle] { opacity: 1; pointer-events: auto; }
+}
+
+.tasks-postit-button[data-postit-pin][aria-pressed="true"] {
+    background: var(--hover);
+    color: var(--accent);
+}
+
+.tasks-postit-button[data-postit-pin][aria-pressed="false"] i {
+    transform: rotate(45deg);
+}
+
+/* ⚠️ THE PROSE SCROLLS, THE PANEL DOES NOT — and that is not a detail. Every
+   popover the editor has is `position: absolute` inside `.tasks-rich`: the `/`
+   menu, the format popover, the emoji grid and both link panels. An `overflow`
+   ANYWHERE above them clips the lot, so a panel that scrolled cut the `+` menu
+   off at the paper's edge on any post-it shorter than the menu — which is most
+   of them, since a 15rem menu over a note four lines tall is the ordinary case.
+   Moving the scroll INTO the prose keeps the clip inside the one box that has
+   nothing absolutely positioned in it.
+
+   ⚠️ AND IT IS THE FLEX CHILD THAT GIVES, which is what makes the box
+   resizable: with an explicit height on the post-it the bar keeps its own and
+   this takes the rest. `min-height: 0` because flex's automatic minimum is the
+   content, and without it a long note would hold the box open at its full
+   length however small somebody dragged it. */
+.tasks-postit-panel {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: .5rem;
+    overflow: visible;
+}
+
+/* The chain the height travels down, so a box somebody sized hands what is left
+   of itself to the prose rather than to a gap under it. */
+.tasks-postit .tasks-rich {
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+/* ⚠️ THE POST-IT IS THE BOX, so the editor must not draw a second one inside
+   it. `.tasks-rich` grows a border, a white fill and a focus ring the moment
+   the caret arrives — right in the drawer, where the box sits on a panel and
+   has to say where it begins, and wrong here, where it sits on paper that has
+   already said so. Typing in a post-it should look like writing on the note,
+   not like filling in a field that appeared on top of it.
+
+   ⚠️ FOUR CLASSES DEEP ON THE FOCUSED RULE, and it has to be: the declaration
+   it is undoing is `.tasks-rich:not(.is-readonly):focus-within` at (0,3,0) in
+   tasks-drawer.css — which the layout loads AFTER this sheet, so an equal
+   specificity would lose on source order rather than win. `.tasks-postit` in
+   front makes it (0,4,0) and the result stops depending on which file is
+   linked second. */
+.tasks-postit .tasks-rich,
+.tasks-postit .tasks-rich:not(.is-readonly),
+.tasks-postit .tasks-rich:not(.is-readonly):focus-within {
+    border-color: transparent;
+    background: none;
+    box-shadow: none;
+}
+
+/* ⚠️ THE SCROLLER, AND THE ONLY ONE. It carries the cap for a box nobody has
+   sized — a runbook is forty lines and a window that tall covers the page it
+   was opened over, which is the one thing this exists not to do. Once somebody
+   has dragged the grip the height they chose IS the answer, and the flex chain
+   above hands them the rest. */
+.tasks-postit .tasks-rich-input {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.tasks-postit:not(.is-sized) .tasks-rich-input { max-height: min(52vh, 400px); }
+
+/* The same cap for a reader who may not write. Nothing is absolutely positioned
+   in a read-only pane, so this one may scroll where it stands. */
+.tasks-postit:not(.is-sized) .tasks-postit-read {
+    max-height: min(52vh, 400px);
+    overflow-y: auto;
+}
+
+/* ⚠️ A GRIP OF OUR OWN RATHER THAN CSS `resize`, and the reason is the editor:
+   the native handle needs `overflow` on the element it sits on, and the `/`
+   menu, the link panel and the format popover are all absolutely positioned
+   inside `.tasks-rich` — an `overflow` anywhere above them clips every one.
+
+   ⚠️ IT IS DRAWN, NOT AN IMAGE: two lines at 45° in the corner, which is what a
+   resize corner has looked like since before any of this. */
+.tasks-postit-size {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 16px;
+    height: 16px;
+    cursor: nwse-resize;
+    touch-action: none;
+    background:
+        linear-gradient(135deg, transparent 45%, var(--faint) 45%, var(--faint) 55%, transparent 55%),
+        linear-gradient(135deg, transparent 70%, var(--faint) 70%, var(--faint) 80%, transparent 80%);
+    opacity: .5;
+}
+
+.tasks-postit-size:hover { opacity: 1; }
+
+/* Nothing to resize while it is rolled up, and a grip on the corner of a bar
+   would be a control promising an act the box cannot do. */
+.tasks-postit.is-shaded .tasks-postit-size { display: none; }
+
+/* ⚠️ NO ROOM RESERVED AT THE FOOT ANY MORE, because there is no bar to reserve
+   it for: the panel wears the note-shaped chrome (`.tasks-rich--bubble`), whose
+   formats arrive over the selection and whose `+` stands in the left gutter.
+   The 2.1rem that used to be kept clear here was a tenth of a short note. */
+.tasks-postit .tasks-rich-input {
+    min-height: 7rem;
+    font-size: .82rem;
+    /* ⚠️ THE DRAWER'S 22rem CAP IS NOT THIS BOX'S. Every `.tasks-rich-input` in
+       the product stops at 22rem — right for a comment field on a 480px panel,
+       and here it cropped a note at about twenty lines whatever size the reader
+       had dragged the paper to: the box was tall, the prose stopped, and the
+       rest of the note was behind a scrollbar in the top half of it. The cap
+       that belongs to a post-it is the one below, and it applies only until
+       somebody has sized the thing themselves. */
+    max-height: none;
+}
+
+/* Paper, not panel: the popover that comes out over a selection takes the
+   post-it's own colours rather than the app's surface, or it reads as something
+   from the page underneath that happens to be on top.
+
+   ⚠️ AND IT IS SIZED FOR THE PAPER. At the drawer's own scale thirteen buttons
+   wrapped onto two rows inside a 999px pill — a yellow blob half as tall as the
+   note it was formatting. Smaller buttons, a tighter gap and a rectangle's
+   radius put the whole set on one row of a 320px post-it. */
+.tasks-postit .tasks-rich-bubble {
+    gap: 0;
+    padding: .15rem .2rem;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--note-paper) 88%, var(--surface));
+    border-color: var(--note-line-soft);
+    box-shadow: 0 6px 18px color-mix(in srgb, var(--shade-deep) 16%, transparent);
+}
+
+.tasks-postit .tasks-rich-bubble .tasks-rich-button {
+    width: 1.25rem;
+    height: 1.35rem;
+    font-size: .68rem;
+}
+
+.tasks-postit .tasks-rich-bubble .tasks-rich-divider {
+    height: .8rem;
+    margin: 0 .1rem;
+}
+
+/* ⚠️ EVERY PANEL THE EDITOR OPENS IS DRAWER-SIZED UNTIL IT IS TOLD OTHERWISE.
+   `.tasks-rich-link` is 17rem of white card with half-inch fields in it — fine inside a 480px drawer, and on 320px of paper it
+   is a form standing over the note with its corners off the edge. The panels
+   are the paper's colour here and sized to it: the same controls, at the scale
+   of the thing they belong to. */
+.tasks-postit .tasks-rich-link,
+.tasks-postit .tasks-rich-menu,
+.tasks-postit .tasks-rich-link-menu,
+.tasks-postit .tasks-rich-emoji {
+    max-width: calc(100% - .3rem);
+    border-color: var(--note-line-soft);
+    background: color-mix(in srgb, var(--note-paper) 92%, var(--surface));
+    box-shadow: 0 6px 18px color-mix(in srgb, var(--shade-deep) 16%, transparent);
+}
+
+.tasks-postit .tasks-rich-link {
+    width: 100%;
+    left: .15rem;
+    gap: .25rem;
+    padding: .3rem;
+    border-radius: 8px;
+}
+
+.tasks-postit .tasks-rich-link-field {
+    padding: .2rem .4rem;
+    font-size: .74rem;
+    background: var(--note-field);
+    border-color: var(--note-field-line);
+}
+
+.tasks-postit .tasks-rich-link-apply,
+.tasks-postit .tasks-rich-link-drop {
+    padding: .18rem .5rem;
+    font-size: .68rem;
+}
+
+/* The `/` menu is 15rem wide and the paper is barely twice that; its rows keep
+   their words and lose a little of their padding. */
+.tasks-postit .tasks-rich-menu {
+    left: .15rem;
+    width: auto;
+    border-radius: 8px;
+}
+
+.tasks-postit .tasks-rich-menu-item { padding: .28rem .4rem; font-size: .76rem; }
+.tasks-postit .tasks-rich-menu-head { padding: .25rem .4rem .15rem; }
+
+.tasks-postit-read {
+    font-size: .82rem;
+}
+
+/* Said once, at the foot, for a reader who may look at this note and not write
+   in it. The same sentence the notes screen prints under its read-only pane. */
+.tasks-postit-readonly {
+    margin: .5rem 0 0;
+    font-size: .68rem;
+    color: var(--muted);
+}
+
+/* ⚠️ AND NONE OF IT EXISTS ON A PHONE. note-postit.js lets the press fall
+   through to the anchor below this width — there is no room to float a window
+   over a column that is already the whole screen — so a post-it can only be on
+   screen here if the window was resized after one was opened. Hiding the layer
+   is the safety net rather than the mechanism: the box is still in the DOM,
+   still saving, and comes back the moment the window is wide again. */
+@media (max-width: 767px) {
+    .tasks-postits { display: none; }
+}

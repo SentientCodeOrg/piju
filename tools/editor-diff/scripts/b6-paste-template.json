@@ -1,0 +1,21 @@
+{
+  "name": "b6-paste-template",
+  "template": true,
+  "about": "Copy to b6-paste-<row>.json, drop \"template\", and make it one §3 row: P1: pasted HTML goes through markdownFromHtml.",
+  "seed": "",
+  "chrome": "description",
+  "steps": [
+    {
+      "focus": true
+    },
+    {
+      "paste": {
+        "html": "<p><b>bold</b> and <i>em</i></p>",
+        "text": "bold and em"
+      }
+    },
+    {
+      "blur": true
+    }
+  ]
+}

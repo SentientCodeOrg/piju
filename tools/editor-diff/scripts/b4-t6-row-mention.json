@@ -1,0 +1,40 @@
+{
+  "name": "b4-t6-row-mention",
+  "chrome": "description",
+  "seed": "",
+  "steps": [
+    {
+      "focus": true
+    },
+    {
+      "type": "/"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "click": "[data-insert-pick=\"mention\"]"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "type": "be"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "click": "[data-mention-pick][data-mention-id=\"21\"]"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "type": "ok"
+    },
+    {
+      "blur": true
+    }
+  ]
+}

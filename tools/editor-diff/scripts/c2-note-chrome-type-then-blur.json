@@ -1,0 +1,16 @@
+{
+  "name": "c2-note-chrome-type-then-blur",
+  "chrome": "note",
+  "seed": "one\n\ntwo",
+  "steps": [
+    {
+      "select": "end"
+    },
+    {
+      "type": " more"
+    },
+    {
+      "blur": true
+    }
+  ]
+}

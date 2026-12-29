@@ -1,0 +1,1576 @@
+{
+    "captured_from": "piju:tests/Feature/CaptureMarkdownFixtureTest.php",
+    "people": {
+        "18": "Nika Anglani",
+        "21": "Bea <b>& \"Co\"</b>"
+    },
+    "unknown": "someone",
+    "notes": {
+        "Rota": 3,
+        "Cash-up plan": 12
+    },
+    "folds": [
+        [
+            "Rota",
+            "rota"
+        ],
+        [
+            "  Cash-UP \t\n plan  ",
+            "cash-up plan"
+        ],
+        [
+            "A B",
+            "a b"
+        ],
+        [
+            "ÉTÉ",
+            "été"
+        ],
+        [
+            "x\u000by",
+            "x y"
+        ],
+        [
+            "",
+            ""
+        ],
+        [
+            "a﻿b",
+            "a﻿b"
+        ],
+        [
+            "ab",
+            "a b"
+        ],
+        [
+            "a᠎b",
+            "a b"
+        ]
+    ],
+    "cases": [
+        {
+            "name": "paragraph",
+            "md": "Ship the newsletter.",
+            "wiki": false,
+            "exact": true,
+            "html": "<p>Ship the newsletter.</p>\n"
+        },
+        {
+            "name": "paragraphs",
+            "md": "One.\n\nTwo.",
+            "wiki": false,
+            "exact": true,
+            "html": "<p>One.</p>\n<p>Two.</p>\n"
+        },
+        {
+            "name": "soft break",
+            "md": "one\ntwo",
+            "wiki": false,
+            "exact": true,
+            "html": "<p>one\ntwo</p>\n"
+        },
+        {
+            "name": "hard break",
+            "md": "one  \ntwo",
+            "wiki": false,
+            "exact": true,
+            "html": "<p>one<br />\ntwo</p>\n"
+        },
+        {
+            "name": "emphasis",
+            "md": "Ship the **newsletter** and _check_ it, ~~twice~~ `--now`",
+            "wiki": false,
+            "exact": true,
+            "html": "<p>Ship the <strong>newsletter</strong> and <em>check</em> it, <del>twice</del> <code>--now</code></p>\n"
+        },
+        {
+            "name": "star italic",
+            "md": "a *word* here",
+            "wiki": false,
+            "exact": true,
+            "html": "<p>a <em>word</em> here</p>\n"
+        },
+        {
+            "name": "marks",
+            "md": "a ==highlight== and ++underline++",
+            "wiki": false,
+            "exact": true,
+            "html": "<p>a <mark>highlight</mark> and <u>underline</u></p>\n"
+        },
+        {
+            "name": "nested emphasis",
+            "md": "**bold _and italic_** then _it **in**_",
+            "wiki": false,
+            "exact": true,
+            "html": "<p><strong>bold <em>and italic</em></strong> then <em>it <strong>in</strong></em></p>\n"
+        },
+        {
+            "name": "headings",
+            "md": "# One\n\n## Two\n\n### Three\n\n#### Four\n\n##### Five\n\n###### Six",
+            "wiki": false,
+            "exact": true,
+            "html": "<h1>One</h1>\n<h2>Two</h2>\n<h3>Three</h3>\n<h4>Four</h4>\n<h5>Five</h5>\n<h6>Six</h6>\n"
+        },
+        {
+            "name": "bullets",
+            "md": "- one\n- two\n- three",
+            "wiki": false,
+            "exact": true,
+            "html": "<ul>\n<li>one</li>\n<li>two</li>\n<li>three</li>\n</ul>\n"
+        },
+        {
+            "name": "numbered",
+            "md": "1. one\n2. two",
+            "wiki": false,
+            "exact": true,
+            "html": "<ol>\n<li>one</li>\n<li>two</li>\n</ol>\n"
+        },
+        {
+            "name": "numbered from three",
+            "md": "3. three\n4. four",
+            "wiki": false,
+            "exact": true,
+            "html": "<ol start=\"3\">\n<li>three</li>\n<li>four</li>\n</ol>\n"
+        },
+        {
+            "name": "nested bullets",
+            "md": "- one\n  - inner\n  - inner two\n- two",
+            "wiki": false,
+            "exact": true,
+            "html": "<ul>\n<li>one\n<ul>\n<li>inner</li>\n<li>inner two</li>\n</ul>\n</li>\n<li>two</li>\n</ul>\n"
+        },
+        {
+            "name": "nested numbered",
+            "md": "1. one\n   1. inner\n2. two",
+            "wiki": false,
+            "exact": true,
+            "html": "<ol>\n<li>one\n<ol>\n<li>inner</li>\n</ol>\n</li>\n<li>two</li>\n</ol>\n"
+        },
+        {
+            "name": "nested bullets under ten",
+            "md": "9. nine\n10. ten\n    - inner",
+            "wiki": false,
+            "exact": true,
+            "html": "<ol start=\"9\">\n<li>nine</li>\n<li>ten\n<ul>\n<li>inner</li>\n</ul>\n</li>\n</ol>\n"
+        },
+        {
+            "name": "nested numbered under bullets",
+            "md": "- a\n  1. b\n     1. c",
+            "wiki": false,
+            "exact": true,
+            "html": "<ul>\n<li>a\n<ol>\n<li>b\n<ol>\n<li>c</li>\n</ol>\n</li>\n</ol>\n</li>\n</ul>\n"
+        },
+        {
+            "name": "numbered two spaces in stays flat",
+            "md": "1. one\n  1. inner\n2. two",
+            "wiki": false,
+            "exact": true,
+            "html": "<ol>\n<li>one</li>\n<li>inner</li>\n<li>two</li>\n</ol>\n"
+        },
+        {
+            "name": "item of two paragraphs",
+            "md": "- a\n\n  para",
+            "wiki": false,
+            "exact": true,
+            "html": "<ul>\n<li>\n<p>a</p>\n<p>para</p>\n</li>\n</ul>\n"
+        },
+        {
+            "name": "checklist",
+            "md": "- [ ] open\n- [x] done",
+            "wiki": false,
+            "exact": true,
+            "html": "<ul>\n<li><input disabled=\"\" type=\"checkbox\"> open</li>\n<li><input checked=\"\" disabled=\"\" type=\"checkbox\"> done</li>\n</ul>\n"
+        },
+        {
+            "name": "nested checklist",
+            "md": "- [ ] parent\n  - [x] child\n  - [ ] other\n- [ ] next",
+            "wiki": false,
+            "exact": true,
+            "html": "<ul>\n<li><input disabled=\"\" type=\"checkbox\"> parent\n<ul>\n<li><input checked=\"\" disabled=\"\" type=\"checkbox\"> child</li>\n<li><input disabled=\"\" type=\"checkbox\"> other</li>\n</ul>\n</li>\n<li><input disabled=\"\" type=\"checkbox\"> next</li>\n</ul>\n"
+        },
+        {
+            "name": "quote",
+            "md": "> quoted words",
+            "wiki": false,
+            "exact": true,
+            "html": "<blockquote>\n<p>quoted words</p>\n</blockquote>\n"
+        },
+        {
+            "name": "quote two paragraphs",
+            "md": "> one\n>\n> two",
+            "wiki": false,
+            "exact": true,
+            "html": "<blockquote>\n<p>one</p>\n<p>two</p>\n</blockquote>\n"
+        },
+        {
+            "name": "quote with list",
+            "md": "> - a\n> - b",
+            "wiki": false,
+            "exact": true,
+            "html": "<blockquote>\n<ul>\n<li>a</li>\n<li>b</li>\n</ul>\n</blockquote>\n"
+        },
+        {
+            "name": "fence",
+            "md": "```\nconst a = 1;\nif (a < 2) {}\n```",
+            "wiki": false,
+            "exact": true,
+            "html": "<pre><code>const a = 1;\nif (a &lt; 2) {}\n</code></pre>\n"
+        },
+        {
+            "name": "fence with language",
+            "md": "```php\necho '<b>';\n```",
+            "wiki": false,
+            "exact": true,
+            "html": "<pre><code class=\"language-php\">echo '&lt;b&gt;';\n</code></pre>\n"
+        },
+        {
+            "name": "fence empty",
+            "md": "```\n```",
+            "wiki": false,
+            "exact": true,
+            "html": "<pre><code></code></pre>\n"
+        },
+        {
+            "name": "fence with tab",
+            "md": "```\na\tb\n```",
+            "wiki": false,
+            "exact": true,
+            "html": "<pre><code>a\tb\n</code></pre>\n"
+        },
+        {
+            "name": "fence with leading tab",
+            "md": "```\n\tindented\n```",
+            "wiki": false,
+            "exact": true,
+            "html": "<pre><code>\tindented\n</code></pre>\n"
+        },
+        {
+            "name": "fence holding a fence",
+            "md": "~~~\n```\n~~~",
+            "wiki": false,
+            "exact": true,
+            "html": "<pre><code>```\n</code></pre>\n"
+        },
+        {
+            "name": "tab after bullet",
+            "md": "-\tone\n-\ttwo",
+            "wiki": false,
+            "exact": true,
+            "html": "<ul>\n<li>one</li>\n<li>two</li>\n</ul>\n"
+        },
+        {
+            "name": "tab after star",
+            "md": "*\tstar",
+            "wiki": false,
+            "exact": true,
+            "html": "<ul>\n<li>star</li>\n</ul>\n"
+        },
+        {
+            "name": "tab after number",
+            "md": "1.\tone",
+            "wiki": false,
+            "exact": true,
+            "html": "<ol>\n<li>one</li>\n</ol>\n"
+        },
+        {
+            "name": "tab after quote",
+            "md": ">\tquote",
+            "wiki": false,
+            "exact": true,
+            "html": "<blockquote>\n<p>quote</p>\n</blockquote>\n"
+        },
+        {
+            "name": "tab after box",
+            "md": "- [ ]\tbox",
+            "wiki": false,
+            "exact": true,
+            "html": "<ul>\n<li><input disabled=\"\" type=\"checkbox\">\tbox</li>\n</ul>\n"
+        },
+        {
+            "name": "box with no words",
+            "md": "- [ ]\n- [x] y",
+            "wiki": false,
+            "exact": true,
+            "html": "<ul>\n<li>[ ]</li>\n<li><input checked=\"\" disabled=\"\" type=\"checkbox\"> y</li>\n</ul>\n"
+        },
+        {
+            "name": "box with no gap",
+            "md": "- [ ]x",
+            "wiki": false,
+            "exact": true,
+            "html": "<ul>\n<li>[ ]x</li>\n</ul>\n"
+        },
+        {
+            "name": "box over a continuation line",
+            "md": "- [x]\n  more",
+            "wiki": false,
+            "exact": true,
+            "html": "<ul>\n<li><input checked=\"\" disabled=\"\" type=\"checkbox\">\nmore</li>\n</ul>\n"
+        },
+        {
+            "name": "indented code",
+            "md": "    code line\n    second",
+            "wiki": false,
+            "exact": true,
+            "html": "<p>code line\nsecond</p>\n"
+        },
+        {
+            "name": "rule",
+            "md": "above\n\n---\n\nbelow",
+            "wiki": false,
+            "exact": true,
+            "html": "<p>above</p>\n<hr />\n<p>below</p>\n"
+        },
+        {
+            "name": "table header only",
+            "md": "| a | b |\n| --- | --- |",
+            "wiki": false,
+            "exact": true,
+            "html": "<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n</table>\n"
+        },
+        {
+            "name": "table aligned",
+            "md": "| a | b | c |\n| :-- | --: | :-: |\n| 1 | 2 | 3 |",
+            "wiki": false,
+            "exact": true,
+            "html": "<table>\n<thead>\n<tr>\n<th align=\"left\">a</th>\n<th align=\"right\">b</th>\n<th align=\"center\">c</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td align=\"left\">1</td>\n<td align=\"right\">2</td>\n<td align=\"center\">3</td>\n</tr>\n</tbody>\n</table>\n"
+        },
+        {
+            "name": "table",
+            "md": "| a | b |\n| --- | --- |\n| 1 | **2** |\n| x \\| y | |",
+            "wiki": false,
+            "exact": true,
+            "html": "<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>1</td>\n<td><strong>2</strong></td>\n</tr>\n<tr>\n<td>x | y</td>\n<td></td>\n</tr>\n</tbody>\n</table>\n"
+        },
+        {
+            "name": "link",
+            "md": "[the plan](https://example.org/x)",
+            "wiki": false,
+            "exact": true,
+            "html": "<p><a href=\"https://example.org/x\">the plan</a></p>\n"
+        },
+        {
+            "name": "link with query",
+            "md": "[q](https://example.org/?a=1&b=2)",
+            "wiki": false,
+            "exact": true,
+            "html": "<p><a href=\"https://example.org/?a=1&amp;b=2\">q</a></p>\n"
+        },
+        {
+            "name": "link with title",
+            "md": "[t](https://example.org/x \"The title\")",
+            "wiki": false,
+            "exact": true,
+            "html": "<p><a href=\"https://example.org/x\" title=\"The title\">t</a></p>\n"
+        },
+        {
+            "name": "link with space",
+            "md": "[s](<https://example.org/a b>)",
+            "wiki": false,
+            "exact": true,
+            "html": "<p><a href=\"https://example.org/a%20b\">s</a></p>\n"
+        },
+        {
+            "name": "link with parens",
+            "md": "[w](<https://en.wikipedia.org/wiki/X_(y)>)",
+            "wiki": false,
+            "exact": true,
+            "html": "<p><a href=\"https://en.wikipedia.org/wiki/X_(y)\">w</a></p>\n"
+        },
+        {
+            "name": "link unicode",
+            "md": "[u](https://example.org/caffè)",
+            "wiki": false,
+            "exact": true,
+            "html": "<p><a href=\"https://example.org/caff%C3%A8\">u</a></p>\n"
+        },
+        {
+            "name": "link formatted words",
+            "md": "[**bold** words](https://example.org)",
+            "wiki": false,
+            "exact": true,
+            "html": "<p><a href=\"https://example.org\"><strong>bold</strong> words</a></p>\n"
+        },
+        {
+            "name": "mailto",
+            "md": "[mail](mailto:a@b.test)",
+            "wiki": false,
+            "exact": true,
+            "html": "<p><a href=\"mailto:a@b.test\">mail</a></p>\n"
+        },
+        {
+            "name": "tel",
+            "md": "[call](tel:+441234)",
+            "wiki": false,
+            "exact": true,
+            "html": "<p><a href=\"tel:+441234\">call</a></p>\n"
+        },
+        {
+            "name": "task link",
+            "md": "see [Order stock](/items/12/open)",
+            "wiki": false,
+            "exact": true,
+            "html": "<p>see <a href=\"/items/12/open\">Order stock</a></p>\n"
+        },
+        {
+            "name": "note link",
+            "md": "see [Rota](/notes/3/open)",
+            "wiki": false,
+            "exact": true,
+            "html": "<p>see <a href=\"/notes/3/open\">Rota</a></p>\n"
+        },
+        {
+            "name": "image",
+            "md": "![shot.png](/attachments/5/preview)",
+            "wiki": false,
+            "exact": true,
+            "html": "<p><img src=\"/attachments/5/preview\" alt=\"shot.png\" /></p>\n"
+        },
+        {
+            "name": "image no alt",
+            "md": "![](/attachments/5/preview)",
+            "wiki": false,
+            "exact": true,
+            "html": "<p><img src=\"/attachments/5/preview\" alt=\"\" /></p>\n"
+        },
+        {
+            "name": "image in text",
+            "md": "before ![a b](/attachments/6/preview) after",
+            "wiki": false,
+            "exact": true,
+            "html": "<p>before <img src=\"/attachments/6/preview\" alt=\"a b\" /> after</p>\n"
+        },
+        {
+            "name": "mention",
+            "md": "ask <@18> today",
+            "wiki": false,
+            "exact": true,
+            "html": "<p>ask <span class=\"tasks-mention\" data-mention-id=\"18\" contenteditable=\"false\">@Nika Anglani</span> today</p>\n"
+        },
+        {
+            "name": "mention unknown",
+            "md": "ask <@7>",
+            "wiki": false,
+            "exact": true,
+            "html": "<p>ask <span class=\"tasks-mention\" data-mention-id=\"7\" contenteditable=\"false\">@someone</span></p>\n"
+        },
+        {
+            "name": "mention escaped name",
+            "md": "ask <@21>",
+            "wiki": false,
+            "exact": true,
+            "html": "<p>ask <span class=\"tasks-mention\" data-mention-id=\"21\" contenteditable=\"false\">@Bea &lt;b&gt;&amp; &quot;Co&quot;&lt;/b&gt;</span></p>\n"
+        },
+        {
+            "name": "mention in code",
+            "md": "`<@18>`",
+            "wiki": false,
+            "exact": true,
+            "html": "<p><code>&lt;@18&gt;</code></p>\n"
+        },
+        {
+            "name": "mention in heading",
+            "md": "## <@18>",
+            "wiki": false,
+            "exact": true,
+            "html": "<h2><span class=\"tasks-mention\" data-mention-id=\"18\" contenteditable=\"false\">@Nika Anglani</span></h2>\n"
+        },
+        {
+            "name": "mention too long",
+            "md": "ask <@1234567890123456789>",
+            "wiki": false,
+            "exact": true,
+            "html": "<p>ask &lt;@1234567890123456789&gt;</p>\n"
+        },
+        {
+            "name": "mention in alt",
+            "md": "![<@18>](/attachments/5/preview)",
+            "wiki": false,
+            "exact": true,
+            "html": "<p><img data-alt=\"&lt;@18&gt;\" src=\"/attachments/5/preview\" alt=\"@Nika Anglani\" /></p>\n"
+        },
+        {
+            "name": "mention in alt beside typed tokens",
+            "md": "![\\<@18> is <@18>, \\\\ <@7>](/attachments/5/preview)",
+            "wiki": false,
+            "exact": true,
+            "html": "<p><img data-alt=\"\\&lt;@18&gt; is &lt;@18&gt;, \\\\ &lt;@7&gt;\" src=\"/attachments/5/preview\" alt=\"&lt;@18&gt; is @Nika Anglani, \\ @someone\" /></p>\n"
+        },
+        {
+            "name": "wiki",
+            "md": "see [[Rota]]",
+            "wiki": true,
+            "exact": true,
+            "html": "<p>see <a class=\"tasks-wiki\" href=\"/notes/3/open\" data-wiki-title=\"Rota\">Rota</a></p>\n"
+        },
+        {
+            "name": "wiki folded",
+            "md": "see [[  cash-UP   plan ]]",
+            "wiki": true,
+            "exact": true,
+            "html": "<p>see <a class=\"tasks-wiki\" href=\"/notes/12/open\" data-wiki-title=\"cash-UP   plan\">cash-UP   plan</a></p>\n"
+        },
+        {
+            "name": "wiki unwritten",
+            "md": "see [[Not yet]]",
+            "wiki": true,
+            "exact": true,
+            "html": "<p>see <span class=\"tasks-wiki tasks-wiki--unwritten\" data-wiki-title=\"Not yet\">Not yet</span></p>\n"
+        },
+        {
+            "name": "wiki no resolver",
+            "md": "see [[Rota]]",
+            "wiki": false,
+            "exact": true,
+            "html": "<p>see [[Rota]]</p>\n"
+        },
+        {
+            "name": "wiki empty",
+            "md": "see [[ ]]",
+            "wiki": true,
+            "exact": true,
+            "html": "<p>see [[ ]]</p>\n"
+        },
+        {
+            "name": "wiki with markup",
+            "md": "[[Q3 **plan**]]",
+            "wiki": true,
+            "exact": true,
+            "html": "<p><span class=\"tasks-wiki tasks-wiki--unwritten\" data-wiki-title=\"Q3 **plan**\">Q3 **plan**</span></p>\n"
+        },
+        {
+            "name": "escapes",
+            "md": "2 \\* 3 and \\[note\\] and snake_case and \\# hash",
+            "wiki": false,
+            "exact": true,
+            "html": "<p>2 * 3 and [note] and snake_case and # hash</p>\n"
+        },
+        {
+            "name": "literal characters",
+            "md": "a < b & c > d \"quoted\" 'single'",
+            "wiki": false,
+            "exact": true,
+            "html": "<p>a &lt; b &amp; c &gt; d &quot;quoted&quot; 'single'</p>\n"
+        },
+        {
+            "name": "emoji",
+            "md": "done 🎉 ✅",
+            "wiki": false,
+            "exact": true,
+            "html": "<p>done 🎉 ✅</p>\n"
+        },
+        {
+            "name": "code span with backticks",
+            "md": "`` a ` b ``",
+            "wiki": false,
+            "exact": true,
+            "html": "<p><code>a ` b</code></p>\n"
+        },
+        {
+            "name": "href relative",
+            "md": "[a](docs/x)",
+            "wiki": false,
+            "exact": true,
+            "html": "<p><a href=\"docs/x\">a</a></p>\n"
+        },
+        {
+            "name": "href anchor",
+            "md": "[a](#x)",
+            "wiki": false,
+            "exact": true,
+            "html": "<p><a href=\"#x\">a</a></p>\n"
+        },
+        {
+            "name": "href protocol relative",
+            "md": "[a](//h/p)",
+            "wiki": false,
+            "exact": true,
+            "html": "<p><a href=\"//h/p\">a</a></p>\n"
+        },
+        {
+            "name": "href www",
+            "md": "[a](www.x.com)",
+            "wiki": false,
+            "exact": true,
+            "html": "<p><a href=\"www.x.com\">a</a></p>\n"
+        },
+        {
+            "name": "href ftp",
+            "md": "[a](ftp://x)",
+            "wiki": false,
+            "exact": true,
+            "html": "<p><a href=\"ftp://x\">a</a></p>\n"
+        },
+        {
+            "name": "href query only",
+            "md": "[a](?q=1)",
+            "wiki": false,
+            "exact": true,
+            "html": "<p><a href=\"?q=1\">a</a></p>\n"
+        },
+        {
+            "name": "href backslash",
+            "md": "[x](https://x.test/a\\b)",
+            "wiki": false,
+            "exact": true,
+            "html": "<p><a href=\"https://x.test/a%5Cb\">x</a></p>\n"
+        },
+        {
+            "name": "href escaped backslash",
+            "md": "[x](a\\\\b)",
+            "wiki": false,
+            "exact": true,
+            "html": "<p><a href=\"a%5Cb\">x</a></p>\n"
+        },
+        {
+            "name": "image src backslash",
+            "md": "![x](/p\\q)",
+            "wiki": false,
+            "exact": true,
+            "html": "<p><img src=\"/p%5Cq\" alt=\"x\" /></p>\n"
+        },
+        {
+            "name": "href line separator",
+            "md": "[x](https://x.test/\u2028)",
+            "wiki": false,
+            "exact": true,
+            "html": "<p><a href=\"https://x.test/%E2%80%A8\">x</a></p>\n"
+        },
+        {
+            "name": "href leading nbsp",
+            "md": "[x]( javascript:alert(1))",
+            "wiki": false,
+            "exact": true,
+            "html": "<p><a href=\"%C2%A0javascript:alert(1)\">x</a></p>\n"
+        },
+        {
+            "name": "leading nbsp kept",
+            "md": " lead",
+            "wiki": false,
+            "exact": true,
+            "html": "<p> lead</p>\n"
+        },
+        {
+            "name": "reference full",
+            "md": "[x][ref]\n\n[ref]: https://x.test",
+            "wiki": false,
+            "exact": true,
+            "html": "<p><a href=\"https://x.test\">x</a></p>\n"
+        },
+        {
+            "name": "reference collapsed and shortcut",
+            "md": "[Ref][] and [ref]\n\n[REF]: <https://x.test/a b> \"T\"",
+            "wiki": false,
+            "exact": true,
+            "html": "<p><a href=\"https://x.test/a%20b\" title=\"T\">Ref</a> and <a href=\"https://x.test/a%20b\" title=\"T\">ref</a></p>\n"
+        },
+        {
+            "name": "reference image",
+            "md": "![alt][pic]\n\n[pic]: /attachments/5/preview",
+            "wiki": false,
+            "exact": true,
+            "html": "<p><img src=\"/attachments/5/preview\" alt=\"alt\" /></p>\n"
+        },
+        {
+            "name": "reference undefined",
+            "md": "[x][nope] and [y]",
+            "wiki": false,
+            "exact": true,
+            "html": "<p>[x][nope] and [y]</p>\n"
+        },
+        {
+            "name": "autolink angle email",
+            "md": "<a@b.test>",
+            "wiki": false,
+            "exact": true,
+            "html": "<p><a href=\"mailto:a@b.test\">a@b.test</a></p>\n"
+        },
+        {
+            "name": "autolink angle mailto",
+            "md": "<mailto:a@b.test>",
+            "wiki": false,
+            "exact": true,
+            "html": "<p><a href=\"mailto:a@b.test\">mailto:a@b.test</a></p>\n"
+        },
+        {
+            "name": "autolink angle ftp",
+            "md": "<ftp://x.test/a>",
+            "wiki": false,
+            "exact": true,
+            "html": "<p><a href=\"ftp://x.test/a\">ftp://x.test/a</a></p>\n"
+        },
+        {
+            "name": "autolink angle irc",
+            "md": "<irc://x>",
+            "wiki": false,
+            "exact": true,
+            "html": "<p><a href=\"irc://x\">irc://x</a></p>\n"
+        },
+        {
+            "name": "xss javascript",
+            "md": "[x](javascript:alert(1))",
+            "wiki": false,
+            "exact": true,
+            "html": "<p><a>x</a></p>\n"
+        },
+        {
+            "name": "xss javascript upper",
+            "md": "[x](JavaScript:alert(1))",
+            "wiki": false,
+            "exact": true,
+            "html": "<p><a>x</a></p>\n"
+        },
+        {
+            "name": "xss vbscript",
+            "md": "[x](vbscript:msgbox)",
+            "wiki": false,
+            "exact": true,
+            "html": "<p><a>x</a></p>\n"
+        },
+        {
+            "name": "xss data",
+            "md": "[x](data:text/html,<b>x</b>)",
+            "wiki": false,
+            "exact": true,
+            "html": "<p><a>x</a></p>\n"
+        },
+        {
+            "name": "xss file",
+            "md": "[x](file:///etc/passwd)",
+            "wiki": false,
+            "exact": true,
+            "html": "<p><a>x</a></p>\n"
+        },
+        {
+            "name": "xss tab",
+            "md": "[x](<java\tscript:alert(1)>)",
+            "wiki": false,
+            "exact": true,
+            "html": "<p><a href=\"java%09script:alert(1)\">x</a></p>\n"
+        },
+        {
+            "name": "xss control",
+            "md": "[x](\u0001javascript:alert(1))",
+            "wiki": false,
+            "exact": true,
+            "html": "<p><a href=\"%01javascript:alert(1)\">x</a></p>\n"
+        },
+        {
+            "name": "xss image javascript",
+            "md": "![x](javascript:alert(1))",
+            "wiki": false,
+            "exact": true,
+            "html": "<p><img src=\"\" alt=\"x\" /></p>\n"
+        },
+        {
+            "name": "xss autolink javascript",
+            "md": "<javascript:alert(1)>",
+            "wiki": false,
+            "exact": true,
+            "html": "<p><a>javascript:alert(1)</a></p>\n"
+        },
+        {
+            "name": "xss entity colon",
+            "md": "[x](javascript&colon;alert(1))",
+            "wiki": false,
+            "exact": true,
+            "html": "<p><a>x</a></p>\n"
+        },
+        {
+            "name": "xss entity decimal",
+            "md": "[x](javascript&#58;alert(1))",
+            "wiki": false,
+            "exact": true,
+            "html": "<p><a>x</a></p>\n"
+        },
+        {
+            "name": "xss entity leading",
+            "md": "[x](&#106;avascript:alert(1))",
+            "wiki": false,
+            "exact": true,
+            "html": "<p><a>x</a></p>\n"
+        },
+        {
+            "name": "xss image data png",
+            "md": "![x](data:image/png;base64,AAAA)",
+            "wiki": false,
+            "exact": true,
+            "html": "<p><img src=\"data:image/png;base64,AAAA\" alt=\"x\" /></p>\n"
+        },
+        {
+            "name": "xss quote in href",
+            "md": "[x](https://x.test/\"onmouseover=\"alert(1))",
+            "wiki": false,
+            "exact": true,
+            "html": "<p><a href=\"https://x.test/%22onmouseover=%22alert(1)\">x</a></p>\n"
+        },
+        {
+            "name": "xss quote in title",
+            "md": "[x](https://x.test \"a\\\" onmouseover=\\\"b\")",
+            "wiki": false,
+            "exact": true,
+            "html": "<p><a href=\"https://x.test\" title=\"a&quot; onmouseover=&quot;b\">x</a></p>\n"
+        },
+        {
+            "name": "xss quote in alt",
+            "md": "![a\"b<c>](/attachments/1/preview)",
+            "wiki": false,
+            "exact": true,
+            "html": "<p><img src=\"/attachments/1/preview\" alt=\"a&quot;b&lt;c&gt;\" /></p>\n"
+        },
+        {
+            "name": "xss inline tag",
+            "md": "a <img src=x onerror=alert(1)> b <b>bold</b>",
+            "wiki": false,
+            "exact": true,
+            "html": "<p>a  b bold</p>\n"
+        },
+        {
+            "name": "xss wiki title",
+            "md": "[[<img src=x onerror=alert(1)>]]",
+            "wiki": true,
+            "exact": true,
+            "html": "<p><span class=\"tasks-wiki tasks-wiki--unwritten\" data-wiki-title=\"&lt;img src=x onerror=alert(1)&gt;\">&lt;img src=x onerror=alert(1)&gt;</span></p>\n"
+        },
+        {
+            "name": "xss html block",
+            "md": "<script>alert(1)</script>\n\nafter",
+            "wiki": false,
+            "exact": false,
+            "exempt": "GFM drops a whole HTML block; parse.ts reads it as a paragraph and drops only its tags.",
+            "html": "\n<p>after</p>\n"
+        },
+        {
+            "name": "xss html div block",
+            "md": "<div onclick=\"x\">\ninside\n</div>",
+            "wiki": false,
+            "exact": false,
+            "exempt": "GFM drops a whole HTML block; parse.ts reads it as a paragraph and drops only its tags.",
+            "html": ""
+        },
+        {
+            "name": "entity",
+            "md": "a &copy; b &amp; c &#169; &nbsp;",
+            "wiki": false,
+            "exact": true,
+            "html": "<p>a © b &amp; c ©  </p>\n"
+        },
+        {
+            "name": "entity unknown",
+            "md": "a &bogus; b",
+            "wiki": false,
+            "exact": true,
+            "html": "<p>a &amp;bogus; b</p>\n"
+        },
+        {
+            "name": "entity rare",
+            "md": "I &hearts; it",
+            "wiki": false,
+            "exact": true,
+            "html": "<p>I ♥ it</p>\n"
+        },
+        {
+            "name": "entity outside the table",
+            "md": "a &bigstar; b",
+            "wiki": false,
+            "exact": false,
+            "exempt": "GFM decodes all 2,125 HTML5 names; parse.ts knows 261 (its NAMED table) and shows the rest as typed, losing no text.",
+            "html": "<p>a ★ b</p>\n"
+        },
+        {
+            "name": "autolink angle",
+            "md": "<https://example.org/x>",
+            "wiki": false,
+            "exact": true,
+            "html": "<p><a href=\"https://example.org/x\">https://example.org/x</a></p>\n"
+        },
+        {
+            "name": "autolink bare",
+            "md": "see https://example.org/x.",
+            "wiki": false,
+            "exact": true,
+            "html": "<p>see <a href=\"https://example.org/x\">https://example.org/x</a>.</p>\n"
+        },
+        {
+            "name": "autolink www",
+            "md": "see www.example.org today",
+            "wiki": false,
+            "exact": true,
+            "html": "<p>see <a href=\"http://www.example.org\">www.example.org</a> today</p>\n"
+        },
+        {
+            "name": "autolink email",
+            "md": "mail ada@piju.test now",
+            "wiki": false,
+            "exact": true,
+            "html": "<p>mail <a href=\"mailto:ada@piju.test\">ada@piju.test</a> now</p>\n"
+        },
+        {
+            "name": "autolink entity after",
+            "md": "see www.x.test&hellip; now",
+            "wiki": false,
+            "exact": true,
+            "html": "<p>see <a href=\"http://www.x.test\">www.x.test</a>… now</p>\n"
+        },
+        {
+            "name": "autolink entity in path",
+            "md": "http://x.test/a&amp;b&hellip;",
+            "wiki": false,
+            "exact": true,
+            "html": "<p><a href=\"http://x.test/a&amp;amp;b\">http://x.test/a&amp;amp;b</a>…</p>\n"
+        },
+        {
+            "name": "autolink pluses after the host",
+            "md": "www.x.test++ and b",
+            "wiki": false,
+            "exact": true,
+            "html": "<p><a href=\"http://www.x.test\">www.x.test</a>++ and b</p>\n"
+        },
+        {
+            "name": "autolink paren after the host",
+            "md": "http://x.test(/u)",
+            "wiki": false,
+            "exact": true,
+            "html": "<p><a href=\"http://x.test\">http://x.test</a>(/u)</p>\n"
+        },
+        {
+            "name": "autolink star after the host",
+            "md": "http://x.test*a*",
+            "wiki": false,
+            "exact": true,
+            "html": "<p><a href=\"http://x.test\">http://x.test</a><em>a</em></p>\n"
+        },
+        {
+            "name": "autolink star in the path",
+            "md": "*http://x.test/a*b*",
+            "wiki": false,
+            "exact": true,
+            "html": "<p><em><a href=\"http://x.test/a*b\">http://x.test/a*b</a></em></p>\n"
+        },
+        {
+            "name": "autolink unbalanced parens",
+            "md": "(see http://x.test/a_(b)))",
+            "wiki": false,
+            "exact": true,
+            "html": "<p>(see <a href=\"http://x.test/a_(b)\">http://x.test/a_(b)</a>))</p>\n"
+        },
+        {
+            "name": "autolink ftp",
+            "md": "get ftp://x.test/a here",
+            "wiki": false,
+            "exact": true,
+            "html": "<p>get <a href=\"ftp://x.test/a\">ftp://x.test/a</a> here</p>\n"
+        },
+        {
+            "name": "autolink unicode path",
+            "md": "http://x.test/caffè",
+            "wiki": false,
+            "exact": true,
+            "html": "<p><a href=\"http://x.test/caffè\">http://x.test/caffè</a></p>\n"
+        },
+        {
+            "name": "autolink upper case",
+            "md": "WWW.X.TEST and HTTP://X.TEST/A",
+            "wiki": false,
+            "exact": true,
+            "html": "<p><a href=\"WWW.X.TEST\">WWW.X.TEST</a> and <a href=\"HTTP://X.TEST/A\">HTTP://X.TEST/A</a></p>\n"
+        },
+        {
+            "name": "autolink credentials, port, query, fragment",
+            "md": "http://user:pw@x.test:8080/p?q=[1]#f",
+            "wiki": false,
+            "exact": true,
+            "html": "<p><a href=\"http://user:pw@x.test:8080/p?q=[1]#f\">http://user:pw@x.test:8080/p?q=[1]#f</a></p>\n"
+        },
+        {
+            "name": "autolink after a bracket",
+            "md": "[www.x.test",
+            "wiki": false,
+            "exact": true,
+            "html": "<p>[www.x.test</p>\n"
+        },
+        {
+            "name": "autolink after a no-break space",
+            "md": "a www.x.test",
+            "wiki": false,
+            "exact": true,
+            "html": "<p>a www.x.test</p>\n"
+        },
+        {
+            "name": "loose list",
+            "md": "- one\n\n- two",
+            "wiki": false,
+            "exact": true,
+            "html": "<ul>\n<li>\n<p>one</p>\n</li>\n<li>\n<p>two</p>\n</li>\n</ul>\n"
+        },
+        {
+            "name": "loose checklist",
+            "md": "- [ ] one\n\n- [x] two",
+            "wiki": false,
+            "exact": true,
+            "html": "<ul>\n<li>\n<p><input disabled=\"\" type=\"checkbox\"> one</p>\n</li>\n<li>\n<p><input checked=\"\" disabled=\"\" type=\"checkbox\"> two</p>\n</li>\n</ul>\n"
+        },
+        {
+            "name": "loose numbered from five",
+            "md": "5. five\n\n6. six",
+            "wiki": false,
+            "exact": true,
+            "html": "<ol start=\"5\">\n<li>\n<p>five</p>\n</li>\n<li>\n<p>six</p>\n</li>\n</ol>\n"
+        },
+        {
+            "name": "ordered sublist from three after an item's words",
+            "md": "- x\n\n  3. y\n  4. z",
+            "wiki": false,
+            "exact": true,
+            "html": "<ul>\n<li>\n<p>x</p>\n<ol start=\"3\">\n<li>y</li>\n<li>z</li>\n</ol>\n</li>\n</ul>\n"
+        },
+        {
+            "name": "href emoji",
+            "md": "[a](https://x.test/🙂)",
+            "wiki": false,
+            "exact": true,
+            "html": "<p><a href=\"https://x.test/%F0%9F%99%82\">a</a></p>\n"
+        },
+        {
+            "name": "link empty destination",
+            "md": "[x]() and []()",
+            "wiki": false,
+            "exact": true,
+            "html": "<p><a href=\"\">x</a> and <a href=\"\"></a></p>\n"
+        },
+        {
+            "name": "emphasis flanked by a symbol",
+            "md": "*$*alpha.\n\n*£*bravo.\n\n*€*charlie.",
+            "wiki": false,
+            "exact": true,
+            "html": "<p>*$*alpha.</p>\n<p>*£*bravo.</p>\n<p>*€*charlie.</p>\n"
+        },
+        {
+            "name": "links nested 150 deep",
+            "md": "[a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a ](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)",
+            "wiki": false,
+            "exact": true,
+            "html": "<p>[a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a [a <a href=\"/u\">a </a>](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)](/u)</p>\n"
+        },
+        {
+            "name": "destination past 32 parentheses",
+            "md": "[a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a](/u))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))",
+            "wiki": false,
+            "exact": true,
+            "html": "<p>[a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a]([a](<a href=\"%5Ba%5D(%5Ba%5D(%5Ba%5D(%5Ba%5D(%5Ba%5D(%5Ba%5D(%5Ba%5D(%5Ba%5D(%5Ba%5D(%5Ba%5D(%5Ba%5D(%5Ba%5D(%5Ba%5D(%5Ba%5D(%5Ba%5D(%5Ba%5D(%5Ba%5D(%5Ba%5D(%5Ba%5D(%5Ba%5D(%5Ba%5D(%5Ba%5D(%5Ba%5D(%5Ba%5D(%5Ba%5D(%5Ba%5D(%5Ba%5D(%5Ba%5D(%5Ba%5D(%5Ba%5D(%5Ba%5D(%5Ba%5D(/u))))))))))))))))))))))))))))))))\">a</a>)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))</p>\n"
+        },
+        {
+            "name": "emphasis nested 150 deep",
+            "md": "*a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a *a b c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c* c*",
+            "wiki": false,
+            "exact": false,
+            "exempt": "past 100 levels parse.ts leaves the outer runs as their characters (markdown-it's maxNesting), or the renderers recurse out of stack; league nests without limit.",
+            "html": "<p><em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a <em>a b c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em> c</em></p>\n"
+        },
+        {
+            "name": "blank line in indented code in an item",
+            "md": "- a\n\n      x\n        \n      y",
+            "wiki": false,
+            "exact": true,
+            "html": "<ul>\n<li>\n<p>a</p>\n<pre><code>x\n\ny\n</code></pre>\n</li>\n</ul>\n"
+        },
+        {
+            "name": "blank line in a fence in an item",
+            "md": "- a\n\n  ```\n  x\n      \n  y\n  ```",
+            "wiki": false,
+            "exact": true,
+            "html": "<ul>\n<li>\n<p>a</p>\n<pre><code>x\n\ny\n</code></pre>\n</li>\n</ul>\n"
+        },
+        {
+            "name": "box under four spaces",
+            "md": "    - [x]a",
+            "wiki": false,
+            "exact": true,
+            "html": "<ul>\n<li>[x]a</li>\n</ul>\n"
+        },
+        {
+            "name": "box under a tab",
+            "md": "\t- [ ]a",
+            "wiki": false,
+            "exact": true,
+            "html": "<ul>\n<li>[ ]a</li>\n</ul>\n"
+        },
+        {
+            "name": "box after indented prose",
+            "md": "    a\n3. [x]a",
+            "wiki": false,
+            "exact": true,
+            "html": "<p>a\n3. [x]a</p>\n"
+        },
+        {
+            "name": "box after a quote",
+            "md": ">a\n3. [ ]a",
+            "wiki": false,
+            "exact": true,
+            "html": "<blockquote>\n<p>a</p>\n</blockquote>\n<ol start=\"3\">\n<li>[ ]a</li>\n</ol>\n"
+        },
+        {
+            "name": "box then a marker",
+            "md": "- [x]- [ ]a",
+            "wiki": false,
+            "exact": true,
+            "html": "<ul>\n<li>[x]- [ ]a</li>\n</ul>\n"
+        },
+        {
+            "name": "box then a bullet in a numbered item",
+            "md": "1. [ ]- [x]a",
+            "wiki": false,
+            "exact": true,
+            "html": "<ol>\n<li>[ ]- [x]a</li>\n</ol>\n"
+        },
+        {
+            "name": "box in a nested item on one line",
+            "md": "- - [ ]a",
+            "wiki": false,
+            "exact": true,
+            "html": "<ul>\n<li>\n<ul>\n<li>[ ]a</li>\n</ul>\n</li>\n</ul>\n"
+        },
+        {
+            "name": "box in a nested numbered item on one line",
+            "md": "1. 1. [x]a",
+            "wiki": false,
+            "exact": true,
+            "html": "<ol>\n<li>\n<ol>\n<li>[x]a</li>\n</ol>\n</li>\n</ol>\n"
+        },
+        {
+            "name": "box with no words before a box",
+            "md": "- [x]\n- [ ]a",
+            "wiki": false,
+            "exact": true,
+            "html": "<ul>\n<li>[x]</li>\n<li>[ ]a</li>\n</ul>\n"
+        },
+        {
+            "name": "box with no words after a box",
+            "md": "- [ ]a\n- [ ]",
+            "wiki": false,
+            "exact": true,
+            "html": "<ul>\n<li>[ ]a</li>\n<li>[ ]</li>\n</ul>\n"
+        },
+        {
+            "name": "box with no words in another list",
+            "md": "1. [ ]\n- [ ]a",
+            "wiki": false,
+            "exact": true,
+            "html": "<ol>\n<li>[ ]</li>\n</ol>\n<ul>\n<li>[ ]a</li>\n</ul>\n"
+        },
+        {
+            "name": "box after an unclosed indented fence",
+            "md": "a\n\t```\n- [ ]a",
+            "wiki": false,
+            "exact": true,
+            "html": "<p>a\n```</p>\n<ul>\n<li>[ ]a</li>\n</ul>\n"
+        },
+        {
+            "name": "box nested under an empty quoted item",
+            "md": ">1.\n    - [ ]a",
+            "wiki": false,
+            "exact": true,
+            "html": "<blockquote>\n<ol>\n<li></li>\n</ol>\n</blockquote>\n<pre><code>- [ ]a\n</code></pre>\n"
+        },
+        {
+            "name": "box nested under an item opening blank",
+            "md": " -\n      - [ ]a",
+            "wiki": false,
+            "exact": true,
+            "html": "<ul>\n<li>\n<pre><code>- [ ]a\n</code></pre>\n</li>\n</ul>\n"
+        },
+        {
+            "name": "box nested under an item of spaces",
+            "md": "-  \n      - [ ]a",
+            "wiki": false,
+            "exact": true,
+            "html": "<ul>\n<li>\n<pre><code>- [ ]a\n</code></pre>\n</li>\n</ul>\n"
+        },
+        {
+            "name": "box nested under a dash in words",
+            "md": "1.   -a\n    - [x]a",
+            "wiki": false,
+            "exact": true,
+            "html": "<ol>\n<li>-a\n- [x]a</li>\n</ol>\n"
+        },
+        {
+            "name": "box nested under a box",
+            "md": "- [x]-\n      - [ ]a",
+            "wiki": false,
+            "exact": true,
+            "html": "<ul>\n<li>[x]-\n- [ ]a</li>\n</ul>\n"
+        },
+        {
+            "name": "box after a quoted fence",
+            "md": ">```\na\n>```\n>- [x]a",
+            "wiki": false,
+            "exact": true,
+            "html": "<blockquote>\n<pre><code></code></pre>\n</blockquote>\n<p>a</p>\n<blockquote>\n<pre><code>- [x]a\n</code></pre>\n</blockquote>\n"
+        },
+        {
+            "name": "box in a lazily nested list",
+            "md": "1\n   - 1\n    - [x]1",
+            "wiki": false,
+            "exact": true,
+            "html": "<p>1</p>\n<ul>\n<li>1\n- [x]1</li>\n</ul>\n"
+        },
+        {
+            "name": "boxes across three lists",
+            "md": "1. [x]- [ ]a\n- [x]\n- [ ]a",
+            "wiki": false,
+            "exact": true,
+            "html": "<ol>\n<li>[x]- [ ]a</li>\n</ol>\n<ul>\n<li>[x]</li>\n<li>[ ]a</li>\n</ul>\n"
+        },
+        {
+            "name": "nested empty item over a line",
+            "md": "- -\n  a",
+            "wiki": false,
+            "exact": true,
+            "html": "<ul>\n<li>\n<ul>\n<li></li>\n</ul>\na</li>\n</ul>\n"
+        },
+        {
+            "name": "box over a lazy line",
+            "md": "- [x]\na",
+            "wiki": false,
+            "exact": true,
+            "html": "<ul>\n<li><input checked=\"\" disabled=\"\" type=\"checkbox\">\na</li>\n</ul>\n"
+        },
+        {
+            "name": "empty nested item after a blank",
+            "md": "- a\n\n  -",
+            "wiki": false,
+            "exact": true,
+            "html": "<ul>\n<li>\n<p>a</p>\n<ul>\n<li></li>\n</ul>\n</li>\n</ul>\n"
+        },
+        {
+            "name": "box with two spaces",
+            "md": "- [x]  a",
+            "wiki": false,
+            "exact": true,
+            "html": "<ul>\n<li><input checked=\"\" disabled=\"\" type=\"checkbox\">  a</li>\n</ul>\n"
+        },
+        {
+            "name": "quote, blank, quote in an item",
+            "md": "- >\n\n  >",
+            "wiki": false,
+            "exact": true,
+            "html": "<ul>\n<li>\n<blockquote>\n</blockquote>\n<blockquote>\n</blockquote>\n</li>\n</ul>\n"
+        },
+        {
+            "name": "nested item of a lone dash",
+            "md": "- a\n  - -",
+            "wiki": false,
+            "exact": true,
+            "html": "<ul>\n<li>a\n<ul>\n<li>\n<ul>\n<li></li>\n</ul>\n</li>\n</ul>\n</li>\n</ul>\n"
+        },
+        {
+            "name": "numbered item opening with a dash",
+            "md": "1. -\n   a",
+            "wiki": false,
+            "exact": true,
+            "html": "<ol>\n<li>\n<ul>\n<li></li>\n</ul>\na</li>\n</ol>\n"
+        },
+        {
+            "name": "tab and space after a bullet",
+            "md": "-\t a",
+            "wiki": false,
+            "exact": true,
+            "html": "<ul>\n<li>a</li>\n</ul>\n"
+        },
+        {
+            "name": "space and tab after a quote",
+            "md": "> \ta",
+            "wiki": false,
+            "exact": true,
+            "html": "<blockquote>\n<p>a</p>\n</blockquote>\n"
+        },
+        {
+            "name": "lazy line after a quoted empty item",
+            "md": ">-\na",
+            "wiki": false,
+            "exact": true,
+            "html": "<blockquote>\n<ul>\n<li></li>\n</ul>\n</blockquote>\n<p>a</p>\n"
+        },
+        {
+            "name": "lazy line after a quoted heading",
+            "md": ">#\na",
+            "wiki": false,
+            "exact": true,
+            "html": "<blockquote>\n<h1></h1>\n</blockquote>\n<p>a</p>\n"
+        },
+        {
+            "name": "quote then a list",
+            "md": ">a\n1.",
+            "wiki": false,
+            "exact": true,
+            "html": "<blockquote>\n<p>a</p>\n</blockquote>\n<ol>\n<li></li>\n</ol>\n"
+        },
+        {
+            "name": "lazy line after a quoted fence",
+            "md": ">```\na",
+            "wiki": false,
+            "exact": true,
+            "html": "<blockquote>\n<pre><code></code></pre>\n</blockquote>\n<p>a</p>\n"
+        },
+        {
+            "name": "box then a quote marker",
+            "md": "- [ ]>",
+            "wiki": false,
+            "exact": true,
+            "html": "<ul>\n<li>[ ]&gt;</li>\n</ul>\n"
+        },
+        {
+            "name": "box then a heading marker",
+            "md": "- [x]#",
+            "wiki": false,
+            "exact": true,
+            "html": "<ul>\n<li>[x]#</li>\n</ul>\n"
+        },
+        {
+            "name": "item opening blank",
+            "md": "-\n\n  a",
+            "wiki": false,
+            "exact": true,
+            "html": "<ul>\n<li></li>\n</ul>\n<p>a</p>\n"
+        },
+        {
+            "name": "item of spaces then words",
+            "md": "-  \n  a",
+            "wiki": false,
+            "exact": true,
+            "html": "<ul>\n<li>a</li>\n</ul>\n"
+        },
+        {
+            "name": "fence in an item, lazy line",
+            "md": "- ```\na",
+            "wiki": false,
+            "exact": true,
+            "html": "<ul>\n<li>\n<pre><code></code></pre>\n</li>\n</ul>\n<p>a</p>\n"
+        },
+        {
+            "name": "nested numbered item, lazy line",
+            "md": "1. 1.\na",
+            "wiki": false,
+            "exact": true,
+            "html": "<ol>\n<li>\n<ol>\n<li></li>\n</ol>\n</li>\n</ol>\n<p>a</p>\n"
+        },
+        {
+            "name": "tab after an empty numbered item",
+            "md": "1.\t\n\ta",
+            "wiki": false,
+            "exact": true,
+            "html": "<ol>\n<li>a</li>\n</ol>\n"
+        },
+        {
+            "name": "quote marker four in, under a wide item",
+            "md": "101. a\n    >",
+            "wiki": false,
+            "exact": true,
+            "html": "<ol start=\"101\">\n<li>a\n&gt;</li>\n</ol>\n"
+        },
+        {
+            "name": "quoted nested list, empty item",
+            "md": ">  10. - a\n>     -",
+            "wiki": false,
+            "exact": true,
+            "html": "<blockquote>\n<ol start=\"10\">\n<li>\n<ul>\n<li>a\n-</li>\n</ul>\n</li>\n</ol>\n</blockquote>\n"
+        },
+        {
+            "name": "nested quote, outdented quote marker",
+            "md": ">>a\n    >",
+            "wiki": false,
+            "exact": true,
+            "html": "<blockquote>\n<blockquote>\n<p>a\n&gt;</p>\n</blockquote>\n</blockquote>\n"
+        },
+        {
+            "name": "empty quote, indented quote marker",
+            "md": ">\n    >",
+            "wiki": false,
+            "exact": true,
+            "html": "<blockquote>\n</blockquote>\n<pre><code>&gt;\n</code></pre>\n"
+        },
+        {
+            "name": "quoted item, indented fence",
+            "md": ">1. ~\n>    ```",
+            "wiki": false,
+            "exact": true,
+            "html": "<blockquote>\n<ol>\n<li>~\n<pre><code></code></pre>\n</li>\n</ol>\n</blockquote>\n"
+        },
+        {
+            "name": "quote in an item before the next item",
+            "md": "- a\n  > q\n  2. b",
+            "wiki": false,
+            "exact": true,
+            "html": "<ul>\n<li>a\n<blockquote>\n<p>q</p>\n</blockquote>\n<ol start=\"2\">\n<li>b</li>\n</ol>\n</li>\n</ul>\n"
+        },
+        {
+            "name": "two spaces after a marker, dash under it",
+            "md": "-  a\n  -",
+            "wiki": false,
+            "exact": true,
+            "html": "<ul>\n<li>a</li>\n<li></li>\n</ul>\n"
+        },
+        {
+            "name": "two spaces after a marker, code under it",
+            "md": "-  a\n\n      a",
+            "wiki": false,
+            "exact": true,
+            "html": "<ul>\n<li>\n<p>a</p>\n<p>a</p>\n</li>\n</ul>\n"
+        },
+        {
+            "name": "two spaces after a number, box under it",
+            "md": "1.  a\n       - [ ] a",
+            "wiki": false,
+            "exact": true,
+            "html": "<ol>\n<li>a\n<ul>\n<li><input disabled=\"\" type=\"checkbox\"> a</li>\n</ul>\n</li>\n</ol>\n"
+        },
+        {
+            "name": "tab stops in a nested quote",
+            "md": ">>\t\ta",
+            "wiki": false,
+            "exact": false,
+            "exempt": "league expands a tab after a nested quote marker to a different column than CommonMark's tab stops; one space of code indent differs.",
+            "html": "<blockquote>\n<blockquote>\n<pre><code> a\n</code></pre>\n</blockquote>\n</blockquote>\n"
+        },
+        {
+            "name": "box in a later paragraph",
+            "md": "- a\n\n  [ ] a",
+            "wiki": false,
+            "exact": false,
+            "exempt": "league draws a box on any paragraph directly in an item; a ListItem holds one box, its first paragraph's.",
+            "html": "<ul>\n<li>\n<p>a</p>\n<p><input disabled=\"\" type=\"checkbox\"> a</p>\n</li>\n</ul>\n"
+        },
+        {
+            "name": "fence holding one blank line",
+            "md": ">```\n>",
+            "wiki": false,
+            "exact": false,
+            "exempt": "a code block's text keeps no trailing newline in the tree, so a fence holding one blank line reads as an empty one.",
+            "html": "<blockquote>\n<pre><code>\n</code></pre>\n</blockquote>\n"
+        }
+    ],
+    "anchors": [
+        {
+            "md": "# Intro\n\nText.\n\n## Plan\n\n## Plan\n\n### Plan",
+            "prefix": "n12-",
+            "html": "<h1 id=\"n12-intro\">Intro</h1>\n<p>Text.</p>\n<h2 id=\"n12-plan\">Plan</h2>\n<h2 id=\"n12-plan-2\">Plan</h2>\n<h3 id=\"n12-plan-3\">Plan</h3>\n",
+            "headings": [
+                {
+                    "level": 1,
+                    "id": "n12-intro",
+                    "text": "Intro"
+                },
+                {
+                    "level": 2,
+                    "id": "n12-plan",
+                    "text": "Plan"
+                },
+                {
+                    "level": 2,
+                    "id": "n12-plan-2",
+                    "text": "Plan"
+                },
+                {
+                    "level": 3,
+                    "id": "n12-plan-3",
+                    "text": "Plan"
+                }
+            ]
+        },
+        {
+            "md": "## Café **Größe** 2026\n\n## ✳\n\n## ✳",
+            "prefix": "n12-",
+            "html": "<h2 id=\"n12-café-größe-2026\">Café <strong>Größe</strong> 2026</h2>\n<h2 id=\"n12-h2\">✳</h2>\n<h2 id=\"n12-h3\">✳</h2>\n",
+            "headings": [
+                {
+                    "level": 2,
+                    "id": "n12-café-größe-2026",
+                    "text": "Café Größe 2026"
+                },
+                {
+                    "level": 2,
+                    "id": "n12-h2",
+                    "text": "✳"
+                },
+                {
+                    "level": 2,
+                    "id": "n12-h3",
+                    "text": "✳"
+                }
+            ]
+        },
+        {
+            "md": "## ask <@18>\n\n## ask <@7>\n\n## [[Rota]] and `code`",
+            "prefix": "n12-",
+            "html": "<h2 id=\"n12-ask-nika-anglani\">ask <span class=\"tasks-mention\" data-mention-id=\"18\" contenteditable=\"false\">@Nika Anglani</span></h2>\n<h2 id=\"n12-ask-someone\">ask <span class=\"tasks-mention\" data-mention-id=\"7\" contenteditable=\"false\">@someone</span></h2>\n<h2 id=\"n12-rota-and-code\"><a class=\"tasks-wiki\" href=\"/notes/3/open\" data-wiki-title=\"Rota\">Rota</a> and <code>code</code></h2>\n",
+            "headings": [
+                {
+                    "level": 2,
+                    "id": "n12-ask-nika-anglani",
+                    "text": "ask @Nika Anglani"
+                },
+                {
+                    "level": 2,
+                    "id": "n12-ask-someone",
+                    "text": "ask @someone"
+                },
+                {
+                    "level": 2,
+                    "id": "n12-rota-and-code",
+                    "text": "Rota and code"
+                }
+            ]
+        },
+        {
+            "md": "## [link words](https://x.test) -- dashes --\n\n> ## Quoted",
+            "prefix": "n12-",
+            "html": "<h2 id=\"n12-link-words-dashes\"><a href=\"https://x.test\">link words</a> -- dashes --</h2>\n<blockquote>\n<h2 id=\"n12-quoted\">Quoted</h2>\n</blockquote>\n",
+            "headings": [
+                {
+                    "level": 2,
+                    "id": "n12-link-words-dashes",
+                    "text": "link words -- dashes --"
+                },
+                {
+                    "level": 2,
+                    "id": "n12-quoted",
+                    "text": "Quoted"
+                }
+            ]
+        },
+        {
+            "md": "## ÉTÉ Déjà-vu\n\n## x_y 1.2",
+            "prefix": "n12-",
+            "html": "<h2 id=\"n12-ÉtÉ-déjà-vu\">ÉTÉ Déjà-vu</h2>\n<h2 id=\"n12-x-y-1-2\">x_y 1.2</h2>\n",
+            "headings": [
+                {
+                    "level": 2,
+                    "id": "n12-ÉtÉ-déjà-vu",
+                    "text": "ÉTÉ Déjà-vu"
+                },
+                {
+                    "level": 2,
+                    "id": "n12-x-y-1-2",
+                    "text": "x_y 1.2"
+                }
+            ]
+        },
+        {
+            "md": "## Plan <u>this</u> week\n\n## <mark>Hot</mark> topic",
+            "prefix": "n12-",
+            "html": "<h2 id=\"n12-plan-this-week\">Plan this week</h2>\n<h2 id=\"n12-hot-topic\">Hot topic</h2>\n",
+            "headings": [
+                {
+                    "level": 2,
+                    "id": "n12-plan-this-week",
+                    "text": "Plan this week"
+                },
+                {
+                    "level": 2,
+                    "id": "n12-hot-topic",
+                    "text": "Hot topic"
+                }
+            ]
+        }
+    ]
+}

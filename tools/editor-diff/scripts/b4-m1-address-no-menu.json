@@ -1,0 +1,25 @@
+{
+  "name": "b4-m1-address-no-menu",
+  "chrome": "description",
+  "seed": "",
+  "steps": [
+    {
+      "focus": true
+    },
+    {
+      "type": "a@ni"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "key": "Enter"
+    },
+    {
+      "type": "x"
+    },
+    {
+      "blur": true
+    }
+  ]
+}

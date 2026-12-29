@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-cached-attachment-path"
+description = "Enables the cached_attachment_path command without any pre-configured scope."
+commands.allow = ["cached_attachment_path"]
+
+[[permission]]
+identifier = "deny-cached-attachment-path"
+description = "Denies the cached_attachment_path command without any pre-configured scope."
+commands.deny = ["cached_attachment_path"]

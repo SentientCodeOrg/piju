@@ -1,0 +1,25 @@
+{
+  "name": "b4-m4-emoji",
+  "chrome": "comment",
+  "seed": "",
+  "steps": [
+    {
+      "focus": true
+    },
+    {
+      "click": "[data-rich-emoji]"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "click": "[data-emoji-pick]"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "blur": true
+    }
+  ]
+}

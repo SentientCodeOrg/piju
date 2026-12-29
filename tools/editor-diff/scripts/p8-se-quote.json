@@ -1,0 +1,22 @@
+{
+  "name": "p8-se-quote",
+  "chrome": "description",
+  "seed": "> one",
+  "steps": [
+    {
+      "select": "end"
+    },
+    {
+      "key": "Shift+Enter"
+    },
+    {
+      "type": "two"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "blur": true
+    }
+  ]
+}

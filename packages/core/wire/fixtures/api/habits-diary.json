@@ -1,0 +1,38 @@
+{
+    "captured_from": "piju:tests/Feature/CaptureWireFixturesTest.php",
+    "status": 200,
+    "headers": {
+        "X-Tenant-Id": "1"
+    },
+    "body": {
+        "diary": {
+            "1": [
+                {
+                    "day": "2026-09-24",
+                    "dayLabel": "Thursday 24 September 2026",
+                    "note": "Loose hips",
+                    "kept": true,
+                    "skipped": false,
+                    "amount": 1
+                },
+                {
+                    "day": "2026-09-23",
+                    "dayLabel": "Wednesday 23 September 2026",
+                    "note": "Easy",
+                    "kept": true,
+                    "skipped": false,
+                    "amount": 1
+                },
+                {
+                    "day": "2026-09-22",
+                    "dayLabel": "Tuesday 22 September 2026",
+                    "note": "",
+                    "kept": false,
+                    "skipped": true,
+                    "amount": 0
+                }
+            ]
+        },
+        "before": null
+    }
+}

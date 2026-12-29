@@ -1,0 +1,1222 @@
+{
+    "generated_by": "Every `expect` below is what App\\Services\\GanttLinks::plan() and App\\Services\\CriticalPath::of() ACTUALLY ANSWERED when handed the `bars`, `links`, `order` and expanded `repeat` beside it, and `day_numbers` is CriticalPath::day() answering through reflection. NEVER edit one by hand: a hand-written expectation pins somebody's reading of the code instead of the code, which is the one thing this file exists to stop. To regenerate after a deliberate change to either service, run both over each case's own inputs — tests/Tasks/GanttLayoutAgreesTest.php already carries the `expand()` and `ordered()` this needs, and sorts the answers the same way — and write what they say straight back here. Then let the vitest side fail until the TypeScript follows.",
+    "read_by": [ "tests/Tasks/GanttLayoutAgreesTest.php", "packages/ui/__tests__/app/mine/ganttLinks.test.ts", "packages/ui/__tests__/app/mine/criticalPath.test.ts", "packages/ui/__tests__/app/mine/spanRules.test.ts" ],
+    "shape": {
+        "bars": "id => {start, due}, either date nullable. Written ascending; the walk order is `order` below, or ascending id when that is absent.",
+        "links": "{blocker, blocked}, in the order the query answered them — arrows follow it, and so does the MAX_ARROWS cut-off.",
+        "order": "OPTIONAL. The ids in the order the chart drew its rows, which is the order timeline.blade.php builds $ganttBars in. Only CriticalPath reads it, and only a tie in end dates can notice.",
+        "repeat": "OPTIONAL, and the ONLY thing here that is not literal: five thousand identical links are noise nobody can read. For i in 0..times-1, a bar is added at blocker.id + i*step and another at blocked.id + i*step, and a link between them is appended. Expanded after the literal bars and links, identically by all three readers.",
+        "expect.more": "A LIST, not an object: GanttLinks::plan() ksorts `more`, and a list is how that order is asserted rather than assumed.",
+        "expect.critical": "The KEYS of what CriticalPath::of() answered, sorted — tasks numerically, links as strings. Membership is the claim; the walk order is not."
+    },
+    "constants": { "MAX_ARROWS": 300, "MAX_EDGES": 5000 },
+    "day_numbers": {
+        "why": "CriticalPath::day() answering, through reflection, for every date the cases use and for the awkward ones none of them reach. criticalPath.ts borrows the identical arithmetic from spanRules.ts (mineSpanDayNumber), so this is where the two are held together — a UTC day count, never strtotime() in the server zone, because the answer must be a whole number of days on the day a clock changes.",
+        "agree": {
+            "": null,
+            "0070-06-15": 165,
+            "0099-12-31": 10956,
+            "0101-01-01": -682638,
+            "1969-12-28": -4,
+            "1969-12-31": -1,
+            "1970-01-01": 0,
+            "1970-01-02": 1,
+            "2024-02-29": 19782,
+            "2026-00-00": 20422,
+            "2026-02-30": 20514,
+            "2026-08-20": 20685,
+            "2026-08-24": 20689,
+            "2026-08-25": 20690,
+            "2026-09-01": 20697,
+            "2026-09-01T00:00:00": null,
+            "2026-09-02": 20698,
+            "2026-09-03": 20699,
+            "2026-09-04": 20700,
+            "2026-09-05": 20701,
+            "2026-09-06": 20702,
+            "2026-09-07": 20703,
+            "2026-09-08": 20704,
+            "2026-09-09": 20705,
+            "2026-09-10": 20706,
+            "2026-09-11": 20707,
+            "2026-09-12": 20708,
+            "2026-09-13": 20709,
+            "2026-09-14": 20710,
+            "2026-09-16": 20712,
+            "2026-09-17": 20713,
+            "2026-09-18": 20714,
+            "2026-09-20": 20716,
+            "2026-12-31": 20818,
+            "2026-13-45": 20863,
+            "2026-9-1": null,
+            "2027-01-01": 20819,
+            "9999-12-31": 2932896,
+            "not-a-date": null
+        },
+        "disagree_why": "KNOWN, MEASURED TO THE YEAR, AND OUT OF THE PRODUCT'S REACH. gmmktime() still carries mktime's two-digit-year rule (0-69 mean 2000-2069, 70-100 mean 1970-2000) while JavaScript Date.UTC() maps 0-99 to 1900-1999 and takes 100 literally. Measured, the two answer the same day for years 0070-0099 and for 0101 upwards, and a DIFFERENT century for 0000-0069 and for exactly 0100. Neither a date input nor a `date` column can produce one. Recorded rather than fixed: fixing it would change mineSpanDayNumber() and with it spanDrag.ts, whose behaviour the extraction that created spanRules.ts was required not to touch. The browser side asserts these DISAGREE, so a change to either lands here first.",
+        "disagree": { "0000-01-01": 10957, "0001-01-01": 11323, "0050-01-01": 29220, "0069-12-31": 36524, "0100-01-01": 10957 }
+    },
+    "cases": [
+        {
+            "name": "a chart with nothing on it",
+            "why": "The premise. No bars is the state every /mine timeline starts in — the dev fixture draws exactly this — and both functions have their own early return for it.",
+            "bars": {},
+            "links": [],
+            "expect": {
+                "arrows": [],
+                "more": [],
+                "critical": {
+                    "tasks": [],
+                    "links": []
+                }
+            }
+        },
+        {
+            "name": "one drawn link is one arrow, and the arrow is not the path",
+            "why": "The ordinary case, and it separates the two answers: the edge is drawable and neither violated nor critical, because the blocker has a day of slack in it.",
+            "bars": {
+                "1": { "start": "2026-09-01", "due": "2026-09-03" },
+                "2": { "start": "2026-09-05", "due": "2026-09-08" }
+            },
+            "links": [
+                { "blocker": 1, "blocked": 2 }
+            ],
+            "expect": {
+                "arrows": [
+                    { "from": 1, "to": 2, "violated": false }
+                ],
+                "more": [],
+                "critical": {
+                    "tasks": [ 2 ],
+                    "links": []
+                }
+            }
+        },
+        {
+            "name": "no links at all: whatever is due last is critical",
+            "why": "The definition doing its job rather than a hole in it — and the reason the marker is a control the reader turns ON. Two bars tie on the last day and both are marked.",
+            "bars": {
+                "1": { "start": "2026-09-01", "due": "2026-09-03" },
+                "2": { "start": "2026-09-01", "due": "2026-09-09" },
+                "3": { "start": "2026-09-01", "due": "2026-09-09" }
+            },
+            "links": [],
+            "expect": {
+                "arrows": [],
+                "more": [],
+                "critical": {
+                    "tasks": [ 2, 3 ],
+                    "links": []
+                }
+            }
+        },
+        {
+            "name": "a one-date bar is a moment at that date",
+            "why": "A deadline with no start, and a start with no deadline. Both functions fall back to whichever date the task has — a third reading would put the path on a different set of tasks from the arrows over it.",
+            "bars": {
+                "1": { "start": null, "due": "2026-09-03" },
+                "2": { "start": "2026-09-04", "due": null }
+            },
+            "links": [
+                { "blocker": 1, "blocked": 2 }
+            ],
+            "expect": {
+                "arrows": [
+                    { "from": 1, "to": 2, "violated": false }
+                ],
+                "more": [],
+                "critical": {
+                    "tasks": [ 1, 2 ],
+                    "links": [ "1:2" ]
+                }
+            }
+        },
+        {
+            "name": "an edge with one end off the chart is a number, never an arrow",
+            "why": "The feature: an arrow to nowhere claims a position it has not got. Two links leave bar 1 for tasks that are not drawn and one arrives at bar 2 from one; the third has NEITHER end on the chart and is nothing to say at all.",
+            "bars": {
+                "1": { "start": "2026-09-01", "due": "2026-09-03" },
+                "2": { "start": "2026-09-04", "due": "2026-09-06" }
+            },
+            "links": [
+                { "blocker": 1, "blocked": 99 },
+                { "blocker": 1, "blocked": 98 },
+                { "blocker": 97, "blocked": 2 },
+                { "blocker": 96, "blocked": 95 }
+            ],
+            "expect": {
+                "arrows": [],
+                "more": [
+                    { "id": 1, "count": 2 },
+                    { "id": 2, "count": 1 }
+                ],
+                "critical": {
+                    "tasks": [ 2 ],
+                    "links": []
+                }
+            }
+        },
+        {
+            "name": "a violated edge whose blocker has negative float",
+            "why": "Somebody moved one date and not the other: the blocker finishes a fortnight after its dependant begins. The arrow is red and the blocker is critical and then some — negative float is critical and already broken.",
+            "bars": {
+                "1": { "start": "2026-09-01", "due": "2026-09-20" },
+                "2": { "start": "2026-09-05", "due": "2026-09-08" }
+            },
+            "links": [
+                { "blocker": 1, "blocked": 2 }
+            ],
+            "expect": {
+                "arrows": [
+                    { "from": 1, "to": 2, "violated": true }
+                ],
+                "more": [],
+                "critical": {
+                    "tasks": [ 1 ],
+                    "links": []
+                }
+            }
+        },
+        {
+            "name": "a blocker ending on the day its dependant starts",
+            "why": "The boundary of violates(): same day counts, because a task cannot begin on the morning its blocker is still being finished. Here the violated edge is ALSO on the critical path, which the case above is not.",
+            "bars": {
+                "1": { "start": "2026-09-01", "due": "2026-09-05" },
+                "2": { "start": "2026-09-05", "due": "2026-09-09" }
+            },
+            "links": [
+                { "blocker": 1, "blocked": 2 }
+            ],
+            "expect": {
+                "arrows": [
+                    { "from": 1, "to": 2, "violated": true }
+                ],
+                "more": [],
+                "critical": {
+                    "tasks": [ 1, 2 ],
+                    "links": [ "1:2" ]
+                }
+            }
+        },
+        {
+            "name": "a long chain that finishes early is not the critical path",
+            "why": "THE case that defines the feature. Four linked tasks finishing on the 8th, one unlinked task finishing on the 20th. \"Longest chain\" marks the four; float marks the one.",
+            "bars": {
+                "1": { "start": "2026-09-01", "due": "2026-09-02" },
+                "2": { "start": "2026-09-03", "due": "2026-09-04" },
+                "3": { "start": "2026-09-05", "due": "2026-09-06" },
+                "4": { "start": "2026-09-07", "due": "2026-09-08" },
+                "9": { "start": "2026-09-01", "due": "2026-09-20" }
+            },
+            "links": [
+                { "blocker": 1, "blocked": 2 },
+                { "blocker": 2, "blocked": 3 },
+                { "blocker": 3, "blocked": 4 }
+            ],
+            "expect": {
+                "arrows": [
+                    { "from": 1, "to": 2, "violated": false },
+                    { "from": 2, "to": 3, "violated": false },
+                    { "from": 3, "to": 4, "violated": false }
+                ],
+                "more": [],
+                "critical": {
+                    "tasks": [ 9 ],
+                    "links": []
+                }
+            }
+        },
+        {
+            "name": "a chain long enough to matter, landing on the last day",
+            "why": "The same shape as the case above and the opposite answer: five tasks nose-to-tail with no slack anywhere, ending on the last day of the chart. Every task and every edge is on the path.",
+            "bars": {
+                "1": { "start": "2026-09-01", "due": "2026-09-03" },
+                "2": { "start": "2026-09-04", "due": "2026-09-06" },
+                "3": { "start": "2026-09-07", "due": "2026-09-10" },
+                "4": { "start": "2026-09-11", "due": "2026-09-12" },
+                "5": { "start": "2026-09-13", "due": "2026-09-20" }
+            },
+            "links": [
+                { "blocker": 1, "blocked": 2 },
+                { "blocker": 2, "blocked": 3 },
+                { "blocker": 3, "blocked": 4 },
+                { "blocker": 4, "blocked": 5 }
+            ],
+            "expect": {
+                "arrows": [
+                    { "from": 1, "to": 2, "violated": false },
+                    { "from": 2, "to": 3, "violated": false },
+                    { "from": 3, "to": 4, "violated": false },
+                    { "from": 4, "to": 5, "violated": false }
+                ],
+                "more": [],
+                "critical": {
+                    "tasks": [ 1, 2, 3, 4, 5 ],
+                    "links": [ "1:2", "2:3", "3:4", "4:5" ]
+                }
+            }
+        },
+        {
+            "name": "slack inside a chain lets everything before it go",
+            "why": "A week of nothing between the first task and the second. The tail is still critical; everything upstream of the gap has room to move, and saying otherwise would be the marker lying about the one thing it is for.",
+            "bars": {
+                "1": { "start": "2026-09-01", "due": "2026-09-03" },
+                "2": { "start": "2026-09-14", "due": "2026-09-16" },
+                "3": { "start": "2026-09-17", "due": "2026-09-20" }
+            },
+            "links": [
+                { "blocker": 1, "blocked": 2 },
+                { "blocker": 2, "blocked": 3 }
+            ],
+            "expect": {
+                "arrows": [
+                    { "from": 1, "to": 2, "violated": false },
+                    { "from": 2, "to": 3, "violated": false }
+                ],
+                "more": [],
+                "critical": {
+                    "tasks": [ 2, 3 ],
+                    "links": [ "2:3" ]
+                }
+            }
+        },
+        {
+            "name": "a slack link between two critical tasks is not on the path",
+            "why": "Both ends critical is not enough for the edge. Task 1 is pinned through task 2; its link to task 3 has a fortnight of spare in it, and drawing that as part of the path would say the slack is not there.",
+            "bars": {
+                "1": { "start": "2026-09-01", "due": "2026-09-03" },
+                "2": { "start": "2026-09-04", "due": "2026-09-20" },
+                "3": { "start": "2026-09-18", "due": "2026-09-20" }
+            },
+            "links": [
+                { "blocker": 1, "blocked": 2 },
+                { "blocker": 1, "blocked": 3 }
+            ],
+            "expect": {
+                "arrows": [
+                    { "from": 1, "to": 2, "violated": false },
+                    { "from": 1, "to": 3, "violated": false }
+                ],
+                "more": [],
+                "critical": {
+                    "tasks": [ 1, 2, 3 ],
+                    "links": [ "1:2" ]
+                }
+            }
+        },
+        {
+            "name": "two equally tight successors are both on the path",
+            "why": "The path forks. One blocker, two dependants squeezed identically, and the backward pass has no reason to prefer either — so both edges are marked.",
+            "bars": {
+                "1": { "start": "2026-09-01", "due": "2026-09-03" },
+                "2": { "start": "2026-09-04", "due": "2026-09-10" },
+                "3": { "start": "2026-09-04", "due": "2026-09-10" }
+            },
+            "links": [
+                { "blocker": 1, "blocked": 2 },
+                { "blocker": 1, "blocked": 3 }
+            ],
+            "expect": {
+                "arrows": [
+                    { "from": 1, "to": 2, "violated": false },
+                    { "from": 1, "to": 3, "violated": false }
+                ],
+                "more": [],
+                "critical": {
+                    "tasks": [ 1, 2, 3 ],
+                    "links": [ "1:2", "1:3" ]
+                }
+            }
+        },
+        {
+            "name": "a tie in end dates, the blocker walked first",
+            "why": "THE CASE THAT PINS THE WALK ORDER, and it is why criticalOf() takes one. Tasks 1 and 2 both end on the 5th and 1 blocks 2, so the sort leaves them in input order. Reached first, task 1 finds its dependant unanswered and falls back to the dates it actually has.",
+            "bars": {
+                "1": { "start": "2026-09-01", "due": "2026-09-05" },
+                "2": { "start": "2026-09-03", "due": "2026-09-05" },
+                "3": { "start": "2026-09-01", "due": "2026-09-10" }
+            },
+            "links": [
+                { "blocker": 1, "blocked": 2 }
+            ],
+            "order": [ 1, 2, 3 ],
+            "expect": {
+                "arrows": [
+                    { "from": 1, "to": 2, "violated": true }
+                ],
+                "more": [],
+                "critical": {
+                    "tasks": [ 1, 3 ],
+                    "links": []
+                }
+            }
+        },
+        {
+            "name": "the same tie, the blocked task walked first",
+            "why": "The identical bars and the identical link, drawn in a different row order — and a DIFFERENT answer, because task 2 now has a latest finish by the time task 1 asks for one. This is the whole reason the walk order is an argument rather than an assumption.",
+            "bars": {
+                "1": { "start": "2026-09-01", "due": "2026-09-05" },
+                "2": { "start": "2026-09-03", "due": "2026-09-05" },
+                "3": { "start": "2026-09-01", "due": "2026-09-10" }
+            },
+            "links": [
+                { "blocker": 1, "blocked": 2 }
+            ],
+            "order": [ 2, 1, 3 ],
+            "expect": {
+                "arrows": [
+                    { "from": 1, "to": 2, "violated": true }
+                ],
+                "more": [],
+                "critical": {
+                    "tasks": [ 3 ],
+                    "links": []
+                }
+            }
+        },
+        {
+            "name": "a finished blocker is still on the path",
+            "why": "Work done last month, feeding work that is still running. Neither function is told a task is finished — timeline.blade.php builds its bars from every drawn row and filters nothing — so a completed blocker is marked like any other, which is the settled behaviour: the chart shows the shape of the plan, and what has been done is part of that shape.",
+            "bars": {
+                "1": { "start": "2026-08-20", "due": "2026-08-24" },
+                "2": { "start": "2026-08-25", "due": "2026-09-10" }
+            },
+            "links": [
+                { "blocker": 1, "blocked": 2 }
+            ],
+            "expect": {
+                "arrows": [
+                    { "from": 1, "to": 2, "violated": false }
+                ],
+                "more": [],
+                "critical": {
+                    "tasks": [ 1, 2 ],
+                    "links": [ "1:2" ]
+                }
+            }
+        },
+        {
+            "name": "the same edge twice, a row pointing at itself, and an id that is not one",
+            "why": "uq_dependencies makes the duplicate impossible today; a chart is not the place to find out it stopped being. A self-link would be an arrow leaving a bar and arriving back at it, which reads as a rendering fault rather than as bad data. A zero or negative end is refused outright by the arrows and simply finds no bar in the path.",
+            "bars": {
+                "1": { "start": "2026-09-01", "due": "2026-09-04" },
+                "2": { "start": "2026-09-05", "due": "2026-09-08" }
+            },
+            "links": [
+                { "blocker": 1, "blocked": 2 },
+                { "blocker": 1, "blocked": 2 },
+                { "blocker": 2, "blocked": 2 },
+                { "blocker": 0, "blocked": 1 },
+                { "blocker": 1, "blocked": 0 },
+                { "blocker": -5, "blocked": 1 }
+            ],
+            "expect": {
+                "arrows": [
+                    { "from": 1, "to": 2, "violated": false }
+                ],
+                "more": [],
+                "critical": {
+                    "tasks": [ 1, 2 ],
+                    "links": [ "1:2" ]
+                }
+            }
+        },
+        {
+            "name": "bars with no dates are on the chart for an arrow and not for the path",
+            "why": "THE ONE PLACE THE TWO FUNCTIONS DISAGREE ABOUT WHAT \"ON THE CHART\" MEANS, and both are right. GanttLinks asks only whether a bar is in the map, so the edge is drawable; CriticalPath cannot date either end, so there is no graph and it marks nothing.",
+            "bars": {
+                "1": { "start": null, "due": null },
+                "2": { "start": null, "due": null }
+            },
+            "links": [
+                { "blocker": 1, "blocked": 2 }
+            ],
+            "expect": {
+                "arrows": [
+                    { "from": 1, "to": 2, "violated": false }
+                ],
+                "more": [],
+                "critical": {
+                    "tasks": [],
+                    "links": []
+                }
+            }
+        },
+        {
+            "name": "a due date before its start is a moment at the due date",
+            "why": "Old rows exist and the form no longer allows it. Read as a negative duration it would give the backward pass a task that takes less than no time, so the span is clamped to the due date.",
+            "bars": {
+                "1": { "start": "2026-09-10", "due": "2026-09-04" },
+                "2": { "start": "2026-09-05", "due": "2026-09-08" }
+            },
+            "links": [
+                { "blocker": 1, "blocked": 2 }
+            ],
+            "expect": {
+                "arrows": [
+                    { "from": 1, "to": 2, "violated": false }
+                ],
+                "more": [],
+                "critical": {
+                    "tasks": [ 1, 2 ],
+                    "links": [ "1:2" ]
+                }
+            }
+        },
+        {
+            "name": "a task blocking one thing on this chart and one that is not on it",
+            "why": "THE ORDINARY SHAPE OF A CROSS-BOARD DEPENDENCY, and a mutation run found no case reached it. The off-chart end is dropped from the graph BEFORE the walk; leave it in and its dates are nothing at all, the subtraction is NaN, and — because it comes first in the link order — that NaN becomes the blocker's latest finish and quietly takes it off the path. The bar meanwhile says \"1 more\", which is the whole point of counting it.",
+            "bars": {
+                "1": { "start": "2026-09-01", "due": "2026-09-04" },
+                "2": { "start": "2026-09-05", "due": "2026-09-08" }
+            },
+            "links": [
+                { "blocker": 1, "blocked": 99 },
+                { "blocker": 1, "blocked": 2 }
+            ],
+            "expect": {
+                "arrows": [
+                    { "from": 1, "to": 2, "violated": false }
+                ],
+                "more": [
+                    { "id": 1, "count": 1 }
+                ],
+                "critical": {
+                    "tasks": [ 1, 2 ],
+                    "links": [ "1:2" ]
+                }
+            }
+        },
+        {
+            "name": "a due date before its start, on the BLOCKED end, where the clamp is actually read",
+            "why": "THE CASE ABOVE DOES NOT REACH THE CLAMP AND A MUTATION RUN PROVED IT. min(begin, end) is only ever spent as the LENGTH of a successor, so an inverted task sitting at the blocker end never touches it; put the inversion on the blocked end and an unclamped read gives the backward pass a task that takes less than no time — twelve days of slack invented out of nowhere, and the blocker falls off the path.",
+            "bars": {
+                "1": { "start": "2026-09-01", "due": "2026-09-07" },
+                "2": { "start": "2026-09-20", "due": "2026-09-08" }
+            },
+            "links": [
+                { "blocker": 1, "blocked": 2 }
+            ],
+            "expect": {
+                "arrows": [
+                    { "from": 1, "to": 2, "violated": false }
+                ],
+                "more": [],
+                "critical": {
+                    "tasks": [ 1, 2 ],
+                    "links": [ "1:2" ]
+                }
+            }
+        },
+        {
+            "name": "a latest finish of day zero is a real one",
+            "why": "A BOUNDARY THAT ONLY EXISTS IN THE PORT, and it is in the fixture because a mutation run proved the browser tests missed it otherwise. The blocker is pinned to 1970-01-01, which is day ZERO — so a port reaching for `||` instead of `??` on \"the only thing an unblocked task must not push is the end of the project\" would discard a real limit as if it were absent, drop the blocker off the path, and be right about every date this product has ever stored.",
+            "bars": {
+                "1": { "start": "1969-12-28", "due": "1970-01-01" },
+                "2": { "start": "1970-01-02", "due": "1970-01-02" }
+            },
+            "links": [
+                { "blocker": 1, "blocked": 2 }
+            ],
+            "expect": {
+                "arrows": [
+                    { "from": 1, "to": 2, "violated": false }
+                ],
+                "more": [],
+                "critical": {
+                    "tasks": [ 1, 2 ],
+                    "links": [ "1:2" ]
+                }
+            }
+        },
+        {
+            "name": "arrows at the ceiling",
+            "why": "Exactly MAX_ARROWS drawable edges, each between its own pair of bars. Nothing spills, and `more` is empty.",
+            "bars": {},
+            "links": [],
+            "repeat": {
+                "times": 300,
+                "step": 1,
+                "blocker": { "id": 1, "start": "2026-09-01", "due": "2026-09-03" },
+                "blocked": { "id": 10001, "start": "2026-09-05", "due": "2026-09-08" }
+            },
+            "expect": {
+                "arrows": [
+                    { "from": 1, "to": 10001, "violated": false },
+                    { "from": 2, "to": 10002, "violated": false },
+                    { "from": 3, "to": 10003, "violated": false },
+                    { "from": 4, "to": 10004, "violated": false },
+                    { "from": 5, "to": 10005, "violated": false },
+                    { "from": 6, "to": 10006, "violated": false },
+                    { "from": 7, "to": 10007, "violated": false },
+                    { "from": 8, "to": 10008, "violated": false },
+                    { "from": 9, "to": 10009, "violated": false },
+                    { "from": 10, "to": 10010, "violated": false },
+                    { "from": 11, "to": 10011, "violated": false },
+                    { "from": 12, "to": 10012, "violated": false },
+                    { "from": 13, "to": 10013, "violated": false },
+                    { "from": 14, "to": 10014, "violated": false },
+                    { "from": 15, "to": 10015, "violated": false },
+                    { "from": 16, "to": 10016, "violated": false },
+                    { "from": 17, "to": 10017, "violated": false },
+                    { "from": 18, "to": 10018, "violated": false },
+                    { "from": 19, "to": 10019, "violated": false },
+                    { "from": 20, "to": 10020, "violated": false },
+                    { "from": 21, "to": 10021, "violated": false },
+                    { "from": 22, "to": 10022, "violated": false },
+                    { "from": 23, "to": 10023, "violated": false },
+                    { "from": 24, "to": 10024, "violated": false },
+                    { "from": 25, "to": 10025, "violated": false },
+                    { "from": 26, "to": 10026, "violated": false },
+                    { "from": 27, "to": 10027, "violated": false },
+                    { "from": 28, "to": 10028, "violated": false },
+                    { "from": 29, "to": 10029, "violated": false },
+                    { "from": 30, "to": 10030, "violated": false },
+                    { "from": 31, "to": 10031, "violated": false },
+                    { "from": 32, "to": 10032, "violated": false },
+                    { "from": 33, "to": 10033, "violated": false },
+                    { "from": 34, "to": 10034, "violated": false },
+                    { "from": 35, "to": 10035, "violated": false },
+                    { "from": 36, "to": 10036, "violated": false },
+                    { "from": 37, "to": 10037, "violated": false },
+                    { "from": 38, "to": 10038, "violated": false },
+                    { "from": 39, "to": 10039, "violated": false },
+                    { "from": 40, "to": 10040, "violated": false },
+                    { "from": 41, "to": 10041, "violated": false },
+                    { "from": 42, "to": 10042, "violated": false },
+                    { "from": 43, "to": 10043, "violated": false },
+                    { "from": 44, "to": 10044, "violated": false },
+                    { "from": 45, "to": 10045, "violated": false },
+                    { "from": 46, "to": 10046, "violated": false },
+                    { "from": 47, "to": 10047, "violated": false },
+                    { "from": 48, "to": 10048, "violated": false },
+                    { "from": 49, "to": 10049, "violated": false },
+                    { "from": 50, "to": 10050, "violated": false },
+                    { "from": 51, "to": 10051, "violated": false },
+                    { "from": 52, "to": 10052, "violated": false },
+                    { "from": 53, "to": 10053, "violated": false },
+                    { "from": 54, "to": 10054, "violated": false },
+                    { "from": 55, "to": 10055, "violated": false },
+                    { "from": 56, "to": 10056, "violated": false },
+                    { "from": 57, "to": 10057, "violated": false },
+                    { "from": 58, "to": 10058, "violated": false },
+                    { "from": 59, "to": 10059, "violated": false },
+                    { "from": 60, "to": 10060, "violated": false },
+                    { "from": 61, "to": 10061, "violated": false },
+                    { "from": 62, "to": 10062, "violated": false },
+                    { "from": 63, "to": 10063, "violated": false },
+                    { "from": 64, "to": 10064, "violated": false },
+                    { "from": 65, "to": 10065, "violated": false },
+                    { "from": 66, "to": 10066, "violated": false },
+                    { "from": 67, "to": 10067, "violated": false },
+                    { "from": 68, "to": 10068, "violated": false },
+                    { "from": 69, "to": 10069, "violated": false },
+                    { "from": 70, "to": 10070, "violated": false },
+                    { "from": 71, "to": 10071, "violated": false },
+                    { "from": 72, "to": 10072, "violated": false },
+                    { "from": 73, "to": 10073, "violated": false },
+                    { "from": 74, "to": 10074, "violated": false },
+                    { "from": 75, "to": 10075, "violated": false },
+                    { "from": 76, "to": 10076, "violated": false },
+                    { "from": 77, "to": 10077, "violated": false },
+                    { "from": 78, "to": 10078, "violated": false },
+                    { "from": 79, "to": 10079, "violated": false },
+                    { "from": 80, "to": 10080, "violated": false },
+                    { "from": 81, "to": 10081, "violated": false },
+                    { "from": 82, "to": 10082, "violated": false },
+                    { "from": 83, "to": 10083, "violated": false },
+                    { "from": 84, "to": 10084, "violated": false },
+                    { "from": 85, "to": 10085, "violated": false },
+                    { "from": 86, "to": 10086, "violated": false },
+                    { "from": 87, "to": 10087, "violated": false },
+                    { "from": 88, "to": 10088, "violated": false },
+                    { "from": 89, "to": 10089, "violated": false },
+                    { "from": 90, "to": 10090, "violated": false },
+                    { "from": 91, "to": 10091, "violated": false },
+                    { "from": 92, "to": 10092, "violated": false },
+                    { "from": 93, "to": 10093, "violated": false },
+                    { "from": 94, "to": 10094, "violated": false },
+                    { "from": 95, "to": 10095, "violated": false },
+                    { "from": 96, "to": 10096, "violated": false },
+                    { "from": 97, "to": 10097, "violated": false },
+                    { "from": 98, "to": 10098, "violated": false },
+                    { "from": 99, "to": 10099, "violated": false },
+                    { "from": 100, "to": 10100, "violated": false },
+                    { "from": 101, "to": 10101, "violated": false },
+                    { "from": 102, "to": 10102, "violated": false },
+                    { "from": 103, "to": 10103, "violated": false },
+                    { "from": 104, "to": 10104, "violated": false },
+                    { "from": 105, "to": 10105, "violated": false },
+                    { "from": 106, "to": 10106, "violated": false },
+                    { "from": 107, "to": 10107, "violated": false },
+                    { "from": 108, "to": 10108, "violated": false },
+                    { "from": 109, "to": 10109, "violated": false },
+                    { "from": 110, "to": 10110, "violated": false },
+                    { "from": 111, "to": 10111, "violated": false },
+                    { "from": 112, "to": 10112, "violated": false },
+                    { "from": 113, "to": 10113, "violated": false },
+                    { "from": 114, "to": 10114, "violated": false },
+                    { "from": 115, "to": 10115, "violated": false },
+                    { "from": 116, "to": 10116, "violated": false },
+                    { "from": 117, "to": 10117, "violated": false },
+                    { "from": 118, "to": 10118, "violated": false },
+                    { "from": 119, "to": 10119, "violated": false },
+                    { "from": 120, "to": 10120, "violated": false },
+                    { "from": 121, "to": 10121, "violated": false },
+                    { "from": 122, "to": 10122, "violated": false },
+                    { "from": 123, "to": 10123, "violated": false },
+                    { "from": 124, "to": 10124, "violated": false },
+                    { "from": 125, "to": 10125, "violated": false },
+                    { "from": 126, "to": 10126, "violated": false },
+                    { "from": 127, "to": 10127, "violated": false },
+                    { "from": 128, "to": 10128, "violated": false },
+                    { "from": 129, "to": 10129, "violated": false },
+                    { "from": 130, "to": 10130, "violated": false },
+                    { "from": 131, "to": 10131, "violated": false },
+                    { "from": 132, "to": 10132, "violated": false },
+                    { "from": 133, "to": 10133, "violated": false },
+                    { "from": 134, "to": 10134, "violated": false },
+                    { "from": 135, "to": 10135, "violated": false },
+                    { "from": 136, "to": 10136, "violated": false },
+                    { "from": 137, "to": 10137, "violated": false },
+                    { "from": 138, "to": 10138, "violated": false },
+                    { "from": 139, "to": 10139, "violated": false },
+                    { "from": 140, "to": 10140, "violated": false },
+                    { "from": 141, "to": 10141, "violated": false },
+                    { "from": 142, "to": 10142, "violated": false },
+                    { "from": 143, "to": 10143, "violated": false },
+                    { "from": 144, "to": 10144, "violated": false },
+                    { "from": 145, "to": 10145, "violated": false },
+                    { "from": 146, "to": 10146, "violated": false },
+                    { "from": 147, "to": 10147, "violated": false },
+                    { "from": 148, "to": 10148, "violated": false },
+                    { "from": 149, "to": 10149, "violated": false },
+                    { "from": 150, "to": 10150, "violated": false },
+                    { "from": 151, "to": 10151, "violated": false },
+                    { "from": 152, "to": 10152, "violated": false },
+                    { "from": 153, "to": 10153, "violated": false },
+                    { "from": 154, "to": 10154, "violated": false },
+                    { "from": 155, "to": 10155, "violated": false },
+                    { "from": 156, "to": 10156, "violated": false },
+                    { "from": 157, "to": 10157, "violated": false },
+                    { "from": 158, "to": 10158, "violated": false },
+                    { "from": 159, "to": 10159, "violated": false },
+                    { "from": 160, "to": 10160, "violated": false },
+                    { "from": 161, "to": 10161, "violated": false },
+                    { "from": 162, "to": 10162, "violated": false },
+                    { "from": 163, "to": 10163, "violated": false },
+                    { "from": 164, "to": 10164, "violated": false },
+                    { "from": 165, "to": 10165, "violated": false },
+                    { "from": 166, "to": 10166, "violated": false },
+                    { "from": 167, "to": 10167, "violated": false },
+                    { "from": 168, "to": 10168, "violated": false },
+                    { "from": 169, "to": 10169, "violated": false },
+                    { "from": 170, "to": 10170, "violated": false },
+                    { "from": 171, "to": 10171, "violated": false },
+                    { "from": 172, "to": 10172, "violated": false },
+                    { "from": 173, "to": 10173, "violated": false },
+                    { "from": 174, "to": 10174, "violated": false },
+                    { "from": 175, "to": 10175, "violated": false },
+                    { "from": 176, "to": 10176, "violated": false },
+                    { "from": 177, "to": 10177, "violated": false },
+                    { "from": 178, "to": 10178, "violated": false },
+                    { "from": 179, "to": 10179, "violated": false },
+                    { "from": 180, "to": 10180, "violated": false },
+                    { "from": 181, "to": 10181, "violated": false },
+                    { "from": 182, "to": 10182, "violated": false },
+                    { "from": 183, "to": 10183, "violated": false },
+                    { "from": 184, "to": 10184, "violated": false },
+                    { "from": 185, "to": 10185, "violated": false },
+                    { "from": 186, "to": 10186, "violated": false },
+                    { "from": 187, "to": 10187, "violated": false },
+                    { "from": 188, "to": 10188, "violated": false },
+                    { "from": 189, "to": 10189, "violated": false },
+                    { "from": 190, "to": 10190, "violated": false },
+                    { "from": 191, "to": 10191, "violated": false },
+                    { "from": 192, "to": 10192, "violated": false },
+                    { "from": 193, "to": 10193, "violated": false },
+                    { "from": 194, "to": 10194, "violated": false },
+                    { "from": 195, "to": 10195, "violated": false },
+                    { "from": 196, "to": 10196, "violated": false },
+                    { "from": 197, "to": 10197, "violated": false },
+                    { "from": 198, "to": 10198, "violated": false },
+                    { "from": 199, "to": 10199, "violated": false },
+                    { "from": 200, "to": 10200, "violated": false },
+                    { "from": 201, "to": 10201, "violated": false },
+                    { "from": 202, "to": 10202, "violated": false },
+                    { "from": 203, "to": 10203, "violated": false },
+                    { "from": 204, "to": 10204, "violated": false },
+                    { "from": 205, "to": 10205, "violated": false },
+                    { "from": 206, "to": 10206, "violated": false },
+                    { "from": 207, "to": 10207, "violated": false },
+                    { "from": 208, "to": 10208, "violated": false },
+                    { "from": 209, "to": 10209, "violated": false },
+                    { "from": 210, "to": 10210, "violated": false },
+                    { "from": 211, "to": 10211, "violated": false },
+                    { "from": 212, "to": 10212, "violated": false },
+                    { "from": 213, "to": 10213, "violated": false },
+                    { "from": 214, "to": 10214, "violated": false },
+                    { "from": 215, "to": 10215, "violated": false },
+                    { "from": 216, "to": 10216, "violated": false },
+                    { "from": 217, "to": 10217, "violated": false },
+                    { "from": 218, "to": 10218, "violated": false },
+                    { "from": 219, "to": 10219, "violated": false },
+                    { "from": 220, "to": 10220, "violated": false },
+                    { "from": 221, "to": 10221, "violated": false },
+                    { "from": 222, "to": 10222, "violated": false },
+                    { "from": 223, "to": 10223, "violated": false },
+                    { "from": 224, "to": 10224, "violated": false },
+                    { "from": 225, "to": 10225, "violated": false },
+                    { "from": 226, "to": 10226, "violated": false },
+                    { "from": 227, "to": 10227, "violated": false },
+                    { "from": 228, "to": 10228, "violated": false },
+                    { "from": 229, "to": 10229, "violated": false },
+                    { "from": 230, "to": 10230, "violated": false },
+                    { "from": 231, "to": 10231, "violated": false },
+                    { "from": 232, "to": 10232, "violated": false },
+                    { "from": 233, "to": 10233, "violated": false },
+                    { "from": 234, "to": 10234, "violated": false },
+                    { "from": 235, "to": 10235, "violated": false },
+                    { "from": 236, "to": 10236, "violated": false },
+                    { "from": 237, "to": 10237, "violated": false },
+                    { "from": 238, "to": 10238, "violated": false },
+                    { "from": 239, "to": 10239, "violated": false },
+                    { "from": 240, "to": 10240, "violated": false },
+                    { "from": 241, "to": 10241, "violated": false },
+                    { "from": 242, "to": 10242, "violated": false },
+                    { "from": 243, "to": 10243, "violated": false },
+                    { "from": 244, "to": 10244, "violated": false },
+                    { "from": 245, "to": 10245, "violated": false },
+                    { "from": 246, "to": 10246, "violated": false },
+                    { "from": 247, "to": 10247, "violated": false },
+                    { "from": 248, "to": 10248, "violated": false },
+                    { "from": 249, "to": 10249, "violated": false },
+                    { "from": 250, "to": 10250, "violated": false },
+                    { "from": 251, "to": 10251, "violated": false },
+                    { "from": 252, "to": 10252, "violated": false },
+                    { "from": 253, "to": 10253, "violated": false },
+                    { "from": 254, "to": 10254, "violated": false },
+                    { "from": 255, "to": 10255, "violated": false },
+                    { "from": 256, "to": 10256, "violated": false },
+                    { "from": 257, "to": 10257, "violated": false },
+                    { "from": 258, "to": 10258, "violated": false },
+                    { "from": 259, "to": 10259, "violated": false },
+                    { "from": 260, "to": 10260, "violated": false },
+                    { "from": 261, "to": 10261, "violated": false },
+                    { "from": 262, "to": 10262, "violated": false },
+                    { "from": 263, "to": 10263, "violated": false },
+                    { "from": 264, "to": 10264, "violated": false },
+                    { "from": 265, "to": 10265, "violated": false },
+                    { "from": 266, "to": 10266, "violated": false },
+                    { "from": 267, "to": 10267, "violated": false },
+                    { "from": 268, "to": 10268, "violated": false },
+                    { "from": 269, "to": 10269, "violated": false },
+                    { "from": 270, "to": 10270, "violated": false },
+                    { "from": 271, "to": 10271, "violated": false },
+                    { "from": 272, "to": 10272, "violated": false },
+                    { "from": 273, "to": 10273, "violated": false },
+                    { "from": 274, "to": 10274, "violated": false },
+                    { "from": 275, "to": 10275, "violated": false },
+                    { "from": 276, "to": 10276, "violated": false },
+                    { "from": 277, "to": 10277, "violated": false },
+                    { "from": 278, "to": 10278, "violated": false },
+                    { "from": 279, "to": 10279, "violated": false },
+                    { "from": 280, "to": 10280, "violated": false },
+                    { "from": 281, "to": 10281, "violated": false },
+                    { "from": 282, "to": 10282, "violated": false },
+                    { "from": 283, "to": 10283, "violated": false },
+                    { "from": 284, "to": 10284, "violated": false },
+                    { "from": 285, "to": 10285, "violated": false },
+                    { "from": 286, "to": 10286, "violated": false },
+                    { "from": 287, "to": 10287, "violated": false },
+                    { "from": 288, "to": 10288, "violated": false },
+                    { "from": 289, "to": 10289, "violated": false },
+                    { "from": 290, "to": 10290, "violated": false },
+                    { "from": 291, "to": 10291, "violated": false },
+                    { "from": 292, "to": 10292, "violated": false },
+                    { "from": 293, "to": 10293, "violated": false },
+                    { "from": 294, "to": 10294, "violated": false },
+                    { "from": 295, "to": 10295, "violated": false },
+                    { "from": 296, "to": 10296, "violated": false },
+                    { "from": 297, "to": 10297, "violated": false },
+                    { "from": 298, "to": 10298, "violated": false },
+                    { "from": 299, "to": 10299, "violated": false },
+                    { "from": 300, "to": 10300, "violated": false }
+                ],
+                "more": [],
+                "critical": {
+                    "tasks": [ 10001, 10002, 10003, 10004, 10005, 10006, 10007, 10008, 10009, 10010, 10011, 10012, 10013, 10014, 10015, 10016, 10017, 10018, 10019, 10020, 10021, 10022, 10023, 10024, 10025, 10026, 10027, 10028, 10029, 10030, 10031, 10032, 10033, 10034, 10035, 10036, 10037, 10038, 10039, 10040, 10041, 10042, 10043, 10044, 10045, 10046, 10047, 10048, 10049, 10050, 10051, 10052, 10053, 10054, 10055, 10056, 10057, 10058, 10059, 10060, 10061, 10062, 10063, 10064, 10065, 10066, 10067, 10068, 10069, 10070, 10071, 10072, 10073, 10074, 10075, 10076, 10077, 10078, 10079, 10080, 10081, 10082, 10083, 10084, 10085, 10086, 10087, 10088, 10089, 10090, 10091, 10092, 10093, 10094, 10095, 10096, 10097, 10098, 10099, 10100, 10101, 10102, 10103, 10104, 10105, 10106, 10107, 10108, 10109, 10110, 10111, 10112, 10113, 10114, 10115, 10116, 10117, 10118, 10119, 10120, 10121, 10122, 10123, 10124, 10125, 10126, 10127, 10128, 10129, 10130, 10131, 10132, 10133, 10134, 10135, 10136, 10137, 10138, 10139, 10140, 10141, 10142, 10143, 10144, 10145, 10146, 10147, 10148, 10149, 10150, 10151, 10152, 10153, 10154, 10155, 10156, 10157, 10158, 10159, 10160, 10161, 10162, 10163, 10164, 10165, 10166, 10167, 10168, 10169, 10170, 10171, 10172, 10173, 10174, 10175, 10176, 10177, 10178, 10179, 10180, 10181, 10182, 10183, 10184, 10185, 10186, 10187, 10188, 10189, 10190, 10191, 10192, 10193, 10194, 10195, 10196, 10197, 10198, 10199, 10200, 10201, 10202, 10203, 10204, 10205, 10206, 10207, 10208, 10209, 10210, 10211, 10212, 10213, 10214, 10215, 10216, 10217, 10218, 10219, 10220, 10221, 10222, 10223, 10224, 10225, 10226, 10227, 10228, 10229, 10230, 10231, 10232, 10233, 10234, 10235, 10236, 10237, 10238, 10239, 10240, 10241, 10242, 10243, 10244, 10245, 10246, 10247, 10248, 10249, 10250, 10251, 10252, 10253, 10254, 10255, 10256, 10257, 10258, 10259, 10260, 10261, 10262, 10263, 10264, 10265, 10266, 10267, 10268, 10269, 10270, 10271, 10272, 10273, 10274, 10275, 10276, 10277, 10278, 10279, 10280, 10281, 10282, 10283, 10284, 10285, 10286, 10287, 10288, 10289, 10290, 10291, 10292, 10293, 10294, 10295, 10296, 10297, 10298, 10299, 10300 ],
+                    "links": []
+                }
+            }
+        },
+        {
+            "name": "arrows just past the ceiling are counted at both ends",
+            "why": "One edge more. What the ceiling bounds is the SVG, never the data: the spilled edge is counted against BOTH of its ends, because a reader must not lose the fact that a link exists because a chart decided it had drawn enough of them.",
+            "bars": {},
+            "links": [],
+            "repeat": {
+                "times": 301,
+                "step": 1,
+                "blocker": { "id": 1, "start": "2026-09-01", "due": "2026-09-03" },
+                "blocked": { "id": 10001, "start": "2026-09-05", "due": "2026-09-08" }
+            },
+            "expect": {
+                "arrows": [
+                    { "from": 1, "to": 10001, "violated": false },
+                    { "from": 2, "to": 10002, "violated": false },
+                    { "from": 3, "to": 10003, "violated": false },
+                    { "from": 4, "to": 10004, "violated": false },
+                    { "from": 5, "to": 10005, "violated": false },
+                    { "from": 6, "to": 10006, "violated": false },
+                    { "from": 7, "to": 10007, "violated": false },
+                    { "from": 8, "to": 10008, "violated": false },
+                    { "from": 9, "to": 10009, "violated": false },
+                    { "from": 10, "to": 10010, "violated": false },
+                    { "from": 11, "to": 10011, "violated": false },
+                    { "from": 12, "to": 10012, "violated": false },
+                    { "from": 13, "to": 10013, "violated": false },
+                    { "from": 14, "to": 10014, "violated": false },
+                    { "from": 15, "to": 10015, "violated": false },
+                    { "from": 16, "to": 10016, "violated": false },
+                    { "from": 17, "to": 10017, "violated": false },
+                    { "from": 18, "to": 10018, "violated": false },
+                    { "from": 19, "to": 10019, "violated": false },
+                    { "from": 20, "to": 10020, "violated": false },
+                    { "from": 21, "to": 10021, "violated": false },
+                    { "from": 22, "to": 10022, "violated": false },
+                    { "from": 23, "to": 10023, "violated": false },
+                    { "from": 24, "to": 10024, "violated": false },
+                    { "from": 25, "to": 10025, "violated": false },
+                    { "from": 26, "to": 10026, "violated": false },
+                    { "from": 27, "to": 10027, "violated": false },
+                    { "from": 28, "to": 10028, "violated": false },
+                    { "from": 29, "to": 10029, "violated": false },
+                    { "from": 30, "to": 10030, "violated": false },
+                    { "from": 31, "to": 10031, "violated": false },
+                    { "from": 32, "to": 10032, "violated": false },
+                    { "from": 33, "to": 10033, "violated": false },
+                    { "from": 34, "to": 10034, "violated": false },
+                    { "from": 35, "to": 10035, "violated": false },
+                    { "from": 36, "to": 10036, "violated": false },
+                    { "from": 37, "to": 10037, "violated": false },
+                    { "from": 38, "to": 10038, "violated": false },
+                    { "from": 39, "to": 10039, "violated": false },
+                    { "from": 40, "to": 10040, "violated": false },
+                    { "from": 41, "to": 10041, "violated": false },
+                    { "from": 42, "to": 10042, "violated": false },
+                    { "from": 43, "to": 10043, "violated": false },
+                    { "from": 44, "to": 10044, "violated": false },
+                    { "from": 45, "to": 10045, "violated": false },
+                    { "from": 46, "to": 10046, "violated": false },
+                    { "from": 47, "to": 10047, "violated": false },
+                    { "from": 48, "to": 10048, "violated": false },
+                    { "from": 49, "to": 10049, "violated": false },
+                    { "from": 50, "to": 10050, "violated": false },
+                    { "from": 51, "to": 10051, "violated": false },
+                    { "from": 52, "to": 10052, "violated": false },
+                    { "from": 53, "to": 10053, "violated": false },
+                    { "from": 54, "to": 10054, "violated": false },
+                    { "from": 55, "to": 10055, "violated": false },
+                    { "from": 56, "to": 10056, "violated": false },
+                    { "from": 57, "to": 10057, "violated": false },
+                    { "from": 58, "to": 10058, "violated": false },
+                    { "from": 59, "to": 10059, "violated": false },
+                    { "from": 60, "to": 10060, "violated": false },
+                    { "from": 61, "to": 10061, "violated": false },
+                    { "from": 62, "to": 10062, "violated": false },
+                    { "from": 63, "to": 10063, "violated": false },
+                    { "from": 64, "to": 10064, "violated": false },
+                    { "from": 65, "to": 10065, "violated": false },
+                    { "from": 66, "to": 10066, "violated": false },
+                    { "from": 67, "to": 10067, "violated": false },
+                    { "from": 68, "to": 10068, "violated": false },
+                    { "from": 69, "to": 10069, "violated": false },
+                    { "from": 70, "to": 10070, "violated": false },
+                    { "from": 71, "to": 10071, "violated": false },
+                    { "from": 72, "to": 10072, "violated": false },
+                    { "from": 73, "to": 10073, "violated": false },
+                    { "from": 74, "to": 10074, "violated": false },
+                    { "from": 75, "to": 10075, "violated": false },
+                    { "from": 76, "to": 10076, "violated": false },
+                    { "from": 77, "to": 10077, "violated": false },
+                    { "from": 78, "to": 10078, "violated": false },
+                    { "from": 79, "to": 10079, "violated": false },
+                    { "from": 80, "to": 10080, "violated": false },
+                    { "from": 81, "to": 10081, "violated": false },
+                    { "from": 82, "to": 10082, "violated": false },
+                    { "from": 83, "to": 10083, "violated": false },
+                    { "from": 84, "to": 10084, "violated": false },
+                    { "from": 85, "to": 10085, "violated": false },
+                    { "from": 86, "to": 10086, "violated": false },
+                    { "from": 87, "to": 10087, "violated": false },
+                    { "from": 88, "to": 10088, "violated": false },
+                    { "from": 89, "to": 10089, "violated": false },
+                    { "from": 90, "to": 10090, "violated": false },
+                    { "from": 91, "to": 10091, "violated": false },
+                    { "from": 92, "to": 10092, "violated": false },
+                    { "from": 93, "to": 10093, "violated": false },
+                    { "from": 94, "to": 10094, "violated": false },
+                    { "from": 95, "to": 10095, "violated": false },
+                    { "from": 96, "to": 10096, "violated": false },
+                    { "from": 97, "to": 10097, "violated": false },
+                    { "from": 98, "to": 10098, "violated": false },
+                    { "from": 99, "to": 10099, "violated": false },
+                    { "from": 100, "to": 10100, "violated": false },
+                    { "from": 101, "to": 10101, "violated": false },
+                    { "from": 102, "to": 10102, "violated": false },
+                    { "from": 103, "to": 10103, "violated": false },
+                    { "from": 104, "to": 10104, "violated": false },
+                    { "from": 105, "to": 10105, "violated": false },
+                    { "from": 106, "to": 10106, "violated": false },
+                    { "from": 107, "to": 10107, "violated": false },
+                    { "from": 108, "to": 10108, "violated": false },
+                    { "from": 109, "to": 10109, "violated": false },
+                    { "from": 110, "to": 10110, "violated": false },
+                    { "from": 111, "to": 10111, "violated": false },
+                    { "from": 112, "to": 10112, "violated": false },
+                    { "from": 113, "to": 10113, "violated": false },
+                    { "from": 114, "to": 10114, "violated": false },
+                    { "from": 115, "to": 10115, "violated": false },
+                    { "from": 116, "to": 10116, "violated": false },
+                    { "from": 117, "to": 10117, "violated": false },
+                    { "from": 118, "to": 10118, "violated": false },
+                    { "from": 119, "to": 10119, "violated": false },
+                    { "from": 120, "to": 10120, "violated": false },
+                    { "from": 121, "to": 10121, "violated": false },
+                    { "from": 122, "to": 10122, "violated": false },
+                    { "from": 123, "to": 10123, "violated": false },
+                    { "from": 124, "to": 10124, "violated": false },
+                    { "from": 125, "to": 10125, "violated": false },
+                    { "from": 126, "to": 10126, "violated": false },
+                    { "from": 127, "to": 10127, "violated": false },
+                    { "from": 128, "to": 10128, "violated": false },
+                    { "from": 129, "to": 10129, "violated": false },
+                    { "from": 130, "to": 10130, "violated": false },
+                    { "from": 131, "to": 10131, "violated": false },
+                    { "from": 132, "to": 10132, "violated": false },
+                    { "from": 133, "to": 10133, "violated": false },
+                    { "from": 134, "to": 10134, "violated": false },
+                    { "from": 135, "to": 10135, "violated": false },
+                    { "from": 136, "to": 10136, "violated": false },
+                    { "from": 137, "to": 10137, "violated": false },
+                    { "from": 138, "to": 10138, "violated": false },
+                    { "from": 139, "to": 10139, "violated": false },
+                    { "from": 140, "to": 10140, "violated": false },
+                    { "from": 141, "to": 10141, "violated": false },
+                    { "from": 142, "to": 10142, "violated": false },
+                    { "from": 143, "to": 10143, "violated": false },
+                    { "from": 144, "to": 10144, "violated": false },
+                    { "from": 145, "to": 10145, "violated": false },
+                    { "from": 146, "to": 10146, "violated": false },
+                    { "from": 147, "to": 10147, "violated": false },
+                    { "from": 148, "to": 10148, "violated": false },
+                    { "from": 149, "to": 10149, "violated": false },
+                    { "from": 150, "to": 10150, "violated": false },
+                    { "from": 151, "to": 10151, "violated": false },
+                    { "from": 152, "to": 10152, "violated": false },
+                    { "from": 153, "to": 10153, "violated": false },
+                    { "from": 154, "to": 10154, "violated": false },
+                    { "from": 155, "to": 10155, "violated": false },
+                    { "from": 156, "to": 10156, "violated": false },
+                    { "from": 157, "to": 10157, "violated": false },
+                    { "from": 158, "to": 10158, "violated": false },
+                    { "from": 159, "to": 10159, "violated": false },
+                    { "from": 160, "to": 10160, "violated": false },
+                    { "from": 161, "to": 10161, "violated": false },
+                    { "from": 162, "to": 10162, "violated": false },
+                    { "from": 163, "to": 10163, "violated": false },
+                    { "from": 164, "to": 10164, "violated": false },
+                    { "from": 165, "to": 10165, "violated": false },
+                    { "from": 166, "to": 10166, "violated": false },
+                    { "from": 167, "to": 10167, "violated": false },
+                    { "from": 168, "to": 10168, "violated": false },
+                    { "from": 169, "to": 10169, "violated": false },
+                    { "from": 170, "to": 10170, "violated": false },
+                    { "from": 171, "to": 10171, "violated": false },
+                    { "from": 172, "to": 10172, "violated": false },
+                    { "from": 173, "to": 10173, "violated": false },
+                    { "from": 174, "to": 10174, "violated": false },
+                    { "from": 175, "to": 10175, "violated": false },
+                    { "from": 176, "to": 10176, "violated": false },
+                    { "from": 177, "to": 10177, "violated": false },
+                    { "from": 178, "to": 10178, "violated": false },
+                    { "from": 179, "to": 10179, "violated": false },
+                    { "from": 180, "to": 10180, "violated": false },
+                    { "from": 181, "to": 10181, "violated": false },
+                    { "from": 182, "to": 10182, "violated": false },
+                    { "from": 183, "to": 10183, "violated": false },
+                    { "from": 184, "to": 10184, "violated": false },
+                    { "from": 185, "to": 10185, "violated": false },
+                    { "from": 186, "to": 10186, "violated": false },
+                    { "from": 187, "to": 10187, "violated": false },
+                    { "from": 188, "to": 10188, "violated": false },
+                    { "from": 189, "to": 10189, "violated": false },
+                    { "from": 190, "to": 10190, "violated": false },
+                    { "from": 191, "to": 10191, "violated": false },
+                    { "from": 192, "to": 10192, "violated": false },
+                    { "from": 193, "to": 10193, "violated": false },
+                    { "from": 194, "to": 10194, "violated": false },
+                    { "from": 195, "to": 10195, "violated": false },
+                    { "from": 196, "to": 10196, "violated": false },
+                    { "from": 197, "to": 10197, "violated": false },
+                    { "from": 198, "to": 10198, "violated": false },
+                    { "from": 199, "to": 10199, "violated": false },
+                    { "from": 200, "to": 10200, "violated": false },
+                    { "from": 201, "to": 10201, "violated": false },
+                    { "from": 202, "to": 10202, "violated": false },
+                    { "from": 203, "to": 10203, "violated": false },
+                    { "from": 204, "to": 10204, "violated": false },
+                    { "from": 205, "to": 10205, "violated": false },
+                    { "from": 206, "to": 10206, "violated": false },
+                    { "from": 207, "to": 10207, "violated": false },
+                    { "from": 208, "to": 10208, "violated": false },
+                    { "from": 209, "to": 10209, "violated": false },
+                    { "from": 210, "to": 10210, "violated": false },
+                    { "from": 211, "to": 10211, "violated": false },
+                    { "from": 212, "to": 10212, "violated": false },
+                    { "from": 213, "to": 10213, "violated": false },
+                    { "from": 214, "to": 10214, "violated": false },
+                    { "from": 215, "to": 10215, "violated": false },
+                    { "from": 216, "to": 10216, "violated": false },
+                    { "from": 217, "to": 10217, "violated": false },
+                    { "from": 218, "to": 10218, "violated": false },
+                    { "from": 219, "to": 10219, "violated": false },
+                    { "from": 220, "to": 10220, "violated": false },
+                    { "from": 221, "to": 10221, "violated": false },
+                    { "from": 222, "to": 10222, "violated": false },
+                    { "from": 223, "to": 10223, "violated": false },
+                    { "from": 224, "to": 10224, "violated": false },
+                    { "from": 225, "to": 10225, "violated": false },
+                    { "from": 226, "to": 10226, "violated": false },
+                    { "from": 227, "to": 10227, "violated": false },
+                    { "from": 228, "to": 10228, "violated": false },
+                    { "from": 229, "to": 10229, "violated": false },
+                    { "from": 230, "to": 10230, "violated": false },
+                    { "from": 231, "to": 10231, "violated": false },
+                    { "from": 232, "to": 10232, "violated": false },
+                    { "from": 233, "to": 10233, "violated": false },
+                    { "from": 234, "to": 10234, "violated": false },
+                    { "from": 235, "to": 10235, "violated": false },
+                    { "from": 236, "to": 10236, "violated": false },
+                    { "from": 237, "to": 10237, "violated": false },
+                    { "from": 238, "to": 10238, "violated": false },
+                    { "from": 239, "to": 10239, "violated": false },
+                    { "from": 240, "to": 10240, "violated": false },
+                    { "from": 241, "to": 10241, "violated": false },
+                    { "from": 242, "to": 10242, "violated": false },
+                    { "from": 243, "to": 10243, "violated": false },
+                    { "from": 244, "to": 10244, "violated": false },
+                    { "from": 245, "to": 10245, "violated": false },
+                    { "from": 246, "to": 10246, "violated": false },
+                    { "from": 247, "to": 10247, "violated": false },
+                    { "from": 248, "to": 10248, "violated": false },
+                    { "from": 249, "to": 10249, "violated": false },
+                    { "from": 250, "to": 10250, "violated": false },
+                    { "from": 251, "to": 10251, "violated": false },
+                    { "from": 252, "to": 10252, "violated": false },
+                    { "from": 253, "to": 10253, "violated": false },
+                    { "from": 254, "to": 10254, "violated": false },
+                    { "from": 255, "to": 10255, "violated": false },
+                    { "from": 256, "to": 10256, "violated": false },
+                    { "from": 257, "to": 10257, "violated": false },
+                    { "from": 258, "to": 10258, "violated": false },
+                    { "from": 259, "to": 10259, "violated": false },
+                    { "from": 260, "to": 10260, "violated": false },
+                    { "from": 261, "to": 10261, "violated": false },
+                    { "from": 262, "to": 10262, "violated": false },
+                    { "from": 263, "to": 10263, "violated": false },
+                    { "from": 264, "to": 10264, "violated": false },
+                    { "from": 265, "to": 10265, "violated": false },
+                    { "from": 266, "to": 10266, "violated": false },
+                    { "from": 267, "to": 10267, "violated": false },
+                    { "from": 268, "to": 10268, "violated": false },
+                    { "from": 269, "to": 10269, "violated": false },
+                    { "from": 270, "to": 10270, "violated": false },
+                    { "from": 271, "to": 10271, "violated": false },
+                    { "from": 272, "to": 10272, "violated": false },
+                    { "from": 273, "to": 10273, "violated": false },
+                    { "from": 274, "to": 10274, "violated": false },
+                    { "from": 275, "to": 10275, "violated": false },
+                    { "from": 276, "to": 10276, "violated": false },
+                    { "from": 277, "to": 10277, "violated": false },
+                    { "from": 278, "to": 10278, "violated": false },
+                    { "from": 279, "to": 10279, "violated": false },
+                    { "from": 280, "to": 10280, "violated": false },
+                    { "from": 281, "to": 10281, "violated": false },
+                    { "from": 282, "to": 10282, "violated": false },
+                    { "from": 283, "to": 10283, "violated": false },
+                    { "from": 284, "to": 10284, "violated": false },
+                    { "from": 285, "to": 10285, "violated": false },
+                    { "from": 286, "to": 10286, "violated": false },
+                    { "from": 287, "to": 10287, "violated": false },
+                    { "from": 288, "to": 10288, "violated": false },
+                    { "from": 289, "to": 10289, "violated": false },
+                    { "from": 290, "to": 10290, "violated": false },
+                    { "from": 291, "to": 10291, "violated": false },
+                    { "from": 292, "to": 10292, "violated": false },
+                    { "from": 293, "to": 10293, "violated": false },
+                    { "from": 294, "to": 10294, "violated": false },
+                    { "from": 295, "to": 10295, "violated": false },
+                    { "from": 296, "to": 10296, "violated": false },
+                    { "from": 297, "to": 10297, "violated": false },
+                    { "from": 298, "to": 10298, "violated": false },
+                    { "from": 299, "to": 10299, "violated": false },
+                    { "from": 300, "to": 10300, "violated": false }
+                ],
+                "more": [
+                    { "id": 301, "count": 1 },
+                    { "id": 10301, "count": 1 }
+                ],
+                "critical": {
+                    "tasks": [ 10001, 10002, 10003, 10004, 10005, 10006, 10007, 10008, 10009, 10010, 10011, 10012, 10013, 10014, 10015, 10016, 10017, 10018, 10019, 10020, 10021, 10022, 10023, 10024, 10025, 10026, 10027, 10028, 10029, 10030, 10031, 10032, 10033, 10034, 10035, 10036, 10037, 10038, 10039, 10040, 10041, 10042, 10043, 10044, 10045, 10046, 10047, 10048, 10049, 10050, 10051, 10052, 10053, 10054, 10055, 10056, 10057, 10058, 10059, 10060, 10061, 10062, 10063, 10064, 10065, 10066, 10067, 10068, 10069, 10070, 10071, 10072, 10073, 10074, 10075, 10076, 10077, 10078, 10079, 10080, 10081, 10082, 10083, 10084, 10085, 10086, 10087, 10088, 10089, 10090, 10091, 10092, 10093, 10094, 10095, 10096, 10097, 10098, 10099, 10100, 10101, 10102, 10103, 10104, 10105, 10106, 10107, 10108, 10109, 10110, 10111, 10112, 10113, 10114, 10115, 10116, 10117, 10118, 10119, 10120, 10121, 10122, 10123, 10124, 10125, 10126, 10127, 10128, 10129, 10130, 10131, 10132, 10133, 10134, 10135, 10136, 10137, 10138, 10139, 10140, 10141, 10142, 10143, 10144, 10145, 10146, 10147, 10148, 10149, 10150, 10151, 10152, 10153, 10154, 10155, 10156, 10157, 10158, 10159, 10160, 10161, 10162, 10163, 10164, 10165, 10166, 10167, 10168, 10169, 10170, 10171, 10172, 10173, 10174, 10175, 10176, 10177, 10178, 10179, 10180, 10181, 10182, 10183, 10184, 10185, 10186, 10187, 10188, 10189, 10190, 10191, 10192, 10193, 10194, 10195, 10196, 10197, 10198, 10199, 10200, 10201, 10202, 10203, 10204, 10205, 10206, 10207, 10208, 10209, 10210, 10211, 10212, 10213, 10214, 10215, 10216, 10217, 10218, 10219, 10220, 10221, 10222, 10223, 10224, 10225, 10226, 10227, 10228, 10229, 10230, 10231, 10232, 10233, 10234, 10235, 10236, 10237, 10238, 10239, 10240, 10241, 10242, 10243, 10244, 10245, 10246, 10247, 10248, 10249, 10250, 10251, 10252, 10253, 10254, 10255, 10256, 10257, 10258, 10259, 10260, 10261, 10262, 10263, 10264, 10265, 10266, 10267, 10268, 10269, 10270, 10271, 10272, 10273, 10274, 10275, 10276, 10277, 10278, 10279, 10280, 10281, 10282, 10283, 10284, 10285, 10286, 10287, 10288, 10289, 10290, 10291, 10292, 10293, 10294, 10295, 10296, 10297, 10298, 10299, 10300, 10301 ],
+                    "links": []
+                }
+            }
+        },
+        {
+            "name": "the path at the edge ceiling",
+            "why": "Exactly MAX_EDGES links, all of them the same edge. The path is still answered — and the arrows dedupe the lot down to one.",
+            "bars": {},
+            "links": [],
+            "repeat": {
+                "times": 5000,
+                "step": 0,
+                "blocker": { "id": 1, "start": "2026-09-01", "due": "2026-09-04" },
+                "blocked": { "id": 10001, "start": "2026-09-05", "due": "2026-09-08" }
+            },
+            "expect": {
+                "arrows": [
+                    { "from": 1, "to": 10001, "violated": false }
+                ],
+                "more": [],
+                "critical": {
+                    "tasks": [ 1, 10001 ],
+                    "links": [ "1:10001" ]
+                }
+            }
+        },
+        {
+            "name": "the path just past the edge ceiling marks nothing at all",
+            "why": "THE TWO CEILINGS ARE DIFFERENT NUMBERS ON DIFFERENT THINGS, and this case is the same input answered twice to prove it. One link more than the case above: the path refuses to answer, because half a critical path is a claim about work that is not true — and the arrow is drawn exactly as before, because MAX_ARROWS is nowhere near.",
+            "bars": {},
+            "links": [],
+            "repeat": {
+                "times": 5001,
+                "step": 0,
+                "blocker": { "id": 1, "start": "2026-09-01", "due": "2026-09-04" },
+                "blocked": { "id": 10001, "start": "2026-09-05", "due": "2026-09-08" }
+            },
+            "expect": {
+                "arrows": [
+                    { "from": 1, "to": 10001, "violated": false }
+                ],
+                "more": [],
+                "critical": {
+                    "tasks": [],
+                    "links": []
+                }
+            }
+        }
+    ]
+}

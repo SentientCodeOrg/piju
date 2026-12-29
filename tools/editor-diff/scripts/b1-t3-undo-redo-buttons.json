@@ -1,0 +1,27 @@
+{
+  "name": "b1-t3-undo-redo-buttons",
+  "chrome": "description",
+  "seed": "alpha beta",
+  "steps": [
+    {
+      "select": {
+        "text": "beta"
+      }
+    },
+    {
+      "click": "[data-rich-do=\"bold\"]"
+    },
+    {
+      "click": "[data-rich-do=\"undo\"]"
+    },
+    {
+      "click": "[data-rich-do=\"redo\"]"
+    },
+    {
+      "click": "[data-rich-do=\"undo\"]"
+    },
+    {
+      "blur": true
+    }
+  ]
+}

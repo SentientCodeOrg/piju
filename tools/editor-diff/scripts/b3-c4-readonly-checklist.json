@@ -1,0 +1,17 @@
+{
+  "name": "b3-c4-readonly-checklist",
+  "chrome": "description",
+  "seed": "- [ ] a\n- [x] b",
+  "editable": false,
+  "steps": [
+    {
+      "click": "li"
+    },
+    {
+      "type": "x"
+    },
+    {
+      "blur": true
+    }
+  ]
+}

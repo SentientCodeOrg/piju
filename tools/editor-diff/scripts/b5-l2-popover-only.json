@@ -1,0 +1,19 @@
+{
+  "name": "b5-l2-popover-only",
+  "chrome": "description",
+  "seed": "go [there](https://example.org/a) now",
+  "steps": [
+    {
+      "focus": true
+    },
+    {
+      "click": "[data-rich-input] a"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "blur": true
+    }
+  ]
+}

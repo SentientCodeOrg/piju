@@ -1,0 +1,12 @@
+{
+  "name": "b8-x1-alignment-kept",
+  "seed": "| a | b | c |\n| :-- | --: | :-: |\n| 1 | 2 | 3 |",
+  "chrome": "description",
+  "steps": [
+    { "select": { "text": "3" } },
+    { "key": "ArrowRight" },
+    { "type": "4" },
+    { "wait": 60 },
+    { "blur": true }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "name": "b5-k8-escape",
+  "chrome": "description",
+  "seed": "alpha beta",
+  "steps": [
+    {
+      "select": {
+        "text": "alpha"
+      }
+    },
+    {
+      "click": "[data-rich-do=\"link\"]"
+    },
+    {
+      "type": "https://example.org/x"
+    },
+    {
+      "key": "Escape"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "blur": true
+    }
+  ]
+}

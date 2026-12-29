@@ -1,0 +1,13 @@
+# Assets for the phone app's self-hosted OTA updates — decision 11 of
+# dev-docs/2026-09-25-phone-ota-updates.md. Content-addressed filenames
+# (<sha256-base64url>.<ext>), so a year-long immutable cache is safe: a
+# changed byte is a different name, never the same URL serving something new.
+#
+# Everything else under this directory is gitignored (root .gitignore) and
+# written only by `php artisan piju:ota publish`.
+
+AddType application/javascript .hbc
+
+<IfModule mod_headers.c>
+    Header set Cache-Control "public, max-age=31536000, immutable"
+</IfModule>

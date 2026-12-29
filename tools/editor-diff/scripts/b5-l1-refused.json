@@ -1,0 +1,27 @@
+{
+  "name": "b5-l1-refused",
+  "chrome": "description",
+  "seed": "alpha beta",
+  "steps": [
+    {
+      "select": {
+        "text": "alpha"
+      }
+    },
+    {
+      "click": "[data-rich-do=\"link\"]"
+    },
+    {
+      "type": "javascript:alert(1)"
+    },
+    {
+      "key": "Enter"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "blur": true
+    }
+  ]
+}

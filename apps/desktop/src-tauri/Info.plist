@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Merged into the bundle's own by Tauri (the file beside tauri.conf.json).
+	     AppKit then treats PiJu as localised in these, so the items it adds itself
+	     (Start Dictation, Emoji & Symbols under Edit) follow the system language. -->
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>it</string>
+		<string>es</string>
+		<string>fr</string>
+		<string>de</string>
+		<string>pt</string>
+		<string>pl</string>
+		<string>ro</string>
+		<string>nl</string>
+		<string>da</string>
+		<string>el</string>
+		<string>bg</string>
+		<string>sv</string>
+		<string>nb</string>
+		<string>fi</string>
+		<string>cs</string>
+		<string>sk</string>
+		<string>hu</string>
+		<string>uk</string>
+		<string>tr</string>
+		<string>id</string>
+		<string>ja</string>
+		<string>ko</string>
+		<string>zh-Hans</string>
+		<string>pt-BR</string>
+		<string>pt-PT</string>
+	</array>
+	<!-- S1a: Settings › Desktop › Mac calendars. The first key is macOS 14+'s
+	     full access; the second is 12–13's (`minimumSystemVersion` is 12.0). -->
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>PiJu shows the events of the calendars you choose beside your tasks. They stay on this Mac: PiJu never stores or uploads them.</string>
+	<key>NSCalendarsUsageDescription</key>
+	<string>PiJu shows the events of the calendars you choose beside your tasks. They stay on this Mac: PiJu never stores or uploads them.</string>
+	<!-- S1b: Settings › Desktop › "Import from Reminders…". A one-off, repeatable
+	     import — PiJu only reads the list you pick, never marks a reminder done
+	     and never writes to Reminders.app. -->
+	<key>NSRemindersFullAccessUsageDescription</key>
+	<string>PiJu reads the reminders in the list you choose to import them as tasks. It never marks a reminder done or writes anything back to Reminders.app.</string>
+	<key>NSRemindersUsageDescription</key>
+	<string>PiJu reads the reminders in the list you choose to import them as tasks. It never marks a reminder done or writes anything back to Reminders.app.</string>
+	<!-- S3b: Services › "Add to PiJu" on selected text, a link or Finder's files, served by `lib.rs`'s
+	     `services` provider (`addToPiju:userData:error:`). The empty
+	     NSRequiredContext shows it without a trip to Keyboard › Services. -->
+	<key>NSServices</key>
+	<array>
+		<dict>
+			<key>NSMenuItem</key>
+			<dict>
+				<key>default</key>
+				<string>Add to PiJu</string>
+			</dict>
+			<key>NSMessage</key>
+			<string>addToPiju</string>
+			<key>NSPortName</key>
+			<string>PiJu</string>
+			<key>NSRequiredContext</key>
+			<dict/>
+			<key>NSSendTypes</key>
+			<array>
+				<string>NSStringPboardType</string>
+				<string>public.utf8-plain-text</string>
+				<string>NSURLPboardType</string>
+				<string>public.url</string>
+				<string>public.html</string>
+				<string>NSFilenamesPboardType</string>
+				<string>public.file-url</string>
+			</array>
+		</dict>
+		<!-- "New PiJu Note": the selected text as a note (`newPijuNote:userData:error:`). -->
+		<dict>
+			<key>NSMenuItem</key>
+			<dict>
+				<key>default</key>
+				<string>New PiJu Note</string>
+			</dict>
+			<key>NSMessage</key>
+			<string>newPijuNote</string>
+			<key>NSPortName</key>
+			<string>PiJu</string>
+			<key>NSRequiredContext</key>
+			<dict/>
+			<key>NSSendTypes</key>
+			<array>
+				<string>NSStringPboardType</string>
+				<string>public.utf8-plain-text</string>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>

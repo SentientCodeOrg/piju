@@ -1,0 +1,21 @@
+{
+  "name": "b5-l3-paste-url",
+  "chrome": "description",
+  "seed": "",
+  "steps": [
+    {
+      "focus": true
+    },
+    {
+      "paste": {
+        "text": "https://example.com/page"
+      }
+    },
+    {
+      "wait": 100
+    },
+    {
+      "blur": true
+    }
+  ]
+}

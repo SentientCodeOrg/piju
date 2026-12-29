@@ -1,0 +1,25 @@
+{
+  "name": "b4-m1-mention-enter",
+  "chrome": "description",
+  "seed": "",
+  "steps": [
+    {
+      "focus": true
+    },
+    {
+      "type": "@ni"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "key": "Enter"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "blur": true
+    }
+  ]
+}

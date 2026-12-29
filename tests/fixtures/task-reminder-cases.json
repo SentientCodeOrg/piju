@@ -1,0 +1,363 @@
+{
+    "triggerAt": [
+        {
+            "dueDate": "2026-09-25",
+            "dueTime": "10:00",
+            "offset": 0,
+            "allDayHour": 9,
+            "zone": "UTC",
+            "utc": "2026-09-25 10:00:00",
+            "epoch": 1790330400
+        },
+        {
+            "dueDate": "2026-09-25",
+            "dueTime": "10:00",
+            "offset": 30,
+            "allDayHour": 9,
+            "zone": "Europe/Rome",
+            "utc": "2026-09-25 07:30:00",
+            "epoch": 1790321400
+        },
+        {
+            "dueDate": "2026-09-25",
+            "dueTime": "10:00:00",
+            "offset": 5,
+            "allDayHour": 9,
+            "zone": "Europe/Rome",
+            "utc": "2026-09-25 07:55:00",
+            "epoch": 1790322900
+        },
+        {
+            "dueDate": "2026-09-25 00:00:00",
+            "dueTime": "10:00",
+            "offset": 60,
+            "allDayHour": 9,
+            "zone": "America/New_York",
+            "utc": "2026-09-25 13:00:00",
+            "epoch": 1790341200
+        },
+        {
+            "dueDate": "2026-09-25",
+            "dueTime": "00:10",
+            "offset": 30,
+            "allDayHour": 9,
+            "zone": "Asia/Tokyo",
+            "utc": "2026-09-24 14:40:00",
+            "epoch": 1790260800
+        },
+        {
+            "dueDate": "2026-09-25",
+            "dueTime": "09:15",
+            "offset": 10080,
+            "allDayHour": 9,
+            "zone": "Asia/Kolkata",
+            "utc": "2026-09-18 03:45:00",
+            "epoch": 1789703100
+        },
+        {
+            "dueDate": "2026-09-25",
+            "dueTime": "12:00",
+            "offset": 2880,
+            "allDayHour": 9,
+            "zone": "Australia/Lord_Howe",
+            "utc": "2026-09-23 01:30:00",
+            "epoch": 1790127000
+        },
+        {
+            "dueDate": "2026-03-29",
+            "dueTime": "02:30",
+            "offset": 0,
+            "allDayHour": 9,
+            "zone": "Europe/Rome",
+            "utc": "2026-03-29 01:30:00",
+            "epoch": 1774747800
+        },
+        {
+            "dueDate": "2026-03-29",
+            "dueTime": "03:30",
+            "offset": 60,
+            "allDayHour": 9,
+            "zone": "Europe/Rome",
+            "utc": "2026-03-29 01:30:00",
+            "epoch": 1774747800
+        },
+        {
+            "dueDate": "2026-03-29",
+            "dueTime": "03:00",
+            "offset": 0,
+            "allDayHour": 9,
+            "zone": "Europe/Rome",
+            "utc": "2026-03-29 01:00:00",
+            "epoch": 1774746000
+        },
+        {
+            "dueDate": "2026-10-25",
+            "dueTime": "02:30",
+            "offset": 0,
+            "allDayHour": 9,
+            "zone": "Europe/Rome",
+            "utc": "2026-10-25 01:30:00",
+            "epoch": 1792891800
+        },
+        {
+            "dueDate": "2026-10-25",
+            "dueTime": "03:30",
+            "offset": 60,
+            "allDayHour": 9,
+            "zone": "Europe/Rome",
+            "utc": "2026-10-25 01:30:00",
+            "epoch": 1792891800
+        },
+        {
+            "dueDate": "2026-10-25",
+            "dueTime": "02:00",
+            "offset": 0,
+            "allDayHour": 9,
+            "zone": "Europe/Rome",
+            "utc": "2026-10-25 01:00:00",
+            "epoch": 1792890000
+        },
+        {
+            "dueDate": "2026-03-08",
+            "dueTime": "02:30",
+            "offset": 0,
+            "allDayHour": 9,
+            "zone": "America/New_York",
+            "utc": "2026-03-08 07:30:00",
+            "epoch": 1772955000
+        },
+        {
+            "dueDate": "2026-11-01",
+            "dueTime": "01:30",
+            "offset": 0,
+            "allDayHour": 9,
+            "zone": "America/New_York",
+            "utc": "2026-11-01 05:30:00",
+            "epoch": 1793511000
+        },
+        {
+            "dueDate": "2026-10-04",
+            "dueTime": "02:15",
+            "offset": 0,
+            "allDayHour": 9,
+            "zone": "Australia/Lord_Howe",
+            "utc": "2026-10-03 15:45:00",
+            "epoch": 1791042300
+        },
+        {
+            "dueDate": "2026-04-05",
+            "dueTime": "01:45",
+            "offset": 0,
+            "allDayHour": 9,
+            "zone": "Australia/Lord_Howe",
+            "utc": "2026-04-04 15:15:00",
+            "epoch": 1775315700
+        },
+        {
+            "dueDate": "2026-03-30",
+            "dueTime": "09:00",
+            "offset": 1440,
+            "allDayHour": 9,
+            "zone": "Europe/Rome",
+            "utc": "2026-03-29 07:00:00",
+            "epoch": 1774767600
+        },
+        {
+            "dueDate": "2026-10-26",
+            "dueTime": "09:00",
+            "offset": 1440,
+            "allDayHour": 9,
+            "zone": "Europe/Rome",
+            "utc": "2026-10-25 08:00:00",
+            "epoch": 1792915200
+        },
+        {
+            "dueDate": "2026-03-09",
+            "dueTime": "08:00",
+            "offset": 1440,
+            "allDayHour": 9,
+            "zone": "America/New_York",
+            "utc": "2026-03-08 12:00:00",
+            "epoch": 1772971200
+        },
+        {
+            "dueDate": "2026-09-25",
+            "dueTime": null,
+            "offset": 0,
+            "allDayHour": 9,
+            "zone": "Europe/Rome",
+            "utc": "2026-09-25 07:00:00",
+            "epoch": 1790319600
+        },
+        {
+            "dueDate": "2026-09-25",
+            "dueTime": null,
+            "offset": 60,
+            "allDayHour": 7,
+            "zone": "America/New_York",
+            "utc": "2026-09-25 10:00:00",
+            "epoch": 1790330400
+        },
+        {
+            "dueDate": "2026-09-25",
+            "dueTime": null,
+            "offset": 1440,
+            "allDayHour": 0,
+            "zone": "Asia/Tokyo",
+            "utc": "2026-09-23 15:00:00",
+            "epoch": 1790175600
+        },
+        {
+            "dueDate": "2026-09-25",
+            "dueTime": null,
+            "offset": 0,
+            "allDayHour": 23,
+            "zone": "Asia/Kolkata",
+            "utc": "2026-09-25 17:30:00",
+            "epoch": 1790357400
+        },
+        {
+            "dueDate": "2026-09-25",
+            "dueTime": null,
+            "offset": 30,
+            "allDayHour": 24,
+            "zone": "Europe/Rome",
+            "utc": "2026-09-25 06:30:00",
+            "epoch": 1790317800
+        },
+        {
+            "dueDate": "2026-09-25",
+            "dueTime": null,
+            "offset": 0,
+            "allDayHour": -1,
+            "zone": "UTC",
+            "utc": "2026-09-25 09:00:00",
+            "epoch": 1790326800
+        },
+        {
+            "dueDate": "2026-09-25",
+            "dueTime": "",
+            "offset": 0,
+            "allDayHour": 9,
+            "zone": "UTC",
+            "utc": "2026-09-25 09:00:00",
+            "epoch": 1790326800
+        },
+        {
+            "dueDate": "2026-09-25",
+            "dueTime": "25:00",
+            "offset": 0,
+            "allDayHour": 9,
+            "zone": "UTC",
+            "utc": "2026-09-25 09:00:00",
+            "epoch": 1790326800
+        },
+        {
+            "dueDate": "2026-03-29",
+            "dueTime": null,
+            "offset": 0,
+            "allDayHour": 2,
+            "zone": "Europe/Rome",
+            "utc": "2026-03-29 01:00:00",
+            "epoch": 1774746000
+        },
+        {
+            "dueDate": "2026-02-31",
+            "dueTime": "10:00",
+            "offset": 0,
+            "allDayHour": 9,
+            "zone": "UTC",
+            "utc": null,
+            "epoch": null
+        },
+        {
+            "dueDate": "nonsense",
+            "dueTime": "10:00",
+            "offset": 0,
+            "allDayHour": 9,
+            "zone": "UTC",
+            "utc": null,
+            "epoch": null
+        },
+        {
+            "dueDate": null,
+            "dueTime": "10:00",
+            "offset": 0,
+            "allDayHour": 9,
+            "zone": "UTC",
+            "utc": null,
+            "epoch": null
+        },
+        {
+            "dueDate": "2026-09-25",
+            "dueTime": "10:00",
+            "offset": null,
+            "allDayHour": 9,
+            "zone": "UTC",
+            "utc": null,
+            "epoch": null
+        },
+        {
+            "dueDate": "2026-09-25",
+            "dueTime": "10:00",
+            "offset": -30,
+            "allDayHour": 9,
+            "zone": "Europe/Rome",
+            "utc": "2026-09-25 08:00:00",
+            "epoch": 1790323200
+        },
+        {
+            "dueDate": "2028-02-29",
+            "dueTime": "10:00",
+            "offset": 0,
+            "allDayHour": 9,
+            "zone": "UTC",
+            "utc": "2028-02-29 10:00:00",
+            "epoch": 1835431200
+        }
+    ],
+    "identifier": [
+        {
+            "clientToken": "0123456789abcdef0123456789abcdef",
+            "id": 42,
+            "epoch": 1790000000,
+            "tag": "piju.r.0123456789abcdef0123456789abcdef.1790000000"
+        },
+        {
+            "clientToken": "0123456789ABCDEF0123456789ABCDEF",
+            "id": 42,
+            "epoch": 1790000000,
+            "tag": "piju.r.i42.1790000000"
+        },
+        {
+            "clientToken": "550e8400-e29b-41d4-a716-446655440000",
+            "id": 43,
+            "epoch": 1790000000,
+            "tag": "piju.r.i43.1790000000"
+        },
+        {
+            "clientToken": "ai-3f2a9c",
+            "id": 44,
+            "epoch": 1790000000,
+            "tag": "piju.r.i44.1790000000"
+        },
+        {
+            "clientToken": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "id": 45,
+            "epoch": 1790000000,
+            "tag": "piju.r.i45.1790000000"
+        },
+        {
+            "clientToken": "plan-at-2026-09-25",
+            "id": 46,
+            "epoch": 1790000000,
+            "tag": "piju.r.i46.1790000000"
+        },
+        {
+            "clientToken": null,
+            "id": 47,
+            "epoch": 1790000000,
+            "tag": "piju.r.i47.1790000000"
+        }
+    ]
+}

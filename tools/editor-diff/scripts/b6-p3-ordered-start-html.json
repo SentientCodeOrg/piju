@@ -1,0 +1,21 @@
+{
+  "name": "b6-p3-ordered-start-html",
+  "chrome": "description",
+  "seed": "",
+  "steps": [
+    {
+      "focus": true
+    },
+    {
+      "paste": {
+        "html": "<ol start=\"3\"><li>a</li><li>b</li></ol>"
+      }
+    },
+    {
+      "wait": 150
+    },
+    {
+      "blur": true
+    }
+  ]
+}

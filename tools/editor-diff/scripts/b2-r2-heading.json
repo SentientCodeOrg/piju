@@ -1,0 +1,22 @@
+{
+  "name": "b2-r2-heading",
+  "chrome": "description",
+  "seed": "",
+  "steps": [
+    {
+      "focus": true
+    },
+    {
+      "type": "## "
+    },
+    {
+      "wait": 60
+    },
+    {
+      "type": "h"
+    },
+    {
+      "blur": true
+    }
+  ]
+}

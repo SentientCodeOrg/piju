@@ -1,0 +1,100 @@
+# PiJu — development stack.
+#
+# ⚠️ The application connects as `piju_app`, which is deliberately NOT a
+# superuser and does NOT hold BYPASSRLS. A superuser bypasses row-level
+# security unconditionally, FORCE included — so connecting as one would make
+# every policy inert and every isolation test pass vacuously.
+name: piju
+
+services:
+  db:
+    image: postgres:17
+    container_name: piju-db
+    environment:
+      POSTGRES_DB: piju
+      POSTGRES_USER: piju_root
+      POSTGRES_PASSWORD: piju_root
+    ports:
+      - "5433:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U piju_root -d piju"]
+      interval: 5s
+      retries: 12
+
+  # ⚠️ A SECOND CLUSTER, FOR TESTS ALONE, AND EVERY SETTING ON IT WOULD BE
+  # WRONG ANYWHERE ELSE. Its whole contents are rebuilt by `migrate:fresh` on
+  # the first test of every process, so durability buys nothing here and costs
+  # a great deal: `TRUNCATE` is the suite's dominant statement and it is
+  # fsync-bound. Measured on the dev cluster, emptying this schema's 78 tables
+  # took 816ms; that ran after every single test.
+  #
+  # ⚠️ AND IT KEEPS TEST RUNS OFF THE DEVELOPMENT DATABASE'S DISK AND BUFFERS.
+  # Several suites at once against `piju-db` is what made a 12-minute run take
+  # 42, with `SQLSTATE[08006] connection to server` failures that read as
+  # application bugs.
+  #
+  # The data directory is a tmpfs — nothing survives `docker compose down`,
+  # which is the point. PGDATA is a SUBDIRECTORY of it because initdb insists
+  # on a 0700 directory it owns, and a tmpfs mount point is neither.
+  db-test:
+    image: postgres:17
+    container_name: piju-db-test
+    environment:
+      POSTGRES_DB: piju
+      POSTGRES_USER: piju_root
+      POSTGRES_PASSWORD: piju_root
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - "5434:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    # ⚠️ `max_connections` IS PART OF THE PARALLEL STORY: every worker opens
+    # three connections of its own (`pgsql`, `pgsql_reporting`,
+    # `pgsql_provisioning`), and the default 100 is what a parallel run on a
+    # many-core machine hits first.
+    command: >
+      postgres
+      -c fsync=off
+      -c synchronous_commit=off
+      -c full_page_writes=off
+      -c wal_level=minimal
+      -c max_wal_senders=0
+      -c shared_buffers=256MB
+      -c max_connections=200
+    volumes:
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U piju_root -d piju"]
+      interval: 5s
+      retries: 12
+
+  # The session store, the cache and the queue, matching production. Unlike
+  # production this one has no password and no memory ceiling: it holds a
+  # developer's own sessions and nothing else, and a ceiling here would only
+  # produce failures that never happen on the server.
+  #
+  # ⚠️ 6380, NOT 6379 — the same reason Postgres is on 5433. A redis a
+  # developer already runs on the default port would otherwise take the bind,
+  # and the application would talk to it happily.
+  redis:
+    image: redis:7-alpine
+    container_name: piju-redis
+    command: redis-server --appendonly yes
+    # ⚠️ BOUND TO LOOPBACK, NOT 0.0.0.0. This one has no password, and an
+    # unauthenticated redis reachable from the LAN is the classic
+    # `CONFIG SET dir` / `dbfilename` write-anywhere vector.
+    ports:
+      - "127.0.0.1:6380:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+      interval: 5s
+      retries: 12
+
+volumes:
+  redis_data:
+  db_data:

@@ -1,0 +1,3 @@
+[
+  "\ncreate table dependencies (\n  tenant_id       integer not null,\n  blocker_task_id integer not null,\n  blocked_task_id integer not null,\n  blocker_open    integer not null\n);\n\ncreate index idx_dependencies_blocked on dependencies (tenant_id, blocked_task_id);\n"
+]

@@ -1,0 +1,41 @@
+/* The three appearance body classes (`AppearancePreference::CLASSES`), shared
+   by `app.css` and every desktop window (`apps/desktop/src/*.css`) so the web
+   and the app answer them with one rule set. The reasoning stays in `app.css`
+   beside the `prefers-reduced-motion` blocks it pairs with. */
+
+body.tasks-reduce-motion *,
+body.tasks-reduce-motion *::before,
+body.tasks-reduce-motion *::after {
+    animation-duration: .01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+}
+
+body.tasks-reduce-motion .uk-spinner,
+body.tasks-reduce-motion .uk-spinner * {
+    animation-duration: 1.4s !important;
+    animation-iteration-count: infinite !important;
+}
+
+body.tasks-compact .tasks-table td { padding: .38rem .9rem; }
+body.tasks-compact .tasks-card { padding: .4rem .7rem .35rem .8rem; }
+body.tasks-compact .tasks-drawer-block { padding-top: .5rem; padding-bottom: .5rem; }
+
+/* The same rows as React draws them (Tier A, web and desktop alike): no class
+   to match and padding written inline, so they are named by their data hooks
+   and `!important` is what outranks an inline style. The list row and the
+   card give up what `.tasks-table td` and `.tasks-card` give up above; Home's
+   rows the same share of theirs. */
+body.tasks-compact [data-task-row][data-depth] { padding-top: .25rem !important; padding-bottom: .25rem !important; }
+body.tasks-compact [data-tasks-dropzone] > [data-task-row],
+body.tasks-compact [data-tasks-column-fixed] > [data-task-row] { padding-top: .4rem !important; padding-bottom: .35rem !important; }
+body.tasks-compact [data-home-list] > [data-task-row] { padding-top: .25rem !important; padding-bottom: .25rem !important; }
+
+body.tasks-mute-colours [style*="--choice-color"] { --choice-color: var(--muted) !important; }
+body.tasks-mute-colours [style*="--label-color"] { --label-color: var(--muted) !important; }
+body.tasks-mute-colours [style*="--lane-color"] { --lane-color: var(--muted) !important; }
+body.tasks-mute-colours [style*="--identity-color"] { --identity-color: var(--muted) !important; }
+body.tasks-mute-colours [style*="--chip-accent"] { --chip-accent: var(--muted) !important; }

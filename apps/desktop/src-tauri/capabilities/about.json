@@ -1,0 +1,17 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "about",
+  "description": "The About window owns the updater: the release commands, events from main, and `about_emit` to it (the install guard; its title and close act on this window alone).",
+  "windows": ["about"],
+  "permissions": [
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "allow-about-emit",
+    "allow-release-metadata",
+    "allow-release-check",
+    "allow-release-download",
+    "allow-release-install",
+    "allow-release-discard",
+    "allow-release-restart"
+  ]
+}

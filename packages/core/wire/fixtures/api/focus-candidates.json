@@ -1,0 +1,51 @@
+{
+    "generated_by": "App\\Services\\MyTaskQuery::focusCandidates + App\\Services\\FocusPick, piju",
+    "candidate_ids": [
+        7,
+        15,
+        10
+    ],
+    "expected_candidate_titles": [
+        "Personal top-level",
+        "Subtask assigned elsewhere",
+        "Sign off the budget"
+    ],
+    "excluded_task_titles": [
+        "Personal subtask",
+        "Already done",
+        "Blocked on the owner",
+        "Not the readers"
+    ],
+    "today": "2026-09-23",
+    "picks_over_growing_skips": [
+        {
+            "skipped": [],
+            "chosen": 15,
+            "wrapped": false
+        },
+        {
+            "skipped": [
+                15
+            ],
+            "chosen": 7,
+            "wrapped": false
+        },
+        {
+            "skipped": [
+                15,
+                7
+            ],
+            "chosen": 10,
+            "wrapped": false
+        },
+        {
+            "skipped": [
+                15,
+                7,
+                10
+            ],
+            "chosen": 15,
+            "wrapped": true
+        }
+    ]
+}

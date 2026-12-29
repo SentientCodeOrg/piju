@@ -1,0 +1,19 @@
+{
+  "name": "b2-r4-ordered-enter",
+  "chrome": "description",
+  "seed": "1. a\n2. b",
+  "steps": [
+    {
+      "select": "end"
+    },
+    {
+      "key": "Enter"
+    },
+    {
+      "type": "c"
+    },
+    {
+      "blur": true
+    }
+  ]
+}

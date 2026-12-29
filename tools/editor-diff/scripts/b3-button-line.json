@@ -1,0 +1,22 @@
+{
+  "name": "b3-button-line",
+  "chrome": "description",
+  "seed": "a",
+  "steps": [
+    {
+      "select": "end"
+    },
+    {
+      "click": "[data-rich-do=\"checklist\"]"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "type": "b"
+    },
+    {
+      "blur": true
+    }
+  ]
+}

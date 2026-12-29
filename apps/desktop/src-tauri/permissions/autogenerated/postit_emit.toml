@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-postit-emit"
+description = "Enables the postit_emit command without any pre-configured scope."
+commands.allow = ["postit_emit"]
+
+[[permission]]
+identifier = "deny-postit-emit"
+description = "Denies the postit_emit command without any pre-configured scope."
+commands.deny = ["postit_emit"]

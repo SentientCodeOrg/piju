@@ -1,0 +1,23 @@
+{
+  "name": "b5-links-template",
+  "template": true,
+  "about": "Copy to b5-links-<row>.json, drop \"template\", and make it one §3 row: L3: a pasted bare URL takes its title.",
+  "seed": "",
+  "chrome": "description",
+  "steps": [
+    {
+      "focus": true
+    },
+    {
+      "paste": {
+        "text": "https://example.com"
+      }
+    },
+    {
+      "wait": 50
+    },
+    {
+      "blur": true
+    }
+  ]
+}

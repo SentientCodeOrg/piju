@@ -1,0 +1,25 @@
+<?php
+
+return array (
+  'forgot_title' => 'Passwort vergessen',
+  'forgot_lead' => 'Geben Sie uns die Adresse an, mit der Sie sich anmelden, und wir senden Ihnen einen Link.',
+  'forgot_action' => 'Senden Sie den Link',
+  'forgot_link' => 'Passwort vergessen?',
+  'back_to_sign_in' => 'Zurück zur Anmeldung',
+  'sent' => 'Wenn diese Adresse hier ein Konto hat, ist ein Link unterwegs. Es ist gut für eine Stunde.',
+  'reset_title' => 'Ein neues Passwort',
+  'reset_lead' => 'Wählen Sie ein neues Passwort für dieses Konto.',
+  'reset_action' => 'Legen Sie das Passwort fest',
+  'new_password' => 'Neues Passwort',
+  'confirm_password' => 'Bestätigen Sie das Passwort',
+  'reset_failed' => 'Dieser Link ist nicht mehr gültig. Fordern Sie ein neues an.',
+  'reset_done' => 'Ihr Passwort ist festgelegt. Melden Sie sich damit an.',
+  'mail_subject' => 'Setzen Sie Ihr :app-Passwort zurück',
+  'mail_greeting' => 'Hallo',
+  'mail_intro' => 'Jemand hat darum gebeten, das Passwort für dieses Konto zurückzusetzen.',
+  'mail_intro_support' => 'Jemand, der :app betreibt, hat in Ihrem Namen nach diesem Link gefragt, höchstwahrscheinlich, weil Sie ihn um Hilfe bei der Wiederherstellung Ihres Kontos gebeten haben.',
+  'mail_action' => 'Wählen Sie ein neues Passwort',
+  'mail_expires' => 'Der Link funktioniert nach :minutes Minuten nicht mehr.',
+  'mail_ignore' => 'Wenn du es nicht wärst, wäre nichts passiert und nichts wird passieren. Sie können dies ignorieren.',
+  'mail_ignore_support' => 'Wenn keine Support-Anfrage von Ihnen dies erklärt, öffnen Sie den Link nicht – sagen Sie es uns stattdessen, denn niemand sollte Ihnen einen senden.',
+);

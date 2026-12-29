@@ -1,0 +1,830 @@
+/* ==========================================================================
+   Drawer remnants: three live families with no drawer left to sit in.
+   ==========================================================================
+
+   Round 6 deleted the drawer itself — the ~510 rules that only meant
+   something under `#tasks-drawer` or `.uk-offcanvas-bar.tasks-drawer-bar`,
+   both dead since round 5 (task-drawer.js and task-drawer.blade.php, gone
+   2026-09-18). What is left is UNSCOPED CSS that happens to still live in
+   this file, styling markup a React component now renders directly:
+
+     .tasks-person.is-assignee   the accent face on a person disc —
+                                  `web/assignPick.ts`,
+                                  `web/screens/System/Usage.tsx`
+     .tasks-rich*                the rich-text editor chrome (toolbar,
+                                  link/emoji popovers, file chips) —
+                                  `web/rich/chrome.ts`, `web/rich/editor.ts`
+     .tasks-comment-edit*        editing a posted comment in place —
+                                  `web/app/task/TaskSurface.tsx`
+
+   None of it is qualified by a drawer class, so none of it needed to move
+   when the rest went. A later pass may relocate or rename these; this one
+   only removed what nothing renders any more.
+*/
+
+/* The one who owns it, told apart from the ones watching it.
+
+   ⚠️ NOT SCOPED: `is-assignee` is what makes a disc the accent one wherever
+   it is drawn — the menu marks the current choice with it, and so does every
+   row that has somebody on it. */
+.tasks-person.is-assignee {
+    background: var(--accent);
+    color: var(--on-accent);
+}
+
+/* ------------------------------------------------------------- description */
+
+/* ⚠️ ONE BOX. The description used to be prose you clicked to reveal a textarea
+   of Markdown source; it is now shown formatted and edited in the same place,
+   with the buttons INSIDE the box. A toolbar floating above a field is
+   somewhere the pointer has to leave the field to reach, and leaving the field
+   is what dropped the selection the button was about to act on. */
+.tasks-rich {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    transition: border-color .12s ease, box-shadow .12s ease;
+}
+
+.tasks-rich:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+/* ⚠️ NO CHROME UNTIL IT IS BEING USED. A box and a seven-button toolbar under
+   both the description and the comment field is two editors' worth of furniture
+   on a panel opened to read a task — and on an empty description the whole
+   apparatus surrounded the word "Add a description…". At rest it is that
+   sentence, or the prose itself; the border and the buttons arrive with the
+   caret.
+
+   ⚠️ ORDER AND SPECIFICITY ARE LOAD-BEARING. The resting rule ties with
+   `.tasks-rich:focus-within` above at (0,2,0) and only wins by coming later, so
+   the focused state below is (0,3,0) to win it back. Move either and the box
+   loses its border the moment it is typed in.
+
+   `border-color: transparent`, never `border: 0`: the border still occupies its
+   pixel, so nothing shifts sideways when it becomes visible. */
+.tasks-rich:not(.is-readonly) {
+    border-color: transparent;
+    background: none;
+}
+
+.tasks-rich:not(.is-readonly) .tasks-rich-bar { display: none; }
+
+/* ⚠️ THE SAME HEIGHT FOCUSED AS AT REST, which is what `min-height: 0` on BOTH
+   states buys. Restoring a taller min-height on focus made the box jump under
+   the caret and shoved the rest of the panel down with it. A box sized this way
+   grows with what is typed into it, which is the only growth the reader asked
+   for. Where that is not enough — the description, which is near the top and so
+   moves everything — `--reserved` below holds the whole figure open instead. */
+.tasks-rich:not(.is-readonly) .tasks-rich-input { min-height: 0; }
+
+.tasks-rich:not(.is-readonly):focus-within {
+    border-color: var(--accent);
+    background: var(--surface);
+}
+
+.tasks-rich:not(.is-readonly):focus-within .tasks-rich-bar { display: flex; }
+
+/* ⚠️ THE ROOM IS TAKEN BEFORE IT IS NEEDED, and this is the whole point: a box
+   that changes size moves every section under it, so a `--reserved` one is
+   `--rich-rows` tall and keeps a toolbar's row whether or not either is being
+   used. Focusing it then changes what is drawn and nothing that is measured —
+   nothing below it moves by a pixel.
+
+   `visibility: hidden`, not `display: none`: the row has to occupy its height
+   while it is not shown, and a hidden-by-visibility button is out of the tab
+   order just the same.
+
+   Both boxes in the drawer take it, at the same five rows. The description
+   earns it by sitting at the top, where it moves the whole panel; the comment
+   box moves less and takes it anyway, because two boxes in one panel that
+   answer a click differently are two boxes to learn. */
+.tasks-rich--reserved:not(.is-readonly) .tasks-rich-input {
+    /* rows × line-height × font-size, plus the input's own .55rem top and
+       bottom padding — box-sizing here is border-box, so min-height covers it. */
+    min-height: calc(var(--rich-rows, 5) * 1.5 * .84rem + 1.1rem);
+}
+
+.tasks-rich--reserved:not(.is-readonly) .tasks-rich-bar {
+    display: flex;
+    visibility: hidden;
+}
+
+.tasks-rich--reserved:not(.is-readonly):focus-within .tasks-rich-bar { visibility: visible; }
+
+/* A PERSONAL NOTE, drawn where it is typed. The host wraps the composer in
+   `data-personal="true"` while its switch is on; the box then takes the gold
+   tint and edge a personal row in the thread wears (`gold-tint`, `gold`).
+   `.tasks-rich` paints its own border and ground, so the tint goes on IT — the
+   input and the bar paint nothing — and the focused variant must be listed as
+   well: it is (0,3,0) and would put the accent border and the surface back. */
+[data-personal="true"] .tasks-rich:not(.is-readonly),
+[data-personal="true"] .tasks-rich:not(.is-readonly):focus-within {
+    border-color: var(--gold);
+    background: var(--gold-tint);
+}
+
+[data-personal="true"] .tasks-rich:not(.is-readonly):focus-within {
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--gold) 22%, transparent);
+}
+
+.tasks-rich-input {
+    min-height: 4.5rem;
+    max-height: 22rem;
+    overflow-y: auto;
+    padding: .55rem .6rem;
+    font-size: .84rem;
+    line-height: 1.5;
+    color: var(--ink);
+    outline: none;
+    /* Long words and pasted URLs stay inside a 480px panel. */
+    overflow-wrap: anywhere;
+}
+
+/* The placeholder. A contenteditable has none of its own, and an empty box with
+   no invitation reads as a box that does not take typing. */
+.tasks-rich-input:empty::before {
+    content: attr(data-placeholder);
+    color: var(--faint);
+    pointer-events: none;
+}
+
+/* The renderer's own margins would open the box with a blank line. */
+.tasks-rich-input > :first-child { margin-top: 0; }
+.tasks-rich-input > :last-child { margin-bottom: 0; }
+
+.tasks-rich-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .05rem;
+    padding: .25rem .3rem;
+    border-top: 1px solid var(--line);
+}
+
+/* ⚠️ ONE SCROLLING ROW ON A TOUCH SCREEN, NOT FOUR WRAPPED ONES. tasks.css
+   worked out long ago that nine buttons at the 40px touch size already wrap
+   onto a second row, "and a two-row toolbar above a three-row box is a box you
+   cannot see"; the description's bar now carries SIXTEEN, which measured four
+   rows at 375px — more furniture than prose. Wrapping costs no layout jump,
+   because the bar is laid out whether or not it is shown, but it eats the
+   panel.
+
+   ⚠️ AND IT LIVES HERE, not beside the touch-target rules in tasks.css, because
+   `.tasks-rich-bar` is defined in THIS sheet and this sheet loads second — the
+   same rule written there ties on specificity and loses.
+
+   Scrolling sideways is what a phone toolbar does. `overscroll-behavior-x:
+   contain` so reaching the end does not hand the gesture to the drawer behind
+   it. */
+@media (pointer: coarse) {
+    .tasks-rich-bar {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scrollbar-width: none;
+    }
+
+    .tasks-rich-bar::-webkit-scrollbar { display: none; }
+
+    /* A flex item in a scrolling row must not shrink, or sixteen buttons
+       squeeze into the width instead of overflowing it. */
+    .tasks-rich-bar > .tasks-rich-button,
+    .tasks-rich-bar > .tasks-rich-divider,
+    .tasks-rich-bar > .tasks-rich-pop-wrap { flex: 0 0 auto; }
+}
+
+/* ⚠️ A reader who cannot edit gets the prose and no chrome — the same words,
+   with nothing suggesting they can be changed. */
+.tasks-rich.is-readonly { border-color: transparent; background: none; }
+.tasks-rich.is-readonly .tasks-rich-bar { display: none; }
+.tasks-rich.is-readonly .tasks-rich-input { padding-left: 0; padding-right: 0; }
+
+/* ⚠️ SIZED TO FIT SIXTEEN OF THEM ON ONE ROW of a 480px panel, measured: the
+   description's bar is + / undo / redo / five marks / three blocks / three
+   code-and-link / sub-task, with five dividers between them. At 1.7rem it
+   wrapped the last button onto a second row — which cost no jump, because the
+   bar is laid out whether or not it is shown, but did put the sub-task button
+   under the box on a line of its own. */
+.tasks-rich-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.6rem;
+    height: 1.7rem;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 6px;
+    color: var(--muted);
+    font-size: .76rem;
+    cursor: pointer;
+}
+
+.tasks-rich-button:hover { background: var(--surface-2); color: var(--ink); }
+.tasks-rich-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.tasks-rich-divider {
+    width: 1px;
+    height: 1rem;
+    margin: 0 .15rem;
+    background: var(--line);
+}
+
+/* ------------------------------------------------------------- the / menu
+
+   Rendered by Blade so its labels are translated, positioned here, and shown by
+   web/rich/editor.ts. `hidden` is the whole switch — uikit.min.css ships
+   `[hidden] { display: none !important }`, so `display: block` below never has
+   to fight it. */
+.tasks-rich-menu {
+    position: absolute;
+    left: .4rem;
+    bottom: 100%;
+    z-index: 6;
+    display: block;
+    width: 15rem;
+    max-width: calc(100% - .8rem);
+    max-height: 17rem;
+    overflow-y: auto;
+    margin-bottom: .3rem;
+    padding: .3rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    box-shadow: 0 10px 30px color-mix(in srgb, var(--shade-deep) 16%, transparent);
+}
+
+.tasks-rich-menu-head {
+    padding: .3rem .45rem .2rem;
+    font-size: .66rem;
+    font-weight: 800;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.tasks-rich-menu-rule {
+    height: 1px;
+    margin: .25rem .2rem;
+    background: var(--line);
+}
+
+.tasks-rich-menu-item {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    width: 100%;
+    padding: .35rem .45rem;
+    background: none;
+    border: 0;
+    border-radius: 7px;
+    font: inherit;
+    font-size: .78rem;
+    color: var(--ink);
+    text-align: left;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.tasks-rich-menu-item.is-active,
+.tasks-rich-menu-item:hover { background: var(--surface-2); }
+
+/* ⚠️ THE ONE ROW IN THE `[[` PICKER THAT IS NOT A RESULT — "Write “Cash-up”".
+   It is drawn LAST and set apart by a rule above it rather than by colour: it
+   is a perfectly ordinary thing to press, not a warning, and a coloured row
+   at the foot of a list reads as one. */
+.tasks-rich-menu-item--new {
+    margin-top: .25rem;
+    border-top: 1px solid var(--line);
+    border-radius: 0 0 7px 7px;
+    padding-top: .45rem;
+    color: var(--muted);
+}
+
+/* Only ever seen inside a kind — see the Blade. */
+.tasks-rich-menu-empty {
+    padding: .45rem;
+    font-size: .76rem;
+    color: var(--muted);
+}
+
+/* One column for the icon so the labels line up whether the row is drawn with a
+   Font Awesome glyph or with the letters H1. */
+.tasks-rich-menu-glyph {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 1.2rem;
+    font-size: .72rem;
+    font-weight: 700;
+    color: var(--muted);
+}
+
+/* -------------------------------------------------------------- link panel
+
+   Two fields and two buttons, in place of the `window.prompt` this replaces:
+   the words a link is made of, and the address. `hidden` is the switch. */
+.tasks-rich-link {
+    position: absolute;
+    left: .4rem;
+    bottom: 100%;
+    z-index: 7;
+    display: flex;
+    flex-direction: column;
+    gap: .3rem;
+    width: 17rem;
+    max-width: calc(100% - .8rem);
+    margin-bottom: .3rem;
+    padding: .45rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    box-shadow: 0 10px 30px color-mix(in srgb, var(--shade-deep) 16%, transparent);
+}
+
+.tasks-rich-link-field {
+    width: 100%;
+    padding: .35rem .5rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    font: inherit;
+    font-size: .78rem;
+    color: var(--ink);
+}
+
+.tasks-rich-link-field:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+.tasks-rich-link-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: .35rem;
+}
+
+.tasks-rich-link-apply,
+.tasks-rich-link-drop {
+    padding: .25rem .6rem;
+    border-radius: 7px;
+    border: 1px solid transparent;
+    font: inherit;
+    font-size: .74rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.tasks-rich-link-apply { background: var(--accent); color: var(--on-accent); }
+.tasks-rich-link-drop { background: none; border-color: var(--line); color: var(--muted); }
+.tasks-rich-link-drop:hover { color: var(--ink); }
+
+/* -------------------------------------------------------------- link popover
+
+   What a press on a link in editable prose answers with: the address it goes
+   to, then the three things that can be done about it. placeMenu() puts it
+   under the link itself, so the `left` and `top` here are only where it stands
+   if it cannot be measured. */
+.tasks-rich-link-menu {
+    position: absolute;
+    left: .4rem;
+    top: 0;
+    z-index: 8;
+    display: flex;
+    flex-direction: column;
+    gap: .25rem;
+    max-width: calc(100% - .8rem);
+    padding: .4rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    box-shadow: 0 10px 30px color-mix(in srgb, var(--shade-deep) 16%, transparent);
+}
+
+/* One row, cut off with an ellipsis: the whole of it is in the `title`, and a
+   pasted address is otherwise long enough to set the width of the popover. */
+.tasks-rich-link-menu-url {
+    max-width: 15rem;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: .7rem;
+    color: var(--muted);
+}
+
+.tasks-rich-link-menu-actions {
+    display: flex;
+    align-items: center;
+    gap: .1rem;
+}
+
+.tasks-rich-link-menu-item {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    padding: .25rem .45rem;
+    background: none;
+    border: 0;
+    border-radius: 7px;
+    font: inherit;
+    font-size: .74rem;
+    color: var(--ink);
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.tasks-rich-link-menu-item:hover { background: var(--surface-2); }
+.tasks-rich-link-menu-item i { font-size: .68rem; color: var(--muted); }
+
+/* --------------------------------------------------------------- table menu
+
+   The handles tables.ts stands astride the table's border — on the left edge
+   of the caret's row and the top edge of its column — the menu each opens
+   beside itself, and the tint over the row or column that menu acts on. The
+   wrapper is a zero-size origin at the box's corner, so every `left`/`top`
+   the module writes is in the box's own coordinates. */
+.tasks-rich-table-tools {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+    z-index: 7;
+}
+
+.tasks-rich-table-open {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    color: var(--muted);
+    font-size: .62rem;
+    cursor: grab;
+    box-shadow: 0 1px 3px color-mix(in srgb, var(--shade-deep) 12%, transparent);
+    /* A drag on a touch screen moves the row, not the page. */
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.tasks-rich-table-tools.is-dragging .tasks-rich-table-open { cursor: grabbing; }
+
+.tasks-rich-table-open--row { width: .95rem; height: 1.3rem; }
+.tasks-rich-table-open--col { width: 1.3rem; height: .95rem; }
+.tasks-rich-table-open:hover,
+.tasks-rich-table-open[aria-expanded="true"] { color: var(--on-accent); background: var(--accent); border-color: var(--accent); }
+.tasks-rich-table-open:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.tasks-rich-table-menu {
+    align-items: stretch;
+    gap: .05rem;
+    /* Its containing block is the zero-size wrapper: without this it shrinks to a word per line. */
+    width: max-content;
+    max-width: none;
+    z-index: 1;
+}
+
+.tasks-rich-table-menu .tasks-rich-link-menu-item i { width: .9rem; text-align: center; }
+/* No pointer events: a press on a disabled button never gets the mousedown that keeps the caret, so it lands on the menu instead. */
+.tasks-rich-table-menu .tasks-rich-link-menu-item:disabled { opacity: .4; pointer-events: none; }
+.tasks-rich-table-rule { height: 1px; margin: .15rem 0; background: var(--line); }
+
+/* Only while a menu is open: what its rows will act on. */
+.tasks-rich-table-mark {
+    position: absolute;
+    display: none;
+    pointer-events: none;
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    outline: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
+    outline-offset: -1px;
+}
+
+.tasks-rich-table-tools:has([data-rich-table-menu]:not([hidden])) .tasks-rich-table-mark,
+.tasks-rich-table-tools.is-dragging .tasks-rich-table-mark { display: block; }
+
+/* Where a dragged row or column would land: a 2px rule across the table. */
+.tasks-rich-table-drop {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    pointer-events: none;
+    background: var(--accent);
+    border-radius: 1px;
+}
+
+/* ------------------------------------------------------------------- emoji */
+
+.tasks-rich-emoji {
+    position: absolute;
+    left: .4rem;
+    bottom: 100%;
+    z-index: 6;
+    display: grid;
+    grid-template-columns: repeat(8, 1.6rem);
+    gap: .1rem;
+    margin-bottom: .3rem;
+    padding: .35rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    box-shadow: 0 10px 30px color-mix(in srgb, var(--shade-deep) 16%, transparent);
+}
+
+.tasks-rich-emoji-option {
+    width: 1.6rem;
+    height: 1.6rem;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 6px;
+    font-size: .95rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.tasks-rich-emoji-option:hover { background: var(--surface-2); }
+
+/* ------------------------------------------------- the compact bar (comments)
+
+   A comment box is one line at rest, so its bar is five controls rather than
+   fifteen: insert, formatting, emoji, mention, attach. Everything the
+   description's row can do is still reachable — the formatting lives one press
+   behind the `A`. */
+
+.tasks-rich--compact .tasks-rich-bar { gap: .15rem; }
+
+.tasks-rich-pop-wrap { position: relative; display: inline-flex; }
+
+/* ⚠️ `hidden` IS THE SWITCH, and no `display: none` of ours goes with it:
+   uikit.min.css ships `[hidden] { display: none !important }`, which beats the
+   `display: flex` below without either rule having to know about the other. */
+.tasks-rich-pop {
+    position: absolute;
+    bottom: 100%;
+    left: 0;
+    z-index: 6;
+    display: flex;
+    align-items: center;
+    gap: .05rem;
+    margin-bottom: .3rem;
+    padding: .2rem .25rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    box-shadow: 0 8px 24px color-mix(in srgb, var(--shade-deep) 14%, transparent);
+    white-space: nowrap;
+}
+
+/* Near the left edge of a 480px panel there is nowhere to go but right; the
+   popover is wider than the button it hangs off, so it is pinned rather than
+   centred and the drawer's own padding keeps it inside. */
+.tasks-rich--compact .tasks-rich-pop { left: -.25rem; }
+
+/* ------------------------------------------- the note-shaped chrome (no bar)
+
+   A note is written in one sitting, and a sixteen-button row under the prose is
+   an inch of furniture standing there the whole time. So this shape has no bar
+   at all: the formats come out OVER the words the moment some are selected, the
+   blocks stay behind the `+` in the margin and the `/` menu, and every keyboard
+   shortcut is what it always was. */
+
+/* ⚠️ NO BOX AT ALL, WHICH IS THE POINT. A card drawn round a note says "this
+   is a field on a form"; what it actually is is the page. The border, the fill
+   and the focus ring all go — including on focus, which is where the drawer's
+   own rule would otherwise draw them back — and what is left is prose on the
+   panel's own paper.
+
+   ⚠️ SPECIFICITY IS THE WHOLE TRICK. The rule this has to beat is
+   `.tasks-rich:not(.is-readonly):focus-within` at (0,3,0) earlier in THIS
+   sheet; the third clause below ties it and wins on source order, so moving
+   this block above that one puts the ring back. */
+.tasks-rich--bubble,
+.tasks-rich--bubble:not(.is-readonly),
+.tasks-rich--bubble:not(.is-readonly):focus-within {
+    border-color: transparent;
+    background: none;
+    box-shadow: none;
+}
+
+/* ⚠️ NO CARD IS NOT NO FOCUS. Nulling the border, the fill and the ring left a
+   box that looks identical whether focus is in it or not — and on an empty note
+   the caret is one hairline on the pane's own paper, which is not a focus
+   indicator anybody is required to be able to see. An accent down the left edge
+   of the PROSE says the same thing a card said, in the margin the writing
+   already leaves. `:focus-visible` on the box's own prose, so a pointer press
+   does not draw it. */
+.tasks-rich--bubble:not(.is-readonly) .tasks-rich-input:focus-visible {
+    box-shadow: inset 2px 0 0 var(--accent);
+}
+
+/* ⚠️ THE GUTTER IS THE MARGIN'S TWO CONTROLS, and it is INSIDE the box.
+   Hanging them off the left edge is what Notion does with a page-width margin
+   to spend; a post-it is 320px wide and anything outside the paper is off it.
+   Room for both: the handle, then the `+`.
+
+   ⚠️ AND ONLY WHERE THERE IS A MARGIN AT ALL. A box that asked for the bubble
+   without one — the post-it, where 3rem is a tenth of every line — keeps the
+   ordinary padding and reaches the same menu through `/`. */
+.tasks-rich--margin .tasks-rich-input {
+    padding-left: 3rem;
+}
+
+/* Where a dragged line would land: Notion's slim horizontal rule, drawn across
+   the prose at the boundary the drop would use. ⚠️ ABOVE THE PROSE AND BELOW
+   THE MARGIN's own controls, so it never paints over the handle in hand. */
+.tasks-rich-drop {
+    position: absolute;
+    z-index: 4;
+    height: 2px;
+    margin-top: -1px;
+    border-radius: 2px;
+    background: var(--accent);
+    pointer-events: none;
+}
+
+/* ⚠️ `hidden` IS THE SWITCH, with no `display: none` of ours beside it:
+   uikit.min.css ships `[hidden] { display: none !important }`, which beats the
+   `display: flex` here without either rule having to know about the other. */
+.tasks-rich-bubble {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 7;
+    display: flex;
+    align-items: center;
+    /* ⚠️ IT WRAPS RATHER THAN OVERFLOWS. Thirteen buttons measure ~340px, which
+       is wider than a post-it's whole paper — and a popover hanging off the side
+       of the note it belongs to reads as something from the page underneath.
+       On a note's own screen there is room for one row and it takes it. */
+    flex-wrap: wrap;
+    max-width: calc(100% - .5rem);
+    gap: .05rem;
+    padding: .2rem .3rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    box-shadow: 0 8px 24px color-mix(in srgb, var(--shade-deep) 18%, transparent);
+}
+
+/* ⚠️ ABOVE THE `/` MENU'S OWN LAYER IS NOT THE QUESTION — they are never up
+   together — but it must be above the prose's own selection highlight, which
+   is what `z-index` here buys against a box that scrolls under it. */
+.tasks-rich-plus,
+.tasks-rich-move {
+    position: absolute;
+    z-index: 5;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.35rem;
+    height: 1.35rem;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: var(--faint);
+    font-size: .7rem;
+    cursor: pointer;
+}
+
+.tasks-rich-move { left: .15rem; cursor: grab; }
+.tasks-rich-plus { left: 1.5rem; }
+
+.tasks-rich-plus:hover,
+.tasks-rich-move:hover { background: var(--surface-2); color: var(--ink); }
+
+.tasks-rich-plus:focus-visible,
+.tasks-rich-move:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* ⚠️ THE CURSOR STAYS CLOSED FOR THE WHOLE DRAG, wherever the pointer has got
+   to — pointer capture keeps the events coming to the handle, and a `:active`
+   on the button alone would let go of the grabbing hand the moment the pointer
+   left it. The flag is on the BOX, which is what the drag sets. */
+.tasks-rich[data-rich-lifting] .tasks-rich-move,
+.tasks-rich[data-rich-lifting] * { cursor: grabbing; }
+
+/* The line being moved, while it is moving: it is already where it would land,
+   so this says which of the paragraphs under the pointer is the one in hand. */
+.tasks-rich-input .is-lifting {
+    background: var(--accent-tint);
+    border-radius: 6px;
+    box-shadow: 0 0 0 4px var(--accent-tint);
+}
+
+/* A live room (collaborative-editing plan §4.5): the state line under the box,
+   and a peer's caret with the name THIS reader knows them by. */
+.tasks-rich-live {
+    margin: .3rem 0 0;
+    color: var(--muted);
+    font-size: .74rem;
+}
+
+.ProseMirror-yjs-cursor {
+    position: relative;
+    margin: 0 -1px;
+    border-left: 2px solid;
+    pointer-events: none;
+}
+
+.ProseMirror-yjs-cursor-name {
+    position: absolute;
+    top: -1.35em;
+    left: -2px;
+    padding: 0 .3rem;
+    border-radius: 4px 4px 4px 0;
+    color: #fff;
+    font-size: .7rem;
+    line-height: 1.35;
+    white-space: nowrap;
+    user-select: none;
+}
+
+/* --------------------------------------------------- files chosen, not posted
+
+   ⚠️ THEY ARE ALREADY UPLOADED. A chip here is a row in `task_attachments`
+   waiting to be tied to a comment — the file is on the task the moment it is
+   chosen, exactly as Asana behaves, so a comment abandoned half-written still
+   leaves the file where somebody looking for it would find it. */
+.tasks-rich-files {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .3rem;
+    padding: .35rem .5rem 0;
+}
+
+.tasks-rich-file {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    max-width: 100%;
+    padding: .15rem .35rem .15rem .45rem;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: .72rem;
+    color: var(--ink);
+}
+
+.tasks-rich-file-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 12rem;
+}
+
+.tasks-rich-file.is-working { opacity: .6; }
+
+/* ── Editing a comment where it stands.
+
+   ⚠️ THE BOX IS MOVED INTO THE ROW, so it is drawn between the author's name
+   and whatever the comment carried. A margin above it is what keeps it from
+   sitting on the name; the rendered body it replaces is hidden, not removed,
+   so the row keeps its place in the thread. */
+.tasks-comment-edit {
+    margin-top: .35rem;
+}
+
+.tasks-comment-edit-foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: .4rem;
+    margin-top: .4rem;
+}
+
+.tasks-rich-file-drop {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1rem;
+    height: 1rem;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 50%;
+    color: var(--muted);
+    font-size: .6rem;
+    cursor: pointer;
+}
+
+.tasks-rich-file-drop:hover { background: var(--line); color: var(--ink); }
+
+/* Code typed in the box, styled as code rather than as prose in a box. */
+.tasks-rich-input code {
+    padding: .05rem .25rem;
+    border-radius: 4px;
+    background: var(--surface-2);
+    font-size: .92em;
+}

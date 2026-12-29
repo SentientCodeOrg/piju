@@ -1,0 +1,31 @@
+{
+  "name": "p8-menu-move-block",
+  "chrome": "note",
+  "seed": "one\n\ntwo",
+  "steps": [
+    {
+      "select": "end"
+    },
+    {
+      "key": "Enter"
+    },
+    {
+      "type": "/"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "key": "ControlOrMeta+Shift+ArrowUp"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "key": "Escape"
+    },
+    {
+      "blur": true
+    }
+  ]
+}

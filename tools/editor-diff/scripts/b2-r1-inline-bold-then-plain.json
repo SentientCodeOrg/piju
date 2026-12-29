@@ -1,0 +1,22 @@
+{
+  "name": "b2-r1-inline-bold-then-plain",
+  "chrome": "description",
+  "seed": "",
+  "steps": [
+    {
+      "focus": true
+    },
+    {
+      "type": "**hi**"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "type": " there"
+    },
+    {
+      "blur": true
+    }
+  ]
+}

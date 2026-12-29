@@ -1,0 +1,21 @@
+{
+  "name": "b1-t1-pre",
+  "chrome": "description",
+  "seed": "alpha\n\nbeta",
+  "steps": [
+    {
+      "select": {
+        "text": "beta"
+      }
+    },
+    {
+      "click": "[data-rich-do=\"pre\"]"
+    },
+    {
+      "type": "X"
+    },
+    {
+      "blur": true
+    }
+  ]
+}

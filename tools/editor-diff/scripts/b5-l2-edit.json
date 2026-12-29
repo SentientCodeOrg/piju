@@ -1,0 +1,28 @@
+{
+  "name": "b5-l2-edit",
+  "chrome": "description",
+  "seed": "[there](https://example.org/a)",
+  "steps": [
+    {
+      "focus": true
+    },
+    {
+      "click": "[data-rich-input] a"
+    },
+    {
+      "click": "[data-rich-link-edit]"
+    },
+    {
+      "type": "https://example.org/c"
+    },
+    {
+      "key": "Enter"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "blur": true
+    }
+  ]
+}

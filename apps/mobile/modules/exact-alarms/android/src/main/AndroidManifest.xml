@@ -1,0 +1,4 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- User-granted on Android 12+: lets expo-notifications set a local reminder with setExactAndAllowWhileIdle. Declared in app.json too. -->
+  <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+</manifest>

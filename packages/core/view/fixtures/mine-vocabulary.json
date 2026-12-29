@@ -1,0 +1,1009 @@
+{
+    "generated_by": "App\\Services\\TaskSort, TaskGrouping, SpaceFilters, piju",
+    "regenerate": "PIJU_WIRE_FIXTURES=packages/core/view/fixtures php vendor/bin/phpunit tests/Unit/Tasks/CaptureMineVocabularyFixtureTest.php",
+    "today": "2026-09-23",
+    "sort_keys": [
+        "title",
+        "due",
+        "priority",
+        "assignee",
+        "creator",
+        "label",
+        "created",
+        "modified",
+        "completed",
+        "space",
+        "workspace"
+    ],
+    "group_keys": [
+        "section",
+        "due",
+        "assignee",
+        "priority",
+        "creator",
+        "created",
+        "modified",
+        "completed",
+        "label",
+        "space"
+    ],
+    "people": {
+        "me": {
+            "id": 1,
+            "name": "Reader"
+        },
+        "mate": {
+            "id": 2,
+            "name": "Mate"
+        }
+    },
+    "labels": {
+        "Zeta": 1,
+        "beta": 2,
+        "Alpha": 3,
+        "alpha": 4
+    },
+    "tasks": [
+        {
+            "id": 1,
+            "title": "alpha",
+            "priority": "urgent",
+            "due_date": "2026-09-22",
+            "assignee": "me",
+            "creator": "me",
+            "created_at": "2026-09-23T12:00:00+00:00",
+            "updated_at": "2026-09-23T12:00:00+00:00",
+            "completed_at": null,
+            "labels": [
+                "Zeta",
+                "beta"
+            ],
+            "space": "Ops",
+            "workspace": "Acme"
+        },
+        {
+            "id": 2,
+            "title": "Bravo",
+            "priority": "high",
+            "due_date": "2026-09-23",
+            "assignee": "mate",
+            "creator": "mate",
+            "created_at": "2026-09-22T12:00:00+00:00",
+            "updated_at": "2026-09-20T12:00:00+00:00",
+            "completed_at": "2026-09-22T12:00:00+00:00",
+            "labels": [
+                "Alpha"
+            ],
+            "space": "design",
+            "workspace": "beta co"
+        },
+        {
+            "id": 3,
+            "title": "charlie",
+            "priority": "medium",
+            "due_date": "2026-09-30",
+            "assignee": null,
+            "creator": null,
+            "created_at": "2026-09-10T12:00:00+00:00",
+            "updated_at": "2026-09-01T12:00:00+00:00",
+            "completed_at": "2026-09-10T12:00:00+00:00",
+            "labels": [],
+            "space": "Ops",
+            "workspace": "Acme"
+        },
+        {
+            "id": 4,
+            "title": "delta",
+            "priority": "low",
+            "due_date": "2026-10-15",
+            "assignee": "me",
+            "creator": "mate",
+            "created_at": "2026-08-01T12:00:00+00:00",
+            "updated_at": "2026-09-23T12:00:00+00:00",
+            "completed_at": null,
+            "labels": [
+                "beta"
+            ],
+            "space": "Design",
+            "workspace": "beta co"
+        },
+        {
+            "id": 5,
+            "title": "echo",
+            "priority": "medium",
+            "due_date": null,
+            "assignee": "mate",
+            "creator": "me",
+            "created_at": "2026-09-23T12:00:00+00:00",
+            "updated_at": "2026-09-16T12:00:00+00:00",
+            "completed_at": "2026-08-01T12:00:00+00:00",
+            "labels": [],
+            "space": "ops",
+            "workspace": "Acme"
+        },
+        {
+            "id": 6,
+            "title": "Foxtrot",
+            "priority": "high",
+            "due_date": "2026-09-24",
+            "assignee": null,
+            "creator": "me",
+            "created_at": "2026-09-17T12:00:00+00:00",
+            "updated_at": "2026-08-20T12:00:00+00:00",
+            "completed_at": "2026-09-23T12:00:00+00:00",
+            "labels": [
+                "alpha"
+            ],
+            "space": "Ops",
+            "workspace": "Acme"
+        }
+    ],
+    "sorts": [
+        {
+            "sort": "title",
+            "ids": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+            ]
+        },
+        {
+            "sort": "title:desc",
+            "ids": [
+                6,
+                5,
+                4,
+                3,
+                2,
+                1
+            ]
+        },
+        {
+            "sort": "due",
+            "ids": [
+                1,
+                2,
+                6,
+                3,
+                4,
+                5
+            ]
+        },
+        {
+            "sort": "due:desc",
+            "ids": [
+                4,
+                3,
+                6,
+                2,
+                1,
+                5
+            ]
+        },
+        {
+            "sort": "priority",
+            "ids": [
+                1,
+                2,
+                6,
+                3,
+                5,
+                4
+            ]
+        },
+        {
+            "sort": "priority:desc",
+            "ids": [
+                4,
+                3,
+                5,
+                2,
+                6,
+                1
+            ]
+        },
+        {
+            "sort": "assignee",
+            "ids": [
+                2,
+                5,
+                1,
+                4,
+                6,
+                3
+            ]
+        },
+        {
+            "sort": "assignee:desc",
+            "ids": [
+                1,
+                4,
+                2,
+                5,
+                6,
+                3
+            ]
+        },
+        {
+            "sort": "creator",
+            "ids": [
+                2,
+                4,
+                1,
+                6,
+                5,
+                3
+            ]
+        },
+        {
+            "sort": "creator:desc",
+            "ids": [
+                1,
+                6,
+                5,
+                2,
+                4,
+                3
+            ]
+        },
+        {
+            "sort": "label",
+            "ids": [
+                2,
+                6,
+                1,
+                4,
+                3,
+                5
+            ]
+        },
+        {
+            "sort": "label:desc",
+            "ids": [
+                1,
+                4,
+                2,
+                6,
+                3,
+                5
+            ]
+        },
+        {
+            "sort": "created",
+            "ids": [
+                1,
+                5,
+                2,
+                6,
+                3,
+                4
+            ]
+        },
+        {
+            "sort": "created:desc",
+            "ids": [
+                4,
+                3,
+                6,
+                2,
+                1,
+                5
+            ]
+        },
+        {
+            "sort": "modified",
+            "ids": [
+                1,
+                4,
+                2,
+                5,
+                3,
+                6
+            ]
+        },
+        {
+            "sort": "modified:desc",
+            "ids": [
+                6,
+                3,
+                5,
+                2,
+                1,
+                4
+            ]
+        },
+        {
+            "sort": "completed",
+            "ids": [
+                6,
+                2,
+                3,
+                5,
+                1,
+                4
+            ]
+        },
+        {
+            "sort": "completed:desc",
+            "ids": [
+                5,
+                3,
+                2,
+                6,
+                1,
+                4
+            ]
+        },
+        {
+            "sort": "space",
+            "ids": [
+                2,
+                4,
+                1,
+                6,
+                3,
+                5
+            ]
+        },
+        {
+            "sort": "space:desc",
+            "ids": [
+                1,
+                6,
+                3,
+                5,
+                2,
+                4
+            ]
+        },
+        {
+            "sort": "workspace",
+            "ids": [
+                1,
+                6,
+                3,
+                5,
+                2,
+                4
+            ]
+        },
+        {
+            "sort": "workspace:desc",
+            "ids": [
+                2,
+                4,
+                1,
+                6,
+                3,
+                5
+            ]
+        },
+        {
+            "sort": "priority,title:desc",
+            "ids": [
+                1,
+                6,
+                2,
+                5,
+                3,
+                4
+            ]
+        },
+        {
+            "sort": "creator:desc,created",
+            "ids": [
+                1,
+                5,
+                6,
+                2,
+                4,
+                3
+            ]
+        }
+    ],
+    "groups": [
+        {
+            "group": "due",
+            "buckets": [
+                {
+                    "key": "overdue",
+                    "name": null,
+                    "ids": [
+                        1
+                    ]
+                },
+                {
+                    "key": "today",
+                    "name": null,
+                    "ids": [
+                        2
+                    ]
+                },
+                {
+                    "key": "soon",
+                    "name": null,
+                    "ids": [
+                        3,
+                        6
+                    ]
+                },
+                {
+                    "key": "later",
+                    "name": null,
+                    "ids": [
+                        4
+                    ]
+                },
+                {
+                    "key": "undated",
+                    "name": null,
+                    "ids": [
+                        5
+                    ]
+                }
+            ]
+        },
+        {
+            "group": "assignee",
+            "buckets": [
+                {
+                    "key": "mate",
+                    "name": "Mate",
+                    "ids": [
+                        2,
+                        5
+                    ]
+                },
+                {
+                    "key": "reader",
+                    "name": "Reader",
+                    "ids": [
+                        1,
+                        4
+                    ]
+                },
+                {
+                    "key": "none",
+                    "name": null,
+                    "ids": [
+                        3,
+                        6
+                    ]
+                }
+            ]
+        },
+        {
+            "group": "priority",
+            "buckets": [
+                {
+                    "key": "urgent",
+                    "name": null,
+                    "ids": [
+                        1
+                    ]
+                },
+                {
+                    "key": "high",
+                    "name": null,
+                    "ids": [
+                        2,
+                        6
+                    ]
+                },
+                {
+                    "key": "medium",
+                    "name": null,
+                    "ids": [
+                        3,
+                        5
+                    ]
+                },
+                {
+                    "key": "low",
+                    "name": null,
+                    "ids": [
+                        4
+                    ]
+                }
+            ]
+        },
+        {
+            "group": "creator",
+            "buckets": [
+                {
+                    "key": "mate",
+                    "name": "Mate",
+                    "ids": [
+                        2,
+                        4
+                    ]
+                },
+                {
+                    "key": "reader",
+                    "name": "Reader",
+                    "ids": [
+                        1,
+                        5,
+                        6
+                    ]
+                },
+                {
+                    "key": "none",
+                    "name": null,
+                    "ids": [
+                        3
+                    ]
+                }
+            ]
+        },
+        {
+            "group": "created",
+            "buckets": [
+                {
+                    "key": "today",
+                    "name": null,
+                    "ids": [
+                        1,
+                        5
+                    ]
+                },
+                {
+                    "key": "yesterday",
+                    "name": null,
+                    "ids": [
+                        2
+                    ]
+                },
+                {
+                    "key": "week",
+                    "name": null,
+                    "ids": [
+                        6
+                    ]
+                },
+                {
+                    "key": "month",
+                    "name": null,
+                    "ids": [
+                        3
+                    ]
+                },
+                {
+                    "key": "older",
+                    "name": null,
+                    "ids": [
+                        4
+                    ]
+                }
+            ]
+        },
+        {
+            "group": "modified",
+            "buckets": [
+                {
+                    "key": "today",
+                    "name": null,
+                    "ids": [
+                        1,
+                        4
+                    ]
+                },
+                {
+                    "key": "week",
+                    "name": null,
+                    "ids": [
+                        2
+                    ]
+                },
+                {
+                    "key": "month",
+                    "name": null,
+                    "ids": [
+                        3,
+                        5
+                    ]
+                },
+                {
+                    "key": "older",
+                    "name": null,
+                    "ids": [
+                        6
+                    ]
+                }
+            ]
+        },
+        {
+            "group": "completed",
+            "buckets": [
+                {
+                    "key": "today",
+                    "name": null,
+                    "ids": [
+                        6
+                    ]
+                },
+                {
+                    "key": "yesterday",
+                    "name": null,
+                    "ids": [
+                        2
+                    ]
+                },
+                {
+                    "key": "month",
+                    "name": null,
+                    "ids": [
+                        3
+                    ]
+                },
+                {
+                    "key": "older",
+                    "name": null,
+                    "ids": [
+                        5
+                    ]
+                },
+                {
+                    "key": "none",
+                    "name": null,
+                    "ids": [
+                        1,
+                        4
+                    ]
+                }
+            ]
+        },
+        {
+            "group": "label",
+            "buckets": [
+                {
+                    "key": "alpha",
+                    "name": "Alpha",
+                    "ids": [
+                        2,
+                        6
+                    ]
+                },
+                {
+                    "key": "beta",
+                    "name": "beta",
+                    "ids": [
+                        1,
+                        4
+                    ]
+                },
+                {
+                    "key": "none",
+                    "name": null,
+                    "ids": [
+                        3,
+                        5
+                    ]
+                }
+            ]
+        },
+        {
+            "group": "space",
+            "buckets": [
+                {
+                    "key": "design",
+                    "name": "design",
+                    "ids": [
+                        2,
+                        4
+                    ]
+                },
+                {
+                    "key": "ops",
+                    "name": "Ops",
+                    "ids": [
+                        1,
+                        3,
+                        5,
+                        6
+                    ]
+                }
+            ]
+        }
+    ],
+    "filters": [
+        {
+            "filter": "assignee=me",
+            "query": {
+                "assignee": "me"
+            },
+            "ids": [
+                1,
+                4
+            ]
+        },
+        {
+            "filter": "assignee=none",
+            "query": {
+                "assignee": "none"
+            },
+            "ids": [
+                3,
+                6
+            ]
+        },
+        {
+            "filter": "assignee={mate}",
+            "query": {
+                "assignee": "2"
+            },
+            "ids": [
+                2,
+                5
+            ]
+        },
+        {
+            "filter": "creator=me",
+            "query": {
+                "creator": "me"
+            },
+            "ids": [
+                1,
+                5,
+                6
+            ]
+        },
+        {
+            "filter": "creator=none",
+            "query": {
+                "creator": "none"
+            },
+            "ids": [
+                3
+            ]
+        },
+        {
+            "filter": "creator={mate}",
+            "query": {
+                "creator": "2"
+            },
+            "ids": [
+                2,
+                4
+            ]
+        },
+        {
+            "filter": "priority=high",
+            "query": {
+                "priority": "high"
+            },
+            "ids": [
+                2,
+                6
+            ]
+        },
+        {
+            "filter": "label=none",
+            "query": {
+                "label": "none"
+            },
+            "ids": [
+                3,
+                5
+            ]
+        },
+        {
+            "filter": "label={beta}",
+            "query": {
+                "label": "2"
+            },
+            "ids": [
+                1,
+                4
+            ]
+        },
+        {
+            "filter": "done=hide",
+            "query": {
+                "done": "hide"
+            },
+            "ids": [
+                1,
+                4
+            ]
+        },
+        {
+            "filter": "due=overdue",
+            "query": {
+                "due": "overdue"
+            },
+            "ids": [
+                1
+            ]
+        },
+        {
+            "filter": "due=today",
+            "query": {
+                "due": "today"
+            },
+            "ids": [
+                2
+            ]
+        },
+        {
+            "filter": "due=week",
+            "query": {
+                "due": "week"
+            },
+            "ids": [
+                2,
+                6
+            ]
+        },
+        {
+            "filter": "due=month",
+            "query": {
+                "due": "month"
+            },
+            "ids": [
+                2,
+                3,
+                4,
+                6
+            ]
+        },
+        {
+            "filter": "due=set",
+            "query": {
+                "due": "set"
+            },
+            "ids": [
+                1,
+                2,
+                3,
+                4,
+                6
+            ]
+        },
+        {
+            "filter": "due=none",
+            "query": {
+                "due": "none"
+            },
+            "ids": [
+                5
+            ]
+        },
+        {
+            "filter": "created=today",
+            "query": {
+                "created": "today"
+            },
+            "ids": [
+                1,
+                5
+            ]
+        },
+        {
+            "filter": "created=week",
+            "query": {
+                "created": "week"
+            },
+            "ids": [
+                1,
+                2,
+                5,
+                6
+            ]
+        },
+        {
+            "filter": "created=month",
+            "query": {
+                "created": "month"
+            },
+            "ids": [
+                1,
+                2,
+                3,
+                5,
+                6
+            ]
+        },
+        {
+            "filter": "modified=today",
+            "query": {
+                "modified": "today"
+            },
+            "ids": [
+                1,
+                4
+            ]
+        },
+        {
+            "filter": "modified=week",
+            "query": {
+                "modified": "week"
+            },
+            "ids": [
+                1,
+                2,
+                4
+            ]
+        },
+        {
+            "filter": "modified=month",
+            "query": {
+                "modified": "month"
+            },
+            "ids": [
+                1,
+                2,
+                3,
+                4,
+                5
+            ]
+        },
+        {
+            "filter": "completed=today",
+            "query": {
+                "completed": "today"
+            },
+            "ids": [
+                6
+            ]
+        },
+        {
+            "filter": "completed=week",
+            "query": {
+                "completed": "week"
+            },
+            "ids": [
+                2,
+                6
+            ]
+        },
+        {
+            "filter": "completed=month",
+            "query": {
+                "completed": "month"
+            },
+            "ids": [
+                2,
+                3,
+                6
+            ]
+        },
+        {
+            "filter": "completed=set",
+            "query": {
+                "completed": "set"
+            },
+            "ids": [
+                2,
+                3,
+                5,
+                6
+            ]
+        },
+        {
+            "filter": "completed=none",
+            "query": {
+                "completed": "none"
+            },
+            "ids": [
+                1,
+                4
+            ]
+        },
+        {
+            "filter": "creator=me&created=week",
+            "query": {
+                "creator": "me",
+                "created": "week"
+            },
+            "ids": [
+                1,
+                5,
+                6
+            ]
+        }
+    ]
+}

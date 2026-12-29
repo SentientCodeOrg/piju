@@ -1,0 +1,10 @@
+{
+  "name": "b7-k3-move-down",
+  "seed": "one\n\ntwo\n\nthree",
+  "chrome": "note",
+  "steps": [
+    { "select": { "text": "one" } },
+    { "key": "ControlOrMeta+Shift+ArrowDown" },
+    { "blur": true }
+  ]
+}

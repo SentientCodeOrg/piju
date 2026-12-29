@@ -1,0 +1,22 @@
+{
+  "name": "b3-k6-enter-end",
+  "chrome": "description",
+  "seed": "- [x] one",
+  "steps": [
+    {
+      "select": "end"
+    },
+    {
+      "key": "Enter"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "type": "two"
+    },
+    {
+      "blur": true
+    }
+  ]
+}

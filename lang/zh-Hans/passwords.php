@@ -1,0 +1,25 @@
+<?php
+
+return array (
+  'forgot_title' => '忘记密码',
+  'forgot_lead' => '给我们你签的地址 我们将发送链接。',
+  'forgot_action' => '发送链接',
+  'forgot_link' => '忘记密码了吗?',
+  'back_to_sign_in' => '回来签到',
+  'sent' => '如果地址在这里有账户,链接就在路上了,可以持续一个小时。',
+  'reset_title' => '一个新的密码',
+  'reset_lead' => '选择此账户的新密码 。',
+  'reset_action' => '设置密码',
+  'new_password' => '新建密码',
+  'confirm_password' => '确认密码',
+  'reset_failed' => '这个链接已经失效了, 请求新的链接 。',
+  'reset_done' => '你的密码已经设定了 签入密码',
+  'mail_subject' => '重设您的 :app 密码',
+  'mail_greeting' => '哈罗',
+  'mail_intro' => '有人要求重置这个账户的密码.',
+  'mail_intro_support' => '一个跑步的人 :app 可能是因为你要求他们帮忙 回到你的账户里',
+  'mail_action' => '选择新密码',
+  'mail_expires' => '连接停止工作 :minutes 几分钟。',
+  'mail_ignore' => '如果不是你,什么事都没有发生,也没什么会发生的,你可以无视这一点。',
+  'mail_ignore_support' => '如果没有你的支持请求来解释这一点,就不要打开链接——告诉我们,因为任何人都不应该给你发送一个链接。',
+);

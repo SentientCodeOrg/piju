@@ -1,0 +1,32 @@
+{
+  "name": "b4-t6-row-attach",
+  "chrome": "note",
+  "spec": {
+    "uploads": "inline"
+  },
+  "seed": "",
+  "steps": [
+    {
+      "focus": true
+    },
+    {
+      "type": "/"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "click": "[data-insert-pick=\"attach\"]",
+      "choose": {
+        "name": "plan.pdf",
+        "type": "application/pdf"
+      }
+    },
+    {
+      "wait": 150
+    },
+    {
+      "blur": true
+    }
+  ]
+}

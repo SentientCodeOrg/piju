@@ -1,0 +1,16 @@
+{
+  "name": "b2-r5-check-to-ordered",
+  "chrome": "description",
+  "seed": "- [ ] a\n- [x] b",
+  "steps": [
+    {
+      "select": "all"
+    },
+    {
+      "click": "[data-rich-do=\"insertOrderedList\"]"
+    },
+    {
+      "blur": true
+    }
+  ]
+}

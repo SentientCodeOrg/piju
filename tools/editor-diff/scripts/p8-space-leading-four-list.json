@@ -1,0 +1,22 @@
+{
+  "chrome": "description",
+  "seed": "- item",
+  "steps": [
+    {
+      "select": "end"
+    },
+    {
+      "key": "Enter"
+    },
+    {
+      "type": "    four"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "blur": true
+    }
+  ],
+  "name": "p8-space-leading-four-list"
+}

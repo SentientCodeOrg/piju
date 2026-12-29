@@ -1,0 +1,25 @@
+{
+  "name": "b4-m2-no-match",
+  "chrome": "description",
+  "seed": "",
+  "steps": [
+    {
+      "focus": true
+    },
+    {
+      "type": "/zzz"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "key": "Enter"
+    },
+    {
+      "type": "x"
+    },
+    {
+      "blur": true
+    }
+  ]
+}

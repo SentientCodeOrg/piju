@@ -1,0 +1,21 @@
+{
+  "name": "b6-p1-html-bold-italic",
+  "chrome": "description",
+  "seed": "",
+  "steps": [
+    {
+      "focus": true
+    },
+    {
+      "paste": {
+        "html": "<b>bold</b> and <i>it</i> end"
+      }
+    },
+    {
+      "wait": 150
+    },
+    {
+      "blur": true
+    }
+  ]
+}

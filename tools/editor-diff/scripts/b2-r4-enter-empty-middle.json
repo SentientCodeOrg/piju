@@ -1,0 +1,30 @@
+{
+  "name": "b2-r4-enter-empty-middle",
+  "chrome": "description",
+  "seed": "- a\n- c",
+  "steps": [
+    {
+      "select": {
+        "text": "a"
+      }
+    },
+    {
+      "key": "ArrowRight"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "key": "Enter"
+    },
+    {
+      "key": "Enter"
+    },
+    {
+      "type": "x"
+    },
+    {
+      "blur": true
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+    "captured_from": "piju:tests/Feature/CaptureWireFixturesTest.php",
+    "status": 200,
+    "headers": {
+        "X-Tenant-Id": "1"
+    },
+    "body": {
+        "success": true,
+        "results": [
+            {
+                "id": "c1",
+                "type": "task.complete",
+                "status": "error",
+                "error": {
+                    "code": "not_found",
+                    "message": "That item could not be found.",
+                    "http_status": 404
+                }
+            },
+            {
+                "id": "c2",
+                "type": "task.complete",
+                "status": "skipped"
+            }
+        ]
+    }
+}

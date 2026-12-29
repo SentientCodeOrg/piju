@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-focus-alerts-set"
+description = "Enables the focus_alerts_set command without any pre-configured scope."
+commands.allow = ["focus_alerts_set"]
+
+[[permission]]
+identifier = "deny-focus-alerts-set"
+description = "Denies the focus_alerts_set command without any pre-configured scope."
+commands.deny = ["focus_alerts_set"]

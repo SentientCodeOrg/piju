@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSCalendarsFullAccessUsageDescription": "PiJu visar kalenderhändelser vid sidan av dina uppgifter. De stannar kvar på den här telefonen: PiJu skickar eller ändrar dem aldrig.",
+    "NSCalendarsUsageDescription": "PiJu visar kalenderhändelser vid sidan av dina uppgifter. De stannar kvar på den här telefonen: PiJu skickar eller ändrar dem aldrig.",
+    "NSCameraUsageDescription": "PiJu använder kameran för att läsa ihopparningskoden i din webbläsare och fotografera en sida för AI-planering.",
+    "NSPhotoLibraryUsageDescription": "PiJu ber bara om ett foto eller en video när du bifogar en till en uppgift."
+  }
+}

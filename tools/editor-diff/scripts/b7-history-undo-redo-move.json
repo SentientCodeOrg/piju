@@ -1,0 +1,12 @@
+{
+  "name": "b7-history-undo-redo-move",
+  "seed": "one\n\ntwo\n\nthree",
+  "chrome": "note",
+  "steps": [
+    { "select": { "text": "one" } },
+    { "key": "ControlOrMeta+Shift+ArrowDown" },
+    { "key": "ControlOrMeta+z" },
+    { "key": "ControlOrMeta+Shift+z" },
+    { "blur": true }
+  ]
+}

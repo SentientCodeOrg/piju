@@ -1,0 +1,41 @@
+/* Only the card background, title and metadata are drag handles. */
+.tasks-focus[data-focus-swipe] :is([data-testid="focus-card"], [data-testid="focus-card-content"]) { cursor: grab; }
+.tasks-focus[data-focus-swipe] [data-testid="focus-card"] > * { cursor: auto; }
+.tasks-focus[data-focus-swipe] :is([data-testid="focus-title"], [data-testid="focus-meta"]),
+.tasks-focus[data-focus-swipe] :is([data-testid="focus-title"], [data-testid="focus-meta"]) * { cursor: grab; }
+.tasks-focus[data-focus-dragging], .tasks-focus[data-focus-dragging] * { cursor: grabbing !important; }
+
+/* The next card stays quiet until it is hovered, focused or dragged. */
+body:not(.tasks-focus-immersed) .tasks-focus { width: 100%; max-width: 56rem; box-sizing: border-box; }
+/* Card height belongs to the viewport, never to the amount of task content. */
+body:not(.tasks-focus-immersed) .tasks-focus :is([data-testid="focus-card"], [data-testid="focus-next-preview"]) {
+  height: clamp(320px, calc(100dvh - 240px), 640px);
+}
+[data-testid="focus-next-preview"] {
+  --focus-peek: 88px;
+  transform: translateX(calc(-1 * var(--focus-peek)));
+  transform-origin: left center;
+  opacity: .2;
+  cursor: grab;
+  transition: transform 320ms cubic-bezier(.22, 1, .36, 1), opacity 240ms ease, border-color 240ms ease;
+}
+[data-testid="focus-next-content"] {
+  opacity: 0;
+  transition: opacity 240ms ease;
+}
+.tasks-focus[data-focus-swipe] [data-testid="focus-next-preview"]:is(:hover, :focus-visible),
+.tasks-focus[data-focus-preview-dragging] [data-testid="focus-next-preview"] {
+  opacity: .65;
+  border-color: var(--line-strong);
+}
+.tasks-focus[data-focus-swipe] [data-testid="focus-next-preview"]:is(:hover, :focus-visible) [data-testid="focus-next-content"],
+.tasks-focus[data-focus-preview-dragging] [data-testid="focus-next-content"] { opacity: .8; }
+[data-testid="focus-card"] { transition: transform 320ms cubic-bezier(.22, 1, .36, 1); }
+.tasks-focus[data-focus-dragging] :is([data-testid="focus-card"], [data-testid="focus-next-preview"]) { transition: none; }
+@media (max-width: 599px) {
+  [data-testid="focus-next-preview"] { --focus-peek: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-testid="focus-card"], [data-testid="focus-next-preview"], [data-testid="focus-next-content"] { transition: none; }
+}
+body.tasks-reduce-motion :is([data-testid="focus-card"], [data-testid="focus-next-preview"], [data-testid="focus-next-content"]) { transition: none; }

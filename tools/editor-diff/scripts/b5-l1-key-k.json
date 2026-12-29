@@ -1,0 +1,25 @@
+{
+  "name": "b5-l1-key-k",
+  "chrome": "description",
+  "seed": "beta",
+  "steps": [
+    {
+      "select": "all"
+    },
+    {
+      "key": "ControlOrMeta+k"
+    },
+    {
+      "type": "https://example.org/x"
+    },
+    {
+      "click": "[data-rich-link-apply]"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "blur": true
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "b3-x4-click-second",
+  "chrome": "description",
+  "seed": "- [ ] a\n- [x] b",
+  "steps": [
+    {
+      "click": "li:nth-child(2) input"
+    },
+    {
+      "blur": true
+    }
+  ]
+}

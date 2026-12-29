@@ -1,0 +1,32 @@
+{
+  "name": "b4-t6-row-image",
+  "chrome": "note",
+  "spec": {
+    "uploads": "inline"
+  },
+  "seed": "",
+  "steps": [
+    {
+      "focus": true
+    },
+    {
+      "type": "/"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "click": "[data-insert-pick=\"image\"]",
+      "choose": {
+        "name": "cat.png",
+        "type": "image/png"
+      }
+    },
+    {
+      "wait": 150
+    },
+    {
+      "blur": true
+    }
+  ]
+}

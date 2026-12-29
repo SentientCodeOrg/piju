@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "pane",
+  "description": "Least-privilege capability for PiJu's embedded webview administration pane.",
+  "windows": ["pane"],
+  "permissions": []
+}

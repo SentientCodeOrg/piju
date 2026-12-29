@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-tray-today-request"
+description = "Enables the tray_today_request command without any pre-configured scope."
+commands.allow = ["tray_today_request"]
+
+[[permission]]
+identifier = "deny-tray-today-request"
+description = "Denies the tray_today_request command without any pre-configured scope."
+commands.deny = ["tray_today_request"]

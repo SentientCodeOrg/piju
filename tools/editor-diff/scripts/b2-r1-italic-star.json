@@ -1,0 +1,22 @@
+{
+  "name": "b2-r1-italic-star",
+  "chrome": "description",
+  "seed": "",
+  "steps": [
+    {
+      "focus": true
+    },
+    {
+      "type": "*i*"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "type": " end"
+    },
+    {
+      "blur": true
+    }
+  ]
+}

@@ -1,0 +1,866 @@
+/* ============================================================================
+   Dispatch Shell — shared editorial look for module admin pages.
+
+   Module-agnostic primitives extracted from newsletter-shell.css so more than
+   one module can wear the look. Adopted by: Newsletter, Petitions, Tasks.
+
+   The TOKENS it also carried are gone: config/theme.php holds them and
+   resources/css/tokens.css declares them on `:root`. This file styles.
+
+   The `nl-` class prefix is historical and now means "Dispatch shell", not
+   "newsletter". It was kept on extraction because renaming would have touched
+   ~30 newsletter views for no user-visible gain.
+
+   Adopters declare their own shell class on the block below rather than
+   wearing `.nl-shell`, because each one needs a different width: `.nl-shell`
+   is capped at the reading measure and a kanban board is not. That block sets
+   the family and the ink now; it no longer decides what the ink IS.
+
+   Load order is always: dispatch-shell.css → <module>-shell.css → page CSS.
+   ============================================================================ */
+
+/* ⚠️ THE MODULE'S WHOLE PAGE IS A ROOT, and it has to be. The four selectors
+   below are opt-in wrappers: a view that never wrapped itself in .nl-shell —
+   all twenty-eight of Fundraising's — got no tokens at all, so every
+   `var(--surface-2)` in app-ui.css resolved to nothing and the rule it was
+   in silently did half its job. Measured on the activities screen: the view
+   switch took its 999px radius from app-ui.css and its background from
+   nowhere, so it read as two bare links.
+
+   `body.app-chrome` is every page of every module wearing the app bar. The
+   wrappers stay: they are still the roots on the pages that use them, they
+   declare the same values, and a page can carry one without the module chrome
+   (a Dispatch-shell screen outside these modules). */
+body.app-chrome,
+.nl-shell,
+.nl-dash-masthead,
+.tasks-shell,
+/* Tasks' app bar is a THIRD root, beside the shell and the masthead, because it
+   is neither: it renders into the layout's `page-header` section, outside
+   .tasks-shell, and it replaces .nl-dash-masthead rather than sitting in one.
+   It stayed here when the tokens left: what it needs now is the family and the
+   ink, which are inherited from nothing when an element is outside the shell.
+   Before the tokens moved to `:root` it needed more -- every colour in
+   app-shell.css resolved to nothing without this line, and the bar came
+   out as unstyled black-on-white. */
+.app-bar {
+    /* ⚠️ THE TOKENS ARE NOT HERE ANY MORE. Every one of them is declared on
+       `:root` by resources/css/tokens.css, generated from config/theme.php by
+       `php artisan theme:css` -- see the phase 1 commit and
+       dev-docs/2026-09-03-pijuapp-dark-mode-and-accent-colours.md.
+
+       ⚠️ THE SELECTOR LIST ABOVE STAYS, and it is now only two declarations
+       long. Declaring the palette on five wrappers instead of the root is what
+       this file's own header records going wrong: twenty-eight Fundraising
+       views never wrapped themselves in one, so every `var(--surface-2)` in
+       app-ui.css resolved to nothing and the rule it was in silently did
+       half its job. On `:root` there is nothing left to opt into.
+
+       The contrast reasoning that used to sit here -- why `--forest-ink` and
+       `--gold-ink` exist beside `--forest` and `--gold` -- moved with the
+       values, into config/theme.php, so it is beside what it explains. */
+
+    font-family: var(--font-sans);
+    color: var(--ink);
+}
+
+/* ⚠️ AND THE GROUND, WHICH NOTHING PAINTED FOR A WHILE. `layouts/admin.blade.php`
+   used to put `uk-background-muted` on <body> — UIkit's own #f8f8f8 — and that
+   came off when the theme took ownership of the page. What replaced it was
+   `body:has(.tasks-shell)` at the head of tasks.css, which is a gradient over
+   `var(--paper)` and only matches a page that HAS a shell. Focus has none: its
+   root is `.tasks-focus` inside `body.app`, and neither carries a
+   background, so the page painted on the browser's own canvas — pure white in
+   the light theme where the grey belongs.
+
+   ⚠️ ON `body.app-chrome`, WHICH IS EVERY PAGE IN THE MODULE. tasks/layouts/admin
+   writes that class unconditionally. The gradient keeps its `!important` and
+   still wins where it applies; this is the floor under it. */
+body.app-chrome {
+    background: var(--paper);
+}
+
+/* Repaint the whole canvas warm — only while a dashboard is on screen.
+   :has() scopes this to the newsletter home; every other page is untouched. */
+body:has(.nl-shell) {
+    background:
+        radial-gradient(1100px 620px at 12% -8%, var(--surface) 0%, color-mix(in srgb, var(--on-accent) 0%, transparent) 60%),
+        radial-gradient(1000px 700px at 108% 4%, var(--accent-tint) 0%, transparent 55%),
+        var(--paper) !important;
+}
+
+/* Neutralise the default white section card so the paper canvas shows through. */
+/* ⚠️ A DESCENDANT `:has()`, NOT A CHILD ONE, BECAUSE INERTIA PUTS A DIV IN
+   BETWEEN. `@inertia` renders its own `<div id="app" data-page="…">` inside the
+   layout's content section, so on a React screen the shell is a GRANDCHILD of
+   `.app-section` and `:has(> …)` stops matching — which draws the default white
+   card behind the page. In dark mode that is a white slab around a dark
+   screen, and it is invisible to every test this product has: the PHP suite
+   asserts props, `tests/js` never loads a stylesheet, and light mode looks
+   correct. Reported from a browser, which is the only place it shows.
+
+   Directness was never part of the intent: the rule means "this section holds
+   a shell, so do not draw a card behind it". */
+.app-section:has(.nl-shell) {
+    background: transparent;
+    box-shadow: none;
+    padding: 0;
+    border-radius: 0;
+    margin-bottom: 0;
+}
+
+.nl-shell *,
+.nl-dash-masthead * { box-sizing: border-box; }
+
+/* Kill UIkit's global a:hover underline inside the shell. */
+.nl-shell a,
+.nl-shell a:hover,
+.nl-dash-masthead a,
+.nl-dash-masthead a:hover { text-decoration: none; }
+
+.nl-shell {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 .25rem 3rem;
+}
+
+/* ------------------------------------------------------------------ Masthead */
+.nl-dash-masthead {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 1.75rem .25rem 0;
+    animation: nl-rise .7s cubic-bezier(.2, .7, .2, 1) both;
+    /* nl-rise settles on transform: translateY(0), which makes the masthead its
+       own stacking context. Lift it above the content section (rendered later in
+       the DOM) so masthead dropdowns (e.g. Templates → "New Template") aren't
+       painted under the cards below. */
+    position: relative;
+    z-index: 20;
+}
+
+.nl-mast-inner {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 2rem;
+    flex-wrap: wrap;
+}
+
+.nl-mast-title {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-weight: 600;
+    font-size: clamp(2.2rem, 4.4vw, 3.35rem);
+    line-height: .98;
+    letter-spacing: -.015em;
+    color: var(--ink);
+    margin: 0;
+}
+
+.nl-mast-dateline {
+    margin: .85rem 0 0;
+    font-size: .84rem;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: .7rem;
+    flex-wrap: wrap;
+}
+.nl-mast-dateline .dot {
+    width: 4px; height: 4px; border-radius: 50%;
+    background: var(--line-strong);
+}
+.nl-mast-dateline strong { color: var(--ink-soft); font-weight: 700; }
+
+.nl-mast-actions {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+}
+@media (max-width: 560px) {
+    .nl-mast-inner { gap: 1.25rem; }
+    .nl-mast-actions { width: 100%; }
+    .nl-mast-actions .nl-btn { flex: 1 1 0; justify-content: center; }
+}
+
+/* Buttons (scoped, so they don't inherit UIkit's app-page-header styling) */
+.nl-btn {
+    font-family: var(--font-sans);
+    font-size: .84rem;
+    font-weight: 700;
+    letter-spacing: .01em;
+    padding: .62rem 1.05rem;
+    border-radius: 9px;
+    border: 1px solid transparent;
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    cursor: pointer;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: transform .16s ease, box-shadow .2s ease, background .2s ease, color .2s ease, border-color .2s ease;
+}
+/* ⚠️ THE BASE'S `text-decoration: none` LOSES ON HOVER, AND ONLY ON HOVER.
+   uikit.min.css carries a global `a:hover{color:#0f6ecd;text-decoration:underline}`,
+   and that is (0,1,1) against `.nl-btn`'s (0,1,0) — so an anchor wearing this
+   class is a button until the pointer touches it and then grows an underline.
+   `.tasks-shell a:hover` in app.css already kills it for everything inside the
+   task shell; the settings screens are drawn OUTSIDE that shell, which is why
+   the Google "Link another account" link was the one that showed it. Scoped to
+   the class rather than added to that shell rule, because every `.nl-btn` that
+   is an `<a>` has the same problem wherever it is drawn. */
+.nl-btn:hover { text-decoration: none; }
+.nl-btn i { font-size: .8em; }
+.nl-btn-primary {
+    background: var(--accent);
+    color: var(--on-accent);
+    box-shadow: 0 1px 0 var(--accent-deep), 0 8px 18px -8px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+.nl-btn-primary:hover {
+    background: var(--accent-deep);
+    color: var(--on-accent);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 0 var(--accent-deep), 0 12px 22px -8px color-mix(in srgb, var(--accent) 75%, transparent);
+}
+/* ⚠️ THIS CLASS WAS REFERENCED BEFORE IT EXISTED. `app-ui.css` names
+   `.nl-btn-danger` in a comment about which buttons keep their own palette, and
+   no rule anywhere defined it — so a button wearing it rendered as the bare
+   `.nl-btn` base: a neutral, unremarkable control. The first one to use it is
+   the button that ends a workspace, which is precisely the button that must
+   not look like every other one on the page. */
+.nl-btn-danger {
+    background: var(--danger, #d7263d);
+    color: var(--on-accent);
+    box-shadow: 0 1px 0 color-mix(in srgb, var(--shade) 12%, transparent), 0 8px 18px -8px rgba(215, 38, 61, .7);
+}
+.nl-btn-danger:hover {
+    background: var(--danger-deep, #b21e31);
+    color: var(--on-accent);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 0 color-mix(in srgb, var(--shade) 14%, transparent), 0 12px 22px -8px rgba(215, 38, 61, .75);
+}
+.nl-btn-ghost {
+    background: var(--surface);
+    color: var(--ink-soft);
+    border-color: var(--line-strong);
+}
+.nl-btn-ghost:hover {
+    color: var(--ink);
+    border-color: var(--faint);
+    background: var(--surface);
+    transform: translateY(-1px);
+}
+.nl-btn-sm { padding: .45rem .8rem; font-size: .78rem; border-radius: 8px; }
+.nl-btn:disabled,
+.nl-btn.is-disabled {
+    opacity: .5;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+.nl-btn:disabled:hover { transform: none; }
+
+/* Signature rule under the masthead */
+.nl-mast-rule {
+    max-width: 1180px;
+    margin: 1.3rem auto 0;
+    height: 3px;
+    padding: 0 .25rem;
+    background:
+        linear-gradient(90deg, var(--ink) 0 88px, transparent 88px),
+        linear-gradient(90deg, var(--accent) 0 44px, transparent 44px);
+    background-repeat: no-repeat;
+    background-position: 0 0, 0 0;
+    border-bottom: 1px solid var(--line);
+    box-sizing: content-box;
+}
+
+/* --------------------------------------------------------------- Stat band  */
+.nl-band {
+    display: grid;
+    grid-template-columns: 1.15fr .85fr;
+    gap: 1.5rem;
+    margin-top: 2rem;
+}
+@media (max-width: 900px) {
+    .nl-band { grid-template-columns: 1fr; }
+}
+
+.nl-card {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 1.5rem 1.6rem 1.65rem;
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+}
+.nl-card::before {  /* hairline of accent along the top edge */
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), #8b9bf3 65%, transparent);
+    opacity: .85;
+}
+
+.nl-kicker {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    font-size: .74rem;
+    font-weight: 700;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 1.15rem;
+}
+.nl-kicker i { color: var(--accent); font-size: .95em; }
+.nl-kicker .nl-kicker-tag {
+    margin-left: auto;
+    font-size: .66rem;
+    letter-spacing: .12em;
+    color: var(--faint);
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+}
+.nl-kicker .nl-live {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--forest);
+    box-shadow: 0 0 0 0 rgba(47, 107, 79, .5);
+    animation: nl-pulse 2.4s ease-out infinite;
+}
+/* Right-aligned action link inside a kicker (e.g. Audience → subscribers,
+   Performance → insights). Mirrors the .nl-kicker-tag slot. */
+.nl-kicker .nl-kicker-link {
+    margin-left: auto;
+    font-size: .66rem;
+    letter-spacing: .12em;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--faint);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    transition: color .16s ease;
+}
+.nl-kicker .nl-kicker-link:hover,
+.nl-kicker .nl-kicker-link:focus-visible { color: var(--accent); }
+.nl-kicker .nl-kicker-link .nl-kicker-arrow {
+    color: currentColor;
+    font-size: .82em;
+    transition: transform .16s ease;
+}
+.nl-kicker .nl-kicker-link:hover .nl-kicker-arrow,
+.nl-kicker .nl-kicker-link:focus-visible .nl-kicker-arrow { transform: translateX(2px); }
+
+/* Hero figure */
+.nl-hero-figure {
+    display: flex;
+    align-items: baseline;
+    gap: .75rem;
+    flex-wrap: wrap;
+}
+.nl-hero-num {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums lining-nums;
+    font-size: clamp(3rem, 6vw, 4.4rem);
+    line-height: .9;
+    letter-spacing: -.02em;
+    color: var(--ink);
+}
+.nl-hero-num.is-ember { color: var(--accent); }
+.nl-hero-num.is-forest { color: var(--forest); }
+
+/* Dashboard: a rate hero figure carries a "%" suffix in a <sup>.
+   .nl-hero-num sizes for bare digits (clamp up to 4.4rem); without this the
+   % sign inherits the same huge size. Mirrors newsletter-shell.css's
+   .nl-gauge-num sup treatment, scaled down for the bigger hero font.
+   Shared, not app-private: Petitions (conversion rate) and Forms (opt-in
+   rate) both render this shape. */
+.nl-hero-num sup {
+    font-size: .32em;
+    font-weight: 600;
+    /* NOT vertical-align: text-top — that anchors the sup to the top of the
+       PARENT's em box, which on a clamp(3rem, 6vw, 4.4rem) number throws the
+       glyph ~3rem above the baseline and into the kicker row above. Anchor to
+       the baseline and lift by a sup-relative amount instead, so the offset
+       stays proportional as the clamp resizes the number. */
+    vertical-align: baseline;
+    position: relative;
+    top: -1.55em;
+    margin-left: 2px;
+}
+.nl-hero-figure-split {
+    align-items: flex-start;
+    gap: 2.5rem;
+}
+.nl-hero-stat {
+    display: flex;
+    flex-direction: column;
+    gap: .35rem;
+}
+.nl-hero-caption {
+    display: flex;
+    flex-direction: column;
+    gap: .1rem;
+    padding-bottom: .3rem;
+}
+.nl-hero-label {
+    font-size: .82rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+    text-transform: none;
+}
+.nl-hero-sub {
+    font-size: .78rem;
+    color: var(--muted);
+}
+.nl-hero-sub b { color: var(--forest); font-weight: 700; }
+
+/* Growth ledger (audience card) */
+.nl-ledger {
+    margin-top: 1.45rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: .9rem;
+}
+@media (max-width: 460px) {
+    .nl-ledger { grid-template-columns: 1fr; }
+}
+.nl-period {
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: .85rem .95rem 1rem;
+}
+.nl-period-label {
+    font-size: .66rem;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--faint);
+    margin-bottom: .6rem;
+}
+.nl-period-figs {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .5rem;
+}
+.nl-fig { display: flex; flex-direction: column; gap: .1rem; }
+.nl-fig-val {
+    font-family: var(--font-display);
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    font-size: 1.35rem;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: .18rem;
+}
+.nl-fig-val i { font-size: .5em; }
+.nl-fig-val.up   { color: var(--forest); }
+.nl-fig-val.down { color: var(--brick); }
+.nl-fig-val.net-pos { color: var(--forest); }
+.nl-fig-val.net-neg { color: var(--brick); }
+.nl-fig-label {
+    font-size: .64rem;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--muted);
+    font-weight: 600;
+}
+.nl-fig.net { text-align: right; }
+.nl-fig.net .nl-fig-label { text-align: right; }
+
+/* ============================================================================
+   Shared page furniture — sub-headers, filter panel, chips, icon buttons
+   ============================================================================ */
+.nl-subhead {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    margin: 1.6rem 0 .4rem;
+    font-size: .78rem;
+    color: var(--muted);
+    font-weight: 600;
+}
+
+.nl-panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 1.15rem 1.3rem 1.25rem;
+    box-shadow: var(--shadow-sm);
+    margin-top: 1.75rem;
+}
+.nl-panel .uk-form-label { font-weight: 600; }
+
+/* Reusable table styling inside the shell (lists index, list/segment detail).
+   Add class `nl-table` to a `.uk-table` to bring it into the editorial tone. */
+.nl-shell .nl-table thead th {
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--line-strong);
+    color: var(--ink-soft);
+    font-size: .68rem;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.nl-shell .nl-table tbody td { color: var(--ink-soft); vertical-align: middle; }
+.nl-shell .nl-table tbody tr:hover { background-color: var(--accent-tint); }
+.nl-shell .nl-table tbody a { color: var(--accent-deep); }
+.nl-shell .nl-table tbody tr.selected,
+.nl-shell .nl-table tbody tr.selected:hover { background-color: var(--accent-tint); }
+
+/* Status-composition widget — a proportion bar + legend (subscribers /
+   lists / segments detail stat bands). subscribed=forest, unsubscribed=brick,
+   bounced=gold; percentages are of a page-supplied total. */
+.nl-comp {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    margin-top: .35rem;
+}
+.nl-comp-bar {
+    display: flex;
+    gap: 2px;
+    height: 16px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+}
+.nl-comp-seg {
+    height: 100%;
+    min-width: 2px;
+    transition: width .3s ease;
+}
+.nl-comp-seg.subscribed   { background: linear-gradient(90deg, #34c793, var(--forest)); }
+.nl-comp-seg.unsubscribed { background: linear-gradient(90deg, #f0787c, var(--brick)); }
+.nl-comp-seg.bounced      { background: linear-gradient(90deg, #e7bf63, var(--gold)); }
+.nl-comp-empty {
+    text-align: center;
+    color: var(--faint);
+    font-size: .82rem;
+    padding: .5rem 0;
+}
+.nl-comp-legend {
+    display: flex;
+    flex-direction: column;
+    gap: .1rem;
+}
+.nl-comp-item {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    padding: .5rem 0;
+}
+.nl-comp-item + .nl-comp-item { border-top: 1px solid var(--line); }
+.nl-comp-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 3px;
+    flex-shrink: 0;
+}
+.nl-comp-dot.subscribed   { background: var(--forest); }
+.nl-comp-dot.unsubscribed { background: var(--brick); }
+.nl-comp-dot.bounced      { background: var(--gold); }
+.nl-comp-name {
+    font-size: .84rem;
+    color: var(--ink-soft);
+    font-weight: 600;
+}
+.nl-comp-val {
+    margin-left: auto;
+    font-family: var(--font-display);
+    font-variant-numeric: tabular-nums lining-nums;
+    font-weight: 600;
+    font-size: 1.1rem;
+    color: var(--ink);
+    line-height: 1;
+}
+.nl-comp-pct {
+    width: 3.2rem;
+    text-align: right;
+    font-size: .72rem;
+    font-weight: 700;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Filter panel status button-chip row (subscribers / lists / segments detail) */
+.nl-filterbar {
+    display: flex;
+    align-items: center;
+    gap: .55rem .9rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.15rem;
+    padding-bottom: 1.15rem;
+    border-bottom: 1px solid var(--line);
+}
+.nl-filter-label {
+    font-size: .66rem;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--faint);
+}
+
+.nl-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    align-items: center;
+}
+
+/* Chip — also restyles the legacy .filter-chip / .filter-btn when inside the
+   shell, so existing JS hooks keep working. */
+.nl-shell .nl-chip,
+.nl-shell .filter-chip,
+.nl-shell .filter-btn {
+    font-family: var(--font-sans);
+    font-size: .8rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    padding: .42rem .9rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    line-height: 1;
+    transition: color .16s ease, background .16s ease, border-color .16s ease, transform .16s ease;
+}
+.nl-shell .nl-chip:hover,
+.nl-shell .filter-chip:hover,
+.nl-shell .filter-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent-deep);
+    background: var(--accent-tint);
+}
+.nl-shell .nl-chip.is-active,
+.nl-shell .nl-chip.active,
+.nl-shell .filter-chip.is-active,
+.nl-shell .filter-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+}
+.nl-shell .nl-chip .n { font-variant-numeric: tabular-nums; opacity: .72; }
+
+.nl-iconbtn {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: .82rem;
+    transition: color .16s ease, background .16s ease, border-color .16s ease, transform .16s ease;
+}
+.nl-iconbtn:hover {
+    color: var(--accent-deep);
+    border-color: var(--accent);
+    background: var(--accent-tint);
+    transform: translateY(-1px);
+}
+.nl-iconbtn.is-danger:hover {
+    color: var(--brick);
+    border-color: var(--brick);
+    background: var(--brick-tint);
+}
+
+/* Status pill base — modifiers live here (automation/subscriber statuses) and
+   in newsletter-shell.css (campaign-status modifiers: .s-sent/.s-draft/etc.).
+   Equal-specificity (0,2,0) siblings across both files are safe only because
+   each element carries exactly one interpolated `.s-*` modifier at a time. */
+.nl-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    font-size: .68rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    padding: .28rem .6rem;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    white-space: nowrap;
+}
+.nl-pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .9; }
+
+/* Extra status pills (automations use active/archived) */
+.nl-pill.s-active   { color: var(--forest); background: var(--forest-tint); border-color: #cfe3d5; }
+.nl-pill.s-archived { color: #7c8798; background: #eef1f6; border-color: var(--line-strong); }
+
+/* Subscriber status pills (subscribers list + subscriber detail) */
+.nl-pill.s-subscribed   { color: var(--forest); background: var(--forest-tint); border-color: #cfe3d5; }
+.nl-pill.s-unsubscribed { color: var(--brick);  background: var(--brick-tint);  border-color: #f5d2d3; }
+.nl-pill.s-bounced      { color: var(--gold);   background: var(--gold-tint);   border-color: #ecdcb2; }
+.nl-pill.s-complained   { color: #7c7263; background: #ece6da; border-color: var(--line-strong); }
+
+/* ============================================================================
+   Sub-page furniture — back link, and restyled shared building blocks used by
+   the create / edit / view campaign pages. Driving these through CSS (scoped to
+   .nl-shell) keeps the large form/report markup untouched.
+   ============================================================================ */
+.nl-back {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    font-size: .82rem;
+    font-weight: 600;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color .16s ease, gap .16s ease;
+}
+.nl-back:hover { color: var(--accent-deep); gap: .7rem; }
+
+/* Card surfaces used by the form/report pages */
+.nl-shell .form-section {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: var(--shadow-sm);
+    position: relative;
+}
+.nl-shell .form-section {
+    padding: 1.6rem 1.7rem 1.75rem;
+    margin-bottom: 1.25rem;
+    overflow: hidden;
+}
+.nl-shell .form-section::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), #8b9bf3 65%, transparent);
+    opacity: .85;
+}
+.nl-shell .form-section-title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.2rem;
+    letter-spacing: -.01em;
+    color: var(--ink);
+    border-bottom: 1px solid var(--line);
+    padding-bottom: .85rem;
+    margin-bottom: 1.3rem;
+}
+.nl-shell .form-section-title i { color: var(--accent); }
+.nl-shell .form-actions { border-top: 1px solid var(--line); }
+
+/* Report sub-cards (view page uses .uk-card-default heavily) */
+.nl-shell .uk-card-default {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: var(--shadow-sm);
+}
+.nl-shell .uk-card-title,
+.nl-shell .uk-card-body h3,
+.nl-shell .uk-card-body h4 { color: var(--ink); }
+
+/* View-page metric cards (local .stat-card / .stat-value / .stat-label) */
+.nl-shell .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: var(--shadow-sm);
+    position: relative;
+    overflow: hidden;
+}
+.nl-shell .stat-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), #8b9bf3 70%, transparent);
+    opacity: .8;
+}
+.nl-shell .stat-card .stat-value {
+    font-family: var(--font-display);
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    color: var(--ink);
+}
+.nl-shell .stat-card .stat-label { color: var(--muted); font-weight: 600; }
+
+/* Tabs → indigo active underline */
+.nl-shell .uk-tab > .uk-active > a {
+    color: var(--accent-deep);
+    border-color: var(--accent);
+}
+.nl-shell .uk-tab > li > a { text-transform: none; font-weight: 600; }
+
+/* Align UIkit primary / default buttons + inputs to the shell (primary=indigo).
+   Danger/secondary/text buttons keep their own colours. */
+.nl-shell .uk-button-primary {
+    background: var(--accent);
+    border: 1px solid var(--accent);
+    color: var(--on-accent);
+    border-radius: 9px;
+}
+.nl-shell .uk-button-primary:hover,
+.nl-shell .uk-button-primary:focus {
+    background: var(--accent-deep);
+    border-color: var(--accent-deep);
+    color: var(--on-accent);
+}
+.nl-shell .uk-button-default {
+    border-radius: 9px;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--ink-soft);
+}
+.nl-shell .uk-button-default:hover,
+.nl-shell .uk-button-default:focus {
+    border-color: var(--faint);
+    background: var(--surface);
+    color: var(--ink);
+}
+.nl-shell .uk-input,
+.nl-shell .uk-select,
+.nl-shell .uk-textarea { border-radius: 8px; }
+.nl-shell .uk-form-label { color: var(--ink-soft); font-weight: 600; }
+
+/* ============================================================================
+   Entrance — shared masthead/band/live-dot animation + reduced-motion kill
+   switch. Newsletter-domain entrance rules (`.nl-reveal`/`.nl-feature`/
+   `.nl-archive`, in newsletter-shell.css) also reference `nl-rise` — CSS
+   keyframe lookup resolves from any loaded stylesheet regardless of which
+   one defines it, so sharing the definition here doesn't change their
+   rendering; it makes THIS file self-contained for its own consumers
+   (`.nl-dash-masthead`, `.nl-band`, `.nl-kicker .nl-live`).
+   ============================================================================ */
+.nl-band { animation: nl-rise .7s cubic-bezier(.2, .7, .2, 1) both; animation-delay: .06s; }
+
+@keyframes nl-rise {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes nl-pulse {
+    0%   { box-shadow: 0 0 0 0 rgba(47, 107, 79, .45); }
+    70%  { box-shadow: 0 0 0 7px rgba(47, 107, 79, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(47, 107, 79, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nl-dash-masthead,
+    .nl-shell .nl-band,
+    .nl-shell .nl-live { animation: none !important; }
+}

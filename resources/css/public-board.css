@@ -1,0 +1,685 @@
+/*
+ * A board published to the web.
+ *
+ * ⚠️ ITS OWN STYLESHEET, AND DELIBERATELY NOT app.css. That file is 1,583
+ * `.tasks-*` rules written for a page that has a rail, a drawer, an off-canvas
+ * and a hundred and eight browser modules behind it; a published board has one
+ * screen, no session and no JavaScript. Loading the application's stylesheet
+ * here would mean every future rule in it had to be checked against a page
+ * nobody was thinking about.
+ *
+ * ⚠️ THE PALETTE IS THE PRODUCT'S OWN, INLINE. partials.theme-tokens emits
+ * App\Support\Theme::palette() into the head, so these rules read the same
+ * variables the application does and a published board looks like the board it
+ * publishes. Dark mode comes from the operating system: there is nobody signed
+ * in to have a stored preference.
+ *
+ * ⚠️ NO POSITION: FIXED ANYWHERE. This page is read on phones held sideways and
+ * in an iframe on somebody's wallboard; a sticky chrome that works in one is a
+ * strip covering a third of the other.
+ */
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--accent-deep); }
+
+.pb-shell {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 24px 20px 64px;
+}
+
+/* ------------------------------------------------------------------ masthead */
+
+.pb-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 24px;
+}
+
+.pb-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.75rem;
+    line-height: 1.15;
+    margin: 0;
+    color: var(--ink);
+}
+
+.pb-dateline {
+    color: var(--muted);
+    font-size: .8125rem;
+    margin: 0;
+}
+
+/* ⚠️ THE ONE BADGE ON THE PAGE, AND IT SAYS THE THING A VISITOR MOST NEEDS TO
+   KNOW: nothing here can be changed. Without it the first instinct on a board
+   full of tasks is to click one. */
+.pb-readonly {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    color: var(--muted);
+    font-size: .75rem;
+    white-space: nowrap;
+}
+
+.pb-head-actions {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+}
+
+/* ⚠️ A REAL LINK, NOT A BUTTON THAT POSTS. It leaves for sign-in (or the
+   signed-in board); it never mutates this page. */
+.pb-edit {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-size: .75rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.pb-edit:hover {
+    filter: brightness(0.95);
+}
+
+/* ---------------------------------------------------------------- the columns */
+
+.pb-board {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    overflow-x: auto;
+    padding-bottom: 12px;
+}
+
+.pb-column {
+    flex: 0 0 300px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px;
+}
+
+.pb-column-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 10px;
+    font-size: .8125rem;
+    font-weight: 600;
+    letter-spacing: .02em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.pb-column-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--faint);
+    flex: none;
+}
+
+.pb-column-count {
+    margin-left: auto;
+    font-weight: 500;
+    color: var(--faint);
+}
+
+.pb-column-note {
+    margin: -4px 0 10px;
+    font-size: .75rem;
+    color: var(--faint);
+}
+
+.pb-stack { display: flex; flex-direction: column; gap: 8px; }
+
+/* ------------------------------------------------------------------- one card */
+
+.pb-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 12px;
+    box-shadow: var(--shadow-sm);
+}
+
+.pb-card-title {
+    margin: 0;
+    font-size: .9375rem;
+    font-weight: 500;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+}
+
+.pb-card--done .pb-card-title {
+    text-decoration: line-through;
+    color: var(--muted);
+}
+
+.pb-facts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+    font-size: .75rem;
+    color: var(--muted);
+}
+
+.pb-facts:empty { display: none; }
+
+.pb-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--line-soft);
+    white-space: nowrap;
+}
+
+.pb-chip--label {
+    /* ⚠️ THE COLOUR ARRIVES AS AN INLINE CUSTOM PROPERTY, never as a whole
+       style rule: Blade writes `--chip: #rrggbb` and nothing else, so a label
+       colour cannot become a declaration of its own. */
+    background: color-mix(in srgb, var(--chip, var(--faint)) 16%, var(--surface));
+    border-color: color-mix(in srgb, var(--chip, var(--faint)) 34%, var(--surface));
+    color: var(--ink-soft);
+}
+
+.pb-chip--due { color: var(--ink-soft); }
+.pb-chip--overdue {
+    background: var(--brick-tint);
+    border-color: color-mix(in srgb, var(--brick) 32%, var(--surface));
+    color: var(--brick-ink);
+}
+
+.pb-chip--urgent, .pb-chip--high {
+    background: var(--gold-tint);
+    border-color: color-mix(in srgb, var(--gold) 34%, var(--surface));
+    color: var(--gold-ink);
+}
+
+.pb-chip--done {
+    background: var(--forest-tint);
+    border-color: color-mix(in srgb, var(--forest) 30%, var(--surface));
+    color: var(--forest-ink);
+}
+
+/* --------------------------------------------------------------------- a list */
+
+.pb-table-wrap { overflow-x: auto; }
+
+.pb-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .875rem;
+}
+
+.pb-table th {
+    text-align: left;
+    font-size: .75rem;
+    text-transform: uppercase;
+    letter-spacing: .02em;
+    color: var(--muted);
+    font-weight: 600;
+    padding: 0 12px 8px;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+}
+
+.pb-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line-soft);
+    vertical-align: top;
+}
+
+.pb-table tr:last-child td { border-bottom: 0; }
+
+.pb-row-title { color: var(--ink); overflow-wrap: anywhere; }
+.pb-row--done .pb-row-title { text-decoration: line-through; color: var(--muted); }
+
+.pb-group-row td {
+    padding-top: 22px;
+    font-size: .75rem;
+    text-transform: uppercase;
+    letter-spacing: .02em;
+    font-weight: 600;
+    color: var(--muted);
+    border-bottom: 1px solid var(--line);
+}
+
+/* ----------------------------------------------------------------- a calendar */
+
+.pb-month {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.pb-month-name {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin: 0;
+}
+
+.pb-step {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 32px;
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink-soft);
+    text-decoration: none;
+    font-size: .8125rem;
+}
+
+.pb-step:hover { background: var(--surface-2); }
+
+.pb-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.pb-weekday {
+    background: var(--surface-2);
+    padding: 8px 10px;
+    font-size: .6875rem;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--muted);
+    font-weight: 600;
+}
+
+.pb-day {
+    background: var(--surface);
+    min-height: 110px;
+    padding: 8px;
+}
+
+.pb-day--outside { background: var(--surface-2); }
+.pb-day--outside .pb-daynum { color: var(--faint); }
+
+.pb-day--today .pb-daynum {
+    background: var(--accent);
+    color: var(--on-accent);
+    border-radius: 999px;
+    padding: 1px 7px;
+}
+
+.pb-daynum {
+    font-size: .75rem;
+    color: var(--muted);
+    font-weight: 600;
+    display: inline-block;
+    margin-bottom: 6px;
+}
+
+.pb-day-item {
+    display: block;
+    font-size: .75rem;
+    line-height: 1.3;
+    padding: 3px 6px;
+    margin-bottom: 4px;
+    border-radius: 6px;
+    background: var(--accent-tint);
+    color: var(--ink-soft);
+    overflow-wrap: anywhere;
+}
+
+.pb-day-item--done { background: var(--forest-tint); color: var(--forest-ink); }
+
+/* ----------------------------------------------------------------- a timeline */
+
+.pb-timeline { display: flex; flex-direction: column; gap: 6px; }
+
+.pb-bar-row {
+    display: grid;
+    grid-template-columns: minmax(140px, 260px) 1fr;
+    gap: 12px;
+    align-items: center;
+}
+
+.pb-bar-name {
+    font-size: .8125rem;
+    color: var(--ink-soft);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pb-bar-track {
+    position: relative;
+    height: 22px;
+    background: var(--surface-2);
+    border: 1px solid var(--line-soft);
+    border-radius: 6px;
+}
+
+.pb-bar {
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    min-width: 6px;
+    border-radius: 4px;
+    background: var(--accent);
+}
+
+.pb-bar--done { background: var(--forest); }
+.pb-bar--overdue { background: var(--brick); }
+
+.pb-scale {
+    display: flex;
+    justify-content: space-between;
+    font-size: .6875rem;
+    color: var(--faint);
+    margin-left: calc(min(260px, max(140px, 20vw)) + 12px);
+    margin-bottom: 6px;
+}
+
+/* --------------------------------------------------------------- the gate page */
+
+.pb-gate {
+    max-width: 380px;
+    margin: 12vh auto;
+    padding: 28px 24px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: var(--shadow-md);
+    text-align: center;
+}
+
+.pb-gate h1 {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    margin: 0 0 6px;
+}
+
+.pb-gate p { color: var(--muted); font-size: .875rem; margin: 0 0 18px; }
+
+.pb-gate input {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--line-strong);
+    background: var(--surface-2);
+    color: var(--ink);
+    font: inherit;
+    margin-bottom: 12px;
+}
+
+.pb-gate button {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 0;
+    background: var(--accent);
+    color: var(--on-accent);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.pb-gate-edit {
+    margin: 16px 0 0;
+    font-size: .8125rem;
+}
+
+.pb-gate .pb-wrong {
+    color: var(--brick-ink);
+    background: var(--brick-tint);
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin-bottom: 14px;
+    font-size: .8125rem;
+}
+
+/* --------------------------------------------------------------------- footer */
+
+.pb-empty {
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px dashed var(--line-strong);
+    border-radius: 12px;
+    padding: 40px 20px;
+    text-align: center;
+}
+
+.pb-foot {
+    margin-top: 40px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    color: var(--faint);
+    font-size: .75rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    justify-content: space-between;
+}
+
+@media (max-width: 640px) {
+    .pb-shell { padding: 16px 12px 48px; }
+    .pb-title { font-size: 1.375rem; }
+    .pb-column { flex-basis: 82vw; }
+    .pb-day { min-height: 82px; }
+    .pb-bar-row { grid-template-columns: minmax(90px, 120px) 1fr; }
+}
+
+
+/* ============================================================================
+   A published NOTE, or a folder of them.
+
+   ⚠️ THE SAME STYLESHEET AS THE BOARD, and the same entry, because it is the
+   same page furniture: `.pb-shell`, `.pb-head`, `.pb-title`, `.pb-readonly`
+   and the gate are all shared. Only the prose below is new — a published board
+   draws card titles and never a paragraph.
+   ============================================================================ */
+
+.pn-empty {
+    margin: 24px 0;
+    color: var(--muted);
+    font-size: .95rem;
+}
+
+/* The list of notes in a published SET, above the prose. */
+.pn-index {
+    margin: 0 0 28px;
+    padding: 12px 16px;
+    border-left: 3px solid var(--line);
+}
+
+/* ⚠️ A `<summary>`, NOT A PARAGRAPH — see the template for why the fold is a
+   `<details>` at all. The browser's own marker is kept: it is the only thing
+   on the page that says this can be folded, and drawing our own would mean
+   drawing an open and a closed state with no script to switch between them. */
+.pn-index-head {
+    margin: 0 0 6px;
+    font-size: .7rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    cursor: pointer;
+}
+
+.pn-index-head::marker { color: var(--muted); }
+
+/* ⚠️ THE FOLD IS SPELT OUT, AND IT HIDES WITH `content-visibility` RATHER
+   THAN `display`. Two separate things, both measured on the built page.
+
+   Spelling it out is necessary: with no author rule at all the closed
+   `<details>` measures 89.2px — its full open height — against a 16.8px
+   `<summary>`. The user-agent rule does not fire here. (`display` computes to
+   `block` and the engine reports `::details-content` support, so WHY it does
+   not is unexplained; what is not in doubt is that the box does not collapse
+   without this.) A review of mine claimed the opposite and I removed the rule
+   on the strength of it; the reading behind that claim came from measuring the
+   `<ul>` instead of the `<details>`, and a descendant of a hidden subtree
+   reports the size it last had rather than zero. Measure the `<details>`.
+
+   Hiding with `content-visibility` rather than `display: none` is the part
+   that was genuinely wrong before. Both collapse the box to exactly the
+   summary — 16.8px, measured — but content behind `display: none` cannot be
+   found by Ctrl+F at all, while content behind `content-visibility: hidden`
+   is still searched and the browser opens the fold onto a hit. On a read-only
+   published page, whose whole purpose is reading, `display: none` quietly took
+   every note title and heading out of find-in-page with nothing to tell a
+   reader the words were there. */
+.pn-index:not([open]) > :not(summary),
+.pn-toc-box:not([open]) > :not(summary) { content-visibility: hidden; }
+
+/* Closed, the heading is the whole box and the bottom margin reads as a gap
+   below nothing. */
+.pn-index:not([open]) .pn-index-head,
+.pn-toc-box:not([open]) .pn-index-head { margin-bottom: 0; }
+
+.pn-toc-box { margin: 0 0 18px; }
+.pn-toc-box > .pn-index-head { margin-bottom: 8px; }
+
+.pn-index ul { margin: 0; padding-left: 1.1rem; }
+.pn-index li { margin: .15rem 0; }
+
+.pn-note { margin: 0 0 40px; }
+.pn-note:last-child { margin-bottom: 0; }
+
+.pn-note-title {
+    margin: 0 0 4px;
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 1.35rem;
+    line-height: 1.25;
+    color: var(--ink);
+}
+
+/* A published folder's subfolder, above its run of notes (D4). */
+.pn-shelf {
+    margin: 28px 0 8px;
+    font-size: .8rem;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.pn-note-meta {
+    margin: 0 0 14px;
+    font-size: .78rem;
+    color: var(--muted);
+}
+
+/* A note's own headings. The indent is a class per level rather than a
+   descendant rule, because the list is flat markup — nesting `<ul>`s for a
+   contents list means guessing at levels the writer never nested. */
+.pn-toc {
+    margin: 0;
+    padding-left: 1.1rem;
+    font-size: .85rem;
+}
+
+.pn-toc li { margin: .1rem 0; }
+.pn-toc-2 { margin-left: .6rem; }
+.pn-toc-3 { margin-left: 1.2rem; }
+.pn-toc-4 { margin-left: 1.8rem; }
+
+/* ---------------------------------------------------------------- the prose
+
+   ⚠️ WRITTEN OUT HERE RATHER THAN IMPORTED FROM `app.css`. That sheet is for a
+   page with a session — it carries the drawer, the board, the rail and the
+   UIkit overrides — and pulling it in to style five elements would ship the
+   whole application's CSS to a stranger reading one page. */
+
+.pn-body { color: var(--ink); font-size: .95rem; line-height: 1.65; }
+.pn-body > :first-child { margin-top: 0; }
+.pn-body p { margin: 0 0 .8rem; }
+.pn-body h1, .pn-body h2, .pn-body h3, .pn-body h4, .pn-body h5, .pn-body h6 {
+    margin: 1.4rem 0 .5rem;
+    font-family: 'Fraunces', Georgia, serif;
+    line-height: 1.25;
+    color: var(--ink);
+}
+.pn-body h1 { font-size: 1.25rem; }
+.pn-body h2 { font-size: 1.1rem; }
+.pn-body h3 { font-size: 1rem; }
+.pn-body h4, .pn-body h5, .pn-body h6 { font-size: .95rem; color: var(--ink-soft); }
+.pn-body ul, .pn-body ol { margin: 0 0 .8rem; padding-left: 1.3rem; }
+.pn-body li { margin: .15rem 0; }
+.pn-body blockquote {
+    margin: 0 0 .8rem;
+    padding: .2rem 0 .2rem .9rem;
+    border-left: 3px solid var(--line);
+    color: var(--ink-soft);
+}
+.pn-body code {
+    padding: .1rem .3rem;
+    border-radius: 5px;
+    background: var(--surface-2);
+    font-size: .88em;
+}
+.pn-body pre {
+    margin: 0 0 .8rem;
+    padding: .7rem .9rem;
+    overflow-x: auto;
+    border-radius: 9px;
+    background: var(--surface-2);
+}
+.pn-body pre code { padding: 0; background: none; }
+.pn-body hr { margin: 1.2rem 0; border: 0; border-top: 1px solid var(--line); }
+.pn-body table { width: 100%; border-collapse: collapse; margin: 0 0 .8rem; }
+.pn-body th, .pn-body td { padding: .35rem .5rem; border: 1px solid var(--line); text-align: left; }
+.pn-body img { max-width: 100%; height: auto; }
+.pn-body a { color: var(--accent-deep); text-decoration: underline; }
+
+/* ⚠️ A LINK NOBODY CAN FOLLOW IS NOT DRAWN AS A LINK. The controller turns
+   every application link into one of these — see
+   `PublicNoteController::publicLinks()` — because a page full of underlined
+   words that go nowhere reads as broken rather than as read-only. */
+.pn-was-link { color: var(--ink-soft); }
+
+/* An unwritten `[[Title]]`. Muted, dotted, and no href — the same idea the
+   signed-in page draws, minus the accent, because on a published page nobody
+   reading it could write the note it names. */
+.pn-body .tasks-wiki--unwritten {
+    color: var(--muted);
+    text-decoration: underline dotted;
+    text-underline-offset: .15em;
+}

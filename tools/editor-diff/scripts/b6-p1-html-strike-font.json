@@ -1,0 +1,21 @@
+{
+  "name": "b6-p1-html-strike-font",
+  "chrome": "description",
+  "seed": "",
+  "steps": [
+    {
+      "focus": true
+    },
+    {
+      "paste": {
+        "html": "<s>gone</s> <font>kept</font>"
+      }
+    },
+    {
+      "wait": 150
+    },
+    {
+      "blur": true
+    }
+  ]
+}

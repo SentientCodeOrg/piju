@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSCalendarsFullAccessUsageDescription": "PiJu は、タスクと一緒にカレンダー イベントを表示します。それらはこの電話に残ります。PiJu はそれらを送信したり変更したりすることはありません。",
+    "NSCalendarsUsageDescription": "PiJu は、タスクと一緒にカレンダー イベントを表示します。それらはこの電話に残ります。PiJu はそれらを送信したり変更したりすることはありません。",
+    "NSCameraUsageDescription": "PiJu はカメラを使用してブラウザのペアリング コードを読み取り、AI プランニング用のページを撮影します。",
+    "NSPhotoLibraryUsageDescription": "PiJu は、タスクに写真またはビデオを添付する場合にのみ、写真またはビデオを要求します。"
+  }
+}

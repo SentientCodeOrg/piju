@@ -1,0 +1,25 @@
+<?php
+
+return array (
+  'forgot_title' => 'Glömt lösenord',
+  'forgot_lead' => 'Ge oss adressen du loggar in med så skickar vi en länk.',
+  'forgot_action' => 'Skicka länken',
+  'forgot_link' => 'Glömt ditt lösenord?',
+  'back_to_sign_in' => 'Tillbaka för att logga in',
+  'sent' => 'Om den adressen har ett konto här är en länk på väg. Det är bra för en timme.',
+  'reset_title' => 'Ett nytt lösenord',
+  'reset_lead' => 'Välj ett nytt lösenord för detta konto.',
+  'reset_action' => 'Ställ in lösenordet',
+  'new_password' => 'Nytt lösenord',
+  'confirm_password' => 'Bekräfta lösenordet',
+  'reset_failed' => 'Den länken är inte längre giltig. Be om en ny.',
+  'reset_done' => 'Ditt lösenord är inställt. Logga in med den.',
+  'mail_subject' => 'Återställ ditt :app-lösenord',
+  'mail_greeting' => 'Hej',
+  'mail_intro' => 'Någon bad om att få återställa lösenordet för detta konto.',
+  'mail_intro_support' => 'Någon som driver :app bad om den här länken för din räkning, troligen för att du bad dem om hjälp att komma in på ditt konto igen.',
+  'mail_action' => 'Välj ett nytt lösenord',
+  'mail_expires' => 'Länken slutar fungera om :minutes minuter.',
+  'mail_ignore' => 'Om det inte var du, har ingenting hänt och ingenting kommer att göra det. Du kan ignorera detta.',
+  'mail_ignore_support' => 'Om ingen supportförfrågan från dig förklarar detta, öppna inte länken – berätta istället för oss, för ingen borde skicka en till dig.',
+);

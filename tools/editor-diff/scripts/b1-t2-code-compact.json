@@ -1,0 +1,21 @@
+{
+  "chrome": "comment",
+  "seed": "beta",
+  "steps": [
+    {
+      "select": {
+        "text": "beta"
+      }
+    },
+    {
+      "click": "[data-rich-formats]"
+    },
+    {
+      "click": "[data-rich-do=\"code\"]"
+    },
+    {
+      "blur": true
+    }
+  ],
+  "name": "b1-t2-code-compact"
+}

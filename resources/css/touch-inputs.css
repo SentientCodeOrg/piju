@@ -1,0 +1,152 @@
+/* ==========================================================================
+   Controls on a touch screen: the zoom threshold, and the size of a target.
+   ==========================================================================
+
+   Two things, and they are here together because both are answers to "a finger
+   is not a mouse" that no single module can give. The first half of this file
+   is the 16px threshold Safari zooms below; the second, at the foot, is the
+   40px a press needs to land where it was aimed.
+
+   ⚠️ THIS FILE EXISTS BECAUSE THE VIEWPORT NO LONGER LOCKS ZOOM. The admin
+   layouts used to carry `maximum-scale=1.0, user-scalable=no`, which is a WCAG
+   1.4.4 failure and was removed. That lock was also — accidentally — what
+   suppressed iOS Safari's other behaviour: focusing a form control whose
+   computed font-size is under 16px zooms the whole page in, and nothing zooms
+   it back out. Plenty of this application's controls are `uk-form-small` at
+   ~13px, so without this file every tap into a filter, a search box or a date
+   field left the reader looking at a page 1.3× too big.
+
+   16px is not a preference here. It is the exact threshold Safari tests, and a
+   control at 15.9px zooms exactly as far as one at 11px.
+
+   ⚠️ `max(16px, 1rem)`, NOT A BARE `16px` — the "text size" appearance
+   setting. `1rem` tracks `data-text-size`'s root percent, so a reader on
+   "Large"/"Larger" gets a field that grows past the floor instead of one
+   pinned under it; `max()` keeps the floor itself exact at every OTHER size,
+   including "Small", where `1rem` alone would undershoot 16 real pixels and
+   bring the zoom this file exists to stop back for exactly that reader.
+
+   ⚠️ COARSE POINTER, NOT A WIDTH — the rule the rest of this codebase follows.
+   A phone in landscape is 900px wide and still has a finger on it; a laptop at
+   375px has a mouse and needs none of this.
+
+   ⚠️ LOADED LAST in layouts/admin.blade.php and layouts/accounting.blade.php,
+   and STILL `!important`. Being last is not enough: `select` and `textarea` are
+   element selectors at (0,0,1), and every font-size they have to beat is on a
+   class — `.uk-form-small`, `.tasks-inline`, `.activity-filter-select` — which
+   outranks them wherever the sheet sits. Measured without it, a filter select
+   stayed at 12.5px and the list's inline selects at 14.
+
+   `!important` is right here in a way it usually is not: 16px is not a design
+   choice competing with other design choices, it is a threshold Safari tests,
+   and any author rule that wins the cascade makes the page zoom. The
+   alternative is enumerating every class in the application that sets a
+   font-size on a field, which is a list that goes stale on the next module.
+
+   ⚠️ WHAT IS DELIBERATELY LEFT OUT: checkboxes, radios, ranges, colour
+   swatches and the three button-shaped inputs. None of them render text a
+   reader types into, and Safari does not zoom for any of them — sizing them
+   here would only make them bigger for no reason. Buttons proper (`<button>`)
+   are out for the same reason.
+   ========================================================================== */
+
+@media (pointer: coarse) {
+    /* ⚠️ THE `:not()` CHAIN IS THE POINT of this selector, not decoration:
+       `input` alone would catch every checkbox in the application. */
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="button"]):not([type="submit"]):not([type="reset"]),
+    select,
+    textarea {
+        /* ⚠️ `max(16px, 1rem)`, NOT A BARE `16px` — the "text size" appearance
+           setting (adversarial review). A bare `16px` floor would UNDERSHOOT
+           the zoom threshold the moment the reader picks "Large"/"Larger":
+           the real risk this file exists for is a field readable smaller than
+           the rest of the page, not a field that is exactly 16px. `1rem`
+           tracks `data-text-size`'s root percent, so the floor still holds at
+           16px real pixels at every size and grows past it once text does. */
+        font-size: max(16px, 1rem) !important;
+    }
+
+    /* ⚠️ A CONTENTEDITABLE IS A FIELD TOO. Safari makes no distinction — the
+       Tasks description and comment boxes are contenteditable divs at .84rem,
+       and tapping into one zoomed the drawer exactly as an input did. */
+    [contenteditable="true"],
+    [contenteditable=""] {
+        font-size: max(16px, 1rem) !important;
+    }
+}
+
+/* ==========================================================================
+   The size of a target.
+   ==========================================================================
+
+   ⚠️ THE APPLICATION'S SMALL BUTTON, WHICH IS 28px BY DESIGN. That is a density
+   chosen for a mouse, and `.nl-btn-sm` is what every module reaches for in a
+   toolbar, a card header or a table cell — on a phone, exactly where a press
+   has the least room to be wrong. Measured at 375px: 33px with a word in it, 26
+   with only an icon.
+
+   ⚠️ HEIGHT ONLY. NEVER A WIDTH. These sit in strips beside each other and the
+   space between them is what stops a press landing on the neighbour; a taller
+   box cannot cause a sideways miss.
+
+   ⚠️ AND IT IS HERE RATHER THAN BESIDE THE BUTTON, which took one wrong turn to
+   learn. `.nl-btn-sm` is declared in THREE sheets — dispatch-shell.css sets its
+   padding, public/assets/css/module-ui.css a 28px floor under `body.module-bar`,
+   and tasks.css a 40px one scoped to its own shell — and which of them a page
+   loads depends on the layout. The module pages load dispatch-shell and not
+   module-ui, so the floor written next to that 28 did nothing at all where it
+   was most needed. This sheet is loaded LAST on both admin layouts, which is
+   the one place a rule about every page can be sure it is the one in force.
+
+   ⚠️ THE SHEET AND THE CLASS ARE BOTH QUOTED AS THEY STAND, which is the point
+   of naming them: module-ui.css came out of Sentient OS, is not loaded by this
+   product at all, and was not part of either rename — so it still says
+   `body.module-bar`, a class nothing here writes any more. Renaming it inside
+   this comment (which a sweep did) turned a pointer into a sentence that is
+   true of no file.
+
+   ⚠️ TWO SPECIFICITIES FOR ONE RULE, and the second is not a duplicate. That
+   floor is stated as `body.module-bar .nl-btn-sm`, which is (0,2,0) and beats a
+   bare class wherever both are loaded — so the pair below matches its shape
+   with this product's own body class, and the bare one catches the pages that
+   wear no body class at all. */
+@media (pointer: coarse) {
+    body.app-chrome .nl-btn-sm,
+    body.app-chrome .uk-button-small,
+    .nl-btn-sm,
+    .uk-button-small {
+        min-height: 40px;
+    }
+}
+
+/* ==========================================================================
+   The safe area, now that the page is allowed into it.
+
+   layouts/admin.blade.php and layouts/accounting.blade.php carry
+   `viewport-fit=cover`, which is the switch that makes `env(safe-area-inset-*)`
+   return anything but 0 — every reservation this codebase had already written
+   for the home indicator was inert without it. The other half of that bargain
+   is that the page now reaches under the notch and into the landscape ears,
+   and something has to keep content out of them.
+
+   ⚠️ ON <body>, WHICH COVERS THE FLOW AND NOTHING ELSE. A fixed element is
+   positioned against the viewport, not against body's padding box, so every
+   `position: fixed` bar keeps its full-bleed background and pads its own
+   contents where it is declared — the module bottom bar and the More sheet in
+   app-sidebar.css, the button in bug-report.css, the notification menus in
+   admin-header.css.
+
+   ⚠️ `padding-top` IS NOT DEAD WEIGHT even though it measures 0 in Safari: the
+   top inset is the status bar, and it only becomes a number once the
+   application is installed to the home screen and runs without browser chrome.
+   That is the state this whole pass is aiming at.
+
+   ⚠️ COARSE POINTER, the rule this file already follows. A notch is a phone.
+   ========================================================================== */
+@media (pointer: coarse) {
+    body {
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-left: env(safe-area-inset-left, 0px);
+        padding-right: env(safe-area-inset-right, 0px);
+    }
+}

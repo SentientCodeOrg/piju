@@ -1,0 +1,22 @@
+{
+  "name": "p8-k6-start",
+  "chrome": "description",
+  "seed": "- [x] one",
+  "steps": [
+    {
+      "select": "start"
+    },
+    {
+      "key": "Enter"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "type": "zero"
+    },
+    {
+      "blur": true
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "b6-p3-ordered-start-text",
+  "chrome": "description",
+  "seed": "",
+  "steps": [
+    {
+      "focus": true
+    },
+    {
+      "paste": {
+        "text": "3. first\n4. second"
+      }
+    },
+    {
+      "wait": 150
+    },
+    {
+      "blur": true
+    }
+  ]
+}

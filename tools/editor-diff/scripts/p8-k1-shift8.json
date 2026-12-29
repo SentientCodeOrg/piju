@@ -1,0 +1,22 @@
+{
+  "name": "p8-k1-shift8",
+  "chrome": "description",
+  "seed": "alpha",
+  "steps": [
+    {
+      "select": "end"
+    },
+    {
+      "key": "ControlOrMeta+Shift+Digit8"
+    },
+    {
+      "type": "x"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "blur": true
+    }
+  ]
+}

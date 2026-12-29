@@ -1,0 +1,31 @@
+{
+  "chrome": "description",
+  "seed": "- [x] onetwo",
+  "steps": [
+    {
+      "select": "end"
+    },
+    {
+      "key": "ArrowLeft"
+    },
+    {
+      "key": "ArrowLeft"
+    },
+    {
+      "key": "ArrowLeft"
+    },
+    {
+      "key": "Enter"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "type": "X"
+    },
+    {
+      "blur": true
+    }
+  ],
+  "name": "p8-arrow-enter-check"
+}

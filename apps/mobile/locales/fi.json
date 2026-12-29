@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSCalendarsFullAccessUsageDescription": "PiJu näyttää kalenteritapahtumat tehtäviesi ohella. Ne pysyvät tässä puhelimessa: PiJu ei koskaan lähetä tai muuta niitä.",
+    "NSCalendarsUsageDescription": "PiJu näyttää kalenteritapahtumat tehtäviesi ohella. Ne pysyvät tässä puhelimessa: PiJu ei koskaan lähetä tai muuta niitä.",
+    "NSCameraUsageDescription": "PiJu lukee kameran avulla pariliitoskoodin selaimessasi ja kuvaa sivun tekoälysuunnittelua varten.",
+    "NSPhotoLibraryUsageDescription": "PiJu pyytää valokuvaa tai videota vain, kun liität sellaisen tehtävään."
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSCalendarsFullAccessUsageDescription": "PiJu menampilkan acara kalender di samping tugas Anda. Mereka tetap menggunakan ponsel ini: PiJu tidak pernah mengirim atau mengubahnya.",
+    "NSCalendarsUsageDescription": "PiJu menampilkan acara kalender di samping tugas Anda. Mereka tetap menggunakan ponsel ini: PiJu tidak pernah mengirim atau mengubahnya.",
+    "NSCameraUsageDescription": "PiJu menggunakan kamera untuk membaca kode penyandingan di browser Anda dan memotret halaman untuk perencanaan AI.",
+    "NSPhotoLibraryUsageDescription": "PiJu hanya meminta foto atau video saat Anda melampirkannya ke tugas."
+  }
+}

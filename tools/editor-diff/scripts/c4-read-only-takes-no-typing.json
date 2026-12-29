@@ -1,0 +1,17 @@
+{
+  "name": "c4-read-only-takes-no-typing",
+  "chrome": "description",
+  "seed": "a",
+  "editable": false,
+  "steps": [
+    {
+      "click": "[data-rich-input]"
+    },
+    {
+      "type": "zz"
+    },
+    {
+      "blur": true
+    }
+  ]
+}

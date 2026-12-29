@@ -1,0 +1,27 @@
+/* The `[data-tip]` bubble `resources/js/web/tooltip.ts` draws, web and desktop.
+   UIkit's `.uk-tooltip` box and scale-up (100ms), in `uikit-theme.css`'s colours. */
+.piju-tip {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 30000;
+    box-sizing: border-box;
+    max-width: 200px;
+    padding: 3px 6px;
+    border-radius: 2px;
+    background: var(--ink);
+    color: var(--on-accent);
+    font-size: 12px;
+    line-height: 1.5;
+    pointer-events: none;
+    animation: piju-tip-in .1s ease-out both;
+}
+.piju-tip[data-side="top"] { transform-origin: bottom center; }
+.piju-tip[data-side="bottom"] { transform-origin: top center; }
+.piju-tip[data-side="left"] { transform-origin: center right; }
+.piju-tip[data-side="right"] { transform-origin: center left; }
+
+@keyframes piju-tip-in {
+    from { opacity: 0; transform: scale(.9); }
+    to { opacity: 1; transform: scale(1); }
+}

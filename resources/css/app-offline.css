@@ -1,0 +1,495 @@
+/* ---------------------------------------------------------------------------
+   Work that has not left the machine.
+
+   Three surfaces, all drawn by resources/js/web/offline/offline.ts:
+
+     - `.tasks-outbox-pill`, one line at the foot of the screen, present only
+       while something is waiting.
+     - `.is-outbox-pending`, on every row and card showing a task whose tick is
+       still in the queue.
+     - `.tasks-conflict-tray`, the panel that pill opens when a write was
+       refused: what was lost, what the server holds instead, and the two
+       answers. At the foot of this file.
+
+   ⚠️ THE TOKENS ARE dispatch-shell.css's AND THEY ARE DECLARED ON `.tasks-shell`,
+   not on `:root`. The pill is appended to <body>, OUTSIDE that element, so every
+   `var()` here would resolve to nothing — which for a colour is `unset`, and for
+   a background is transparent. Each one therefore carries its own fallback, and
+   the fallbacks are the literal values dispatch-shell.css declares.
+   --------------------------------------------------------------------------- */
+
+.tasks-outbox-pill {
+    position: fixed;
+
+    /* ⚠️ THE LEFT EDGE, BECAUSE THE RIGHT ONE IS TAKEN. bug-report.css draws
+       its floating button at `right: 1.25rem` on every authenticated page in
+       this application, and two fixed elements in one corner is one covering
+       the other on the narrowest screen that has both. The insets mirror that
+       file's exactly, including the landscape safe-area ear. */
+    left: calc(1.25rem + env(safe-area-inset-left, 0px));
+    bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+
+    /* Below the module bottom bar's 980 and the bug-report button's 990: this
+       is a status line, and the one thing it must never do is sit on top of a
+       control somebody is reaching for. */
+    z-index: 970;
+
+    max-width: min(22rem, calc(100vw - 2.5rem));
+    padding: .5rem .75rem;
+    border-radius: .5rem;
+
+    font-family: var(--font-sans);
+    font-size: .8125rem;
+    line-height: 1.35;
+
+    background: var(--surface);
+    color: var(--ink-soft);
+    border: 1px solid var(--line-strong);
+    box-shadow: var(--shadow-sm, 0 1px 2px color-mix(in srgb, var(--ink) 5%, transparent), 0 4px 14px color-mix(in srgb, var(--ink) 6%, transparent));
+}
+
+/* ⚠️ NO `display` RULE OF ITS OWN, AND THAT IS THE POINT. uikit.min.css ships
+   `[hidden]{display:none!important}` and this element is toggled by `hidden`;
+   a `display: block` here would need an `!important` to lose to it, which is a
+   fight nothing on this page needs to have. */
+
+.tasks-outbox-pill[data-tone="warning"] {
+    background: var(--gold-tint);
+    border-color: var(--gold);
+    color: var(--gold);
+}
+
+.tasks-outbox-pill[data-tone="danger"] {
+    background: var(--brick-tint);
+    border-color: var(--brick);
+    color: var(--brick);
+}
+
+/* ⚠️ ONLY THE REFUSAL IS PRESSABLE. The pill carries role="button" and a
+   tabindex in that one state — see web/offline/offline.ts — and the cursor has to agree
+   with it, or the reader learns the wrong thing about the two states that
+   clear themselves. */
+.tasks-outbox-pill[data-tone="danger"] { cursor: pointer; }
+
+.tasks-outbox-pill[data-tone="danger"]:focus-visible {
+    outline: 2px solid var(--brick);
+    outline-offset: 2px;
+}
+
+@media (min-width: 960px) {
+    /* The module bottom bar is display:none above 959px — the clearance the
+       narrow rule below adds comes back off, exactly as bug-report.css does it. */
+    body:has(.app-bottom-bar) .tasks-outbox-pill {
+        bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+    }
+}
+
+body:has(.app-bottom-bar) .tasks-outbox-pill {
+    bottom: calc(4rem + env(safe-area-inset-bottom, 0px) + .75rem);
+}
+
+/* -------------------------------------------------------- the pending marker */
+
+/* ⚠️ A DASHED OUTLINE RATHER THAN A COLOUR SWAP. A ticked row is already
+   struck through and dimmed; tinting it a second way says "something is wrong
+   with this task", which is not what is happening — the task is fine, the
+   REQUEST has not gone. An outline reads as provisional without claiming an
+   error, and survives on a card, a list row and a sub-task row alike, none of
+   which share a background. */
+.is-outbox-pending {
+    outline: 1px dashed var(--faint);
+    outline-offset: -1px;
+    border-radius: .25rem;
+}
+
+/* ⚠️ NOT ANIMATED. A pulse on a row somebody is reading is a distraction that
+   lasts exactly as long as their network is bad, which is the wrong duration
+   for anything that moves. `prefers-reduced-motion` would have had to be
+   honoured too, for a marker that is better still. */
+
+/* --------------------------------------------------- the cached-page banner */
+
+/* Drawn by resources/js/app/offline-view.js when `navigator.onLine` is
+   false, on a page the service worker served from its cache.
+
+   ⚠️ THE BANNER EXPLAINS; THE LISTENER ENFORCES. There is deliberately no
+   attempt here to grey out "everything that writes" — that is a selector list
+   over 104 files and one stylesheet's guess at it would be wrong within a week,
+   in the direction of looking disabled while still firing. offline-view.js
+   swallows the events at the capture phase, which is true whatever this file
+   says; what is left here is saying so, and taking the invitation to drag off
+   the cards. */
+
+.tasks-offline-banner {
+    position: fixed;
+
+    /* Same corner as the outbox pill, which is why the pill moves up for it —
+       see the rule below. Two fixed elements in one corner is one covering the
+       other, and these two appear together more often than not. */
+    left: calc(1.25rem + env(safe-area-inset-left, 0px));
+    bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+    z-index: 970;
+
+    max-width: min(22rem, calc(100vw - 2.5rem));
+    padding: .5rem .75rem;
+    border-radius: .5rem;
+
+    font-family: var(--font-sans);
+    font-size: .8125rem;
+    line-height: 1.35;
+
+    /* Tokens are declared on `.tasks-shell` and this is appended to <body>,
+       outside it — every var() here needs its own fallback. Same rule as the
+       pill above; the fallbacks are dispatch-shell.css's literals. */
+    background: var(--accent-tint);
+    color: var(--accent-deep);
+    border: 1px solid var(--accent);
+    box-shadow: var(--shadow-sm, 0 1px 2px color-mix(in srgb, var(--ink) 5%, transparent), 0 4px 14px color-mix(in srgb, var(--ink) 6%, transparent));
+}
+
+/* ⚠️ THE PILL MOVES, NOT THE BANNER. The queue's pill is the transient one —
+   it comes and goes as writes drain — and a banner that jumped whenever it
+   appeared would be the thing the eye follows.
+
+   ⚠️ AND THE CLEARANCE IS MEASURED NOW, NOT COUNTED. It was a flat `4.25rem`,
+   justified by the banner being "one or two lines by construction" — which it
+   was, while it said one thing. Phase 7 gave it three sentences: what is held,
+   how old the copy is, and what is not here at all. So offline-view.js writes
+   the banner's own `offsetHeight` onto <body> as `--tasks-offline-banner` and
+   remeasures when the age sentence lands and when the window is resized, and
+   the fallback below is the old number for a browser that never laid it out. */
+body.is-tasks-offline .tasks-outbox-pill {
+    bottom: calc(
+        1.25rem + env(safe-area-inset-bottom, 0px)
+        + var(--tasks-offline-banner, 3.5rem) + .75rem
+    );
+}
+
+body:has(.app-bottom-bar).is-tasks-offline .tasks-offline-banner {
+    bottom: calc(4rem + env(safe-area-inset-bottom, 0px) + .75rem);
+}
+
+body:has(.app-bottom-bar).is-tasks-offline .tasks-outbox-pill {
+    bottom: calc(
+        4rem + env(safe-area-inset-bottom, 0px) + .75rem
+        + var(--tasks-offline-banner, 3.5rem) + .75rem
+    );
+}
+
+@media (min-width: 960px) {
+    body:has(.app-bottom-bar).is-tasks-offline .tasks-offline-banner {
+        bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    body:has(.app-bottom-bar).is-tasks-offline .tasks-outbox-pill {
+        bottom: calc(
+            1.25rem + env(safe-area-inset-bottom, 0px)
+            + var(--tasks-offline-banner, 3.5rem) + .75rem
+        );
+    }
+}
+
+/* ⚠️ THE ONE THING WORTH RESTYLING: a row that still says "pick me up" where
+   the page cannot honour it. The grab cursor is an invitation, and a reader who
+   accepts one that is not there gets nothing at all — the pointerdown never
+   reaches resources/js/web/drag/engine.ts. Scoped to the view roots offline-view.js actually governs,
+   so the rail, the header and the user menu keep their own cursors. */
+body.is-tasks-offline #tasks-board [data-task-id],
+body.is-tasks-offline #tasks-list [data-task-id],
+body.is-tasks-offline .tasks-calendar [data-task-id],
+body.is-tasks-offline .tasks-gantt [data-task-id],
+body.is-tasks-offline .tasks-home [data-task-id] {
+    cursor: default;
+}
+
+/* ⚠️ AND THE TWO THAT ARE STILL HONOURED, PUT BACK. Phase 7 holds `task.move`,
+   so a board card and a list row really can be rearranged with no network —
+   offline-commands.js unlocks `pointerdown` on both, and only `pointerdown`,
+   because the card is its own drag handle and a click on it opens a drawer full
+   of writes nothing here reaches. The rule above is written by SURFACE, so
+   without these two the one gesture that works would be the one gesture the
+   cursor says does not.
+
+   ⚠️ THE CALENDAR, THE TIMELINE AND HOME KEEP `default`, and that is not an
+   oversight. A chip's move is a reschedule rather than a rearrangement, and
+   neither of those surfaces sends the neighbour pair the held write is
+   replayable BECAUSE of — see offline-commands.js. Their cursors tell the
+   truth. */
+body.is-tasks-offline #tasks-board .tasks-card.is-draggable { cursor: grab; }
+body.is-tasks-offline #tasks-board .tasks-card.is-draggable:active { cursor: grabbing; }
+
+/* ⚠️ AND ON THE LIST, ONLY A ROW THAT TRAVELS ALONE. settleSectionDrop() sends
+   the header for `!hasSubtree(table, row)` and nothing else — a row with
+   sub-tasks leaves its branches in the tbodies they live in and the server
+   redraws the shape, which no cached page can ask for. So a parent row's move
+   is NOT held, and a grip offering `grab` on one would be the invitation the
+   rule above this exists to withdraw.
+
+   `data-subtree-height` is what list-row.blade.php writes the size of that
+   branch as, and it is conditional there — a page that draws no subtree
+   heights matches nothing here and keeps `default`, which is the safe way for
+   this to be wrong. */
+body.is-tasks-offline #tasks-list .tasks-row[data-subtree-height="0"] .tasks-grip { cursor: grab; }
+body.is-tasks-offline #tasks-list .tasks-row[data-subtree-height="0"] .tasks-grip:active { cursor: grabbing; }
+
+/* ------------------------------------------------------ the conflict tray */
+
+/* What the server refused, and what to do about it. Drawn by
+   resources/js/web/offline/offline.ts when the reader presses the red pill.
+
+   ⚠️ THE PILL SAYS THERE IS SOMETHING TO ANSWER; THIS IS WHERE IT IS ANSWERED.
+   Until Phase 4 the pill's only affordance was to make itself go away, which
+   discarded the reader's work through a control labelled "Dismiss". The panel
+   is the list that press now opens.
+
+   ⚠️ TOKENS AGAIN CARRY THEIR OWN FALLBACKS, for the reason the pill's do:
+   dispatch-shell.css declares them on `.tasks-shell` and this is appended to
+   <body>, outside it. An unresolved `var()` is `unset` for a colour and
+   transparent for a background — a panel of black text on nothing.
+
+   ⚠️ AND NO `display` ON THE ELEMENT `hidden` TOGGLES. uikit.min.css ships
+   `[hidden]{display:none!important}`; the layout therefore lives on the wrapper
+   INSIDE, which nothing toggles, exactly as a UIkit drop keeps its widths on
+   the drop and its layout on a child. */
+
+.tasks-conflict-tray {
+    position: fixed;
+
+    /* The pill's corner, and the pill moves up for it — see the rules at the
+       foot of this block. Two fixed elements in one corner is one covering the
+       other, and these two are only ever on screen together. */
+    left: calc(1.25rem + env(safe-area-inset-left, 0px));
+    bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+
+    /* Above the pill's 970 and below the bug-report button's 990: it is a panel
+       the reader opened and is reading, and it must not be behind the line that
+       announced it. */
+    z-index: 975;
+
+    width: min(26rem, calc(100vw - 2.5rem));
+    /* Never taller than the viewport it is fixed to. The list inside scrolls;
+       the head and the foot — which is where the escape is — stay put. */
+    max-height: min(28rem, calc(100vh - 8rem));
+
+    border-radius: .625rem;
+    background: var(--surface);
+    color: var(--ink-soft);
+    border: 1px solid var(--brick);
+    box-shadow: var(--shadow-md, 0 2px 6px color-mix(in srgb, var(--ink) 8%, transparent), 0 12px 28px color-mix(in srgb, var(--ink) 12%, transparent));
+
+    font-family: var(--font-sans);
+    font-size: .8125rem;
+    line-height: 1.4;
+}
+
+.tasks-conflict-tray:focus-visible {
+    outline: 2px solid var(--brick);
+    outline-offset: 2px;
+}
+
+.tasks-conflict-tray__inner {
+    display: flex;
+    flex-direction: column;
+    max-height: inherit;
+    /* The panel's own radius, so a scrolled list does not square off its
+       corners on the way past. */
+    border-radius: inherit;
+    overflow: hidden;
+}
+
+.tasks-conflict-tray__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    padding: .625rem .75rem;
+    border-bottom: 1px solid var(--line);
+    background: var(--brick-tint);
+}
+
+.tasks-conflict-tray__title {
+    margin: 0;
+    font-size: .8125rem;
+    font-weight: 700;
+    color: var(--brick);
+}
+
+.tasks-conflict-tray__close {
+    border: 0;
+    background: none;
+    cursor: pointer;
+    padding: 0 .25rem;
+    font-size: 1.125rem;
+    line-height: 1;
+    color: var(--brick);
+}
+
+.tasks-conflict-tray__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow-y: auto;
+    /* Momentum scrolling inside a fixed panel on iOS, and it is what stops the
+       page behind scrolling instead once the list reaches its end. */
+    overscroll-behavior: contain;
+}
+
+.tasks-conflict-tray__entry {
+    padding: .625rem .75rem;
+    border-bottom: 1px solid var(--line);
+}
+
+.tasks-conflict-tray__entry:last-child {
+    border-bottom: 0;
+}
+
+.tasks-conflict-tray__what {
+    margin: 0 0 .25rem;
+    font-weight: 700;
+    color: var(--ink);
+    /* A title somebody typed can be any length; the panel is one column wide
+       and the row under it is what the reader is here for. */
+    overflow-wrap: anywhere;
+}
+
+.tasks-conflict-tray__applied,
+.tasks-conflict-tray__why,
+.tasks-conflict-tray__said,
+.tasks-conflict-tray__note,
+.tasks-conflict-tray__settled,
+.tasks-conflict-tray__hint {
+    margin: 0 0 .375rem;
+    color: var(--faint);
+}
+
+.tasks-conflict-tray__said,
+.tasks-conflict-tray__note {
+    color: var(--brick);
+}
+
+.tasks-conflict-tray__settled {
+    color: var(--ink-soft);
+}
+
+.tasks-conflict-tray__field {
+    margin-top: .5rem;
+    padding: .5rem;
+    border-radius: .375rem;
+    background: var(--surface-2);
+}
+
+.tasks-conflict-tray__field-name {
+    margin: 0 0 .375rem;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.tasks-conflict-tray__value {
+    display: flex;
+    gap: .5rem;
+    margin-bottom: .25rem;
+}
+
+.tasks-conflict-tray__value-label {
+    flex: 0 0 7rem;
+    color: var(--faint);
+}
+
+.tasks-conflict-tray__value-text {
+    flex: 1 1 auto;
+    color: var(--ink);
+    /* ⚠️ THE VALUE IS SHOWN WHOLE, WRAPPED, NEVER TRUNCATED WITH AN ELLIPSIS.
+       The reader is choosing between two of these; a description clipped at
+       one line makes both look identical, which is the one thing this panel
+       must never do. The list scrolls instead. */
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.tasks-conflict-tray__value-text[data-empty] {
+    color: var(--faint);
+    font-style: italic;
+}
+
+.tasks-conflict-tray__choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .375rem;
+    margin-top: .5rem;
+}
+
+.tasks-conflict-tray__choice,
+.tasks-conflict-tray__discard {
+    padding: .3125rem .625rem;
+    border-radius: .3125rem;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--ink-soft);
+    font: inherit;
+    cursor: pointer;
+}
+
+.tasks-conflict-tray__choice:hover,
+.tasks-conflict-tray__discard:hover {
+    border-color: var(--faint);
+}
+
+/* ⚠️ A DISABLED CHOICE STILL READS AS ONE. Both buttons go dead while a
+   re-send is in flight — two answers to one question is the answer that
+   arrives second winning by accident — and a control that vanished instead
+   would move the other one under the reader's cursor mid-press. */
+.tasks-conflict-tray__choice:disabled {
+    opacity: .55;
+    cursor: default;
+}
+
+.tasks-conflict-tray__foot {
+    padding: .625rem .75rem;
+    border-top: 1px solid var(--line);
+    background: var(--surface-2);
+}
+
+/* ⚠️ THE DISCARD IS DELIBERATELY THE QUIETEST CONTROL IN THE PANEL. It is the
+   escape and it has to be there — a reader who cannot make a red message go
+   away reloads the page and loses the rest of the queue with it — but it is
+   the one press here that cannot be taken back, and it must not be the one the
+   eye lands on first. */
+.tasks-conflict-tray__discard {
+    color: var(--brick);
+    border-color: var(--brick-tint);
+    background: none;
+}
+
+.tasks-conflict-tray__discard:hover {
+    border-color: var(--brick);
+}
+
+/* The pill sits above the panel it opened, in every combination of bottom bar
+   and offline banner — the same ladder the banner rules above build, one storey
+   higher. The offset is the panel's own max-height plus the gap.
+
+   ⚠️ `body:has(…)` AND NOT A SIBLING COMBINATOR, though both elements are
+   children of <body>. The pill is created the first time the queue says
+   anything and the panel only when somebody opens it, so the panel is always
+   the LATER sibling and `~` would never reach back to the pill. */
+body:has(.tasks-conflict-tray:not([hidden])) .tasks-outbox-pill {
+    bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px) + min(28rem, calc(100vh - 8rem)) + .5rem);
+}
+
+body:has(.app-bottom-bar):has(.tasks-conflict-tray:not([hidden])) .tasks-conflict-tray {
+    bottom: calc(4rem + env(safe-area-inset-bottom, 0px) + .75rem);
+}
+
+body:has(.app-bottom-bar):has(.tasks-conflict-tray:not([hidden])) .tasks-outbox-pill {
+    bottom: calc(4rem + env(safe-area-inset-bottom, 0px) + .75rem + min(28rem, calc(100vh - 8rem)) + .5rem);
+}
+
+@media (min-width: 960px) {
+    body:has(.app-bottom-bar):has(.tasks-conflict-tray:not([hidden])) .tasks-conflict-tray {
+        bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    body:has(.app-bottom-bar):has(.tasks-conflict-tray:not([hidden])) .tasks-outbox-pill {
+        bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px) + min(28rem, calc(100vh - 8rem)) + .5rem);
+    }
+}

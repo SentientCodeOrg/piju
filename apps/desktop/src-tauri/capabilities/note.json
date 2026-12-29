@@ -1,0 +1,13 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "note",
+  "description": "A note in a window of its own (a note link's Open): events from main, `note_emit` to it (stamped with this window's own pair; its title and close go through it too, acting on this window alone), and a web link opened in the browser. No window command of Tauri's own, which could name any window. Main owns the database.",
+  "windows": ["note-*"],
+  "permissions": [
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "allow-note-emit",
+    "opener:allow-open-url",
+    "opener:allow-default-urls"
+  ]
+}

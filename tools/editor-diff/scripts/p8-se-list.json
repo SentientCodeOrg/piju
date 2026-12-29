@@ -1,0 +1,27 @@
+{
+  "name": "p8-se-list",
+  "chrome": "description",
+  "seed": "- one\n- three",
+  "steps": [
+    {
+      "select": {
+        "text": "one"
+      }
+    },
+    {
+      "key": "ArrowRight"
+    },
+    {
+      "key": "Shift+Enter"
+    },
+    {
+      "type": "two"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "blur": true
+    }
+  ]
+}

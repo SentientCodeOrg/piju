@@ -1,0 +1,257 @@
+name: Desktop signed release
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing desktop-vVERSION tag matching desktop version files
+        required: true
+      action:
+        type: choice
+        options: [build-beta, promote-stable]
+        default: build-beta
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: desktop-release
+  cancel-in-progress: false
+env:
+  RELEASE_TAG: ${{ inputs.tag }}
+
+jobs:
+  checks:
+    if: inputs.action == 'build-beta'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require the workflow to run from its release tag
+        run: test "$GITHUB_REF" = "refs/tags/$RELEASE_TAG"
+      - uses: actions/checkout@v4
+        with: { ref: '${{ inputs.tag }}' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '24', cache: npm }
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.5', extensions: pdo_pgsql, coverage: none }
+      - run: composer install --no-interaction --prefer-dist
+      - run: npm ci
+      - run: npm run generate:shared
+      - run: npm run test:core && npm run desktop:test && npm run typecheck:desktop && node --test apps/desktop/scripts/release.test.mjs apps/desktop/scripts/bump-version.test.mjs
+      - run: docker compose up -d --wait db-test
+      - name: API contracts on PostgreSQL with actual RLS roles
+        env:
+          PIJU_TEST_SUFFIX: desktop_release
+          DB_USERNAME: piju_app
+          DB_PASSWORD: piju_app
+          DB_REPORTING_USERNAME: piju_reporting
+          DB_REPORTING_PASSWORD: piju_reporting
+          DB_PROVISIONING_USERNAME: piju_provisioning
+          DB_PROVISIONING_PASSWORD: piju_provisioning
+        run: |
+          export APP_KEY="base64:$(openssl rand -base64 32)"
+          php vendor/bin/phpunit tests/Feature/ApiContractTest.php tests/Feature/TaskSyncFeedTest.php tests/Feature/SyncCursorTest.php tests/Feature/TranslationsAgreeTest.php
+
+  package:
+    if: inputs.action == 'build-beta'
+    needs: checks
+    environment: desktop-signing
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            platform: macos
+            target: universal-apple-darwin
+    runs-on: ${{ matrix.os }}
+    env:
+      UPDATER_PUBLIC_KEY: ${{ vars.DESKTOP_UPDATER_PUBLIC_KEY }}
+      UPDATER_ENDPOINT: https://releases.piju.app/api/desktop/releases/latest
+      TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+      TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: '${{ inputs.tag }}' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '24', cache: npm }
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: shivammathur/setup-php@v2
+        if: matrix.platform == 'macos'
+        with: { php-version: '8.5', extensions: pdo_pgsql, coverage: none }
+      - run: composer install --no-interaction --prefer-dist
+        if: matrix.platform == 'macos'
+      - run: npm ci
+      - name: Require updater signing material
+        shell: bash
+        run: test -n "$TAURI_SIGNING_PRIVATE_KEY" && test -n "$UPDATER_PUBLIC_KEY" && test -n "$UPDATER_ENDPOINT"
+      - if: matrix.platform == 'macos'
+        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - run: cargo test --locked --manifest-path apps/desktop/src-tauri/Cargo.toml
+      - name: Import Windows certificate
+        if: matrix.platform == 'windows'
+        shell: pwsh
+        env:
+          WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
+          WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+        run: |
+          if (!$env:WINDOWS_CERTIFICATE) { throw 'Windows signing certificate is required' }
+          $certificatePath = Join-Path $env:RUNNER_TEMP 'piju-signing.pfx'
+          [IO.File]::WriteAllBytes($certificatePath, [Convert]::FromBase64String($env:WINDOWS_CERTIFICATE))
+          $password = ConvertTo-SecureString $env:WINDOWS_CERTIFICATE_PASSWORD -AsPlainText -Force
+          $certificate = Import-PfxCertificate -FilePath $certificatePath -CertStoreLocation Cert:\CurrentUser\My -Password $password
+          "WINDOWS_CERT_THUMBPRINT=$($certificate.Thumbprint)" >> $env:GITHUB_ENV
+          Remove-Item $certificatePath
+      - name: Generate release-only configuration
+        run: node apps/desktop/scripts/release.mjs prepare apps/desktop/src-tauri/release.conf.json
+      - name: Signed macOS universal build and notarization
+        if: matrix.platform == 'macos'
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
+        shell: bash
+        run: |
+          test -n "$APPLE_CERTIFICATE" && test -n "$APPLE_SIGNING_IDENTITY" && test "$APPLE_SIGNING_IDENTITY" != '-'
+          test -n "$APPLE_ID" && test -n "$APPLE_PASSWORD" && test -n "$APPLE_TEAM_ID" && test -n "$KEYCHAIN_PASSWORD"
+          node -e 'require("fs").writeFileSync(process.env.RUNNER_TEMP + "/piju-certificate.p12", Buffer.from(process.env.APPLE_CERTIFICATE, "base64"))'
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$RUNNER_TEMP/piju-build.keychain"
+          security default-keychain -s "$RUNNER_TEMP/piju-build.keychain"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$RUNNER_TEMP/piju-build.keychain"
+          security set-keychain-settings -t 3600 -u "$RUNNER_TEMP/piju-build.keychain"
+          security import "$RUNNER_TEMP/piju-certificate.p12" -k "$RUNNER_TEMP/piju-build.keychain" -P "$APPLE_CERTIFICATE_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASSWORD" "$RUNNER_TEMP/piju-build.keychain"
+          npm run tauri --workspace=piju-desktop -- build --target universal-apple-darwin --bundles app,dmg --config src-tauri/release.conf.json
+          bundle=apps/desktop/src-tauri/target/universal-apple-darwin/release/bundle
+          app="$bundle/macos/PiJu.app"
+          dmgs=("$bundle"/dmg/*.dmg)
+          test "${#dmgs[@]}" -eq 1
+          dmg="${dmgs[0]}"
+          codesign --verify --deep --strict "$app"
+          spctl --assess --type execute "$app"
+          xcrun stapler validate "$app"
+          lipo "$app/Contents/MacOS/piju-desktop" -verify_arch arm64
+          lipo "$app/Contents/MacOS/piju-desktop" -verify_arch x86_64
+          xcrun notarytool submit "$dmg" --apple-id "$APPLE_ID" --password "$APPLE_PASSWORD" --team-id "$APPLE_TEAM_ID" --wait
+          xcrun stapler staple "$dmg"
+          xcrun stapler validate "$dmg"
+          spctl --assess --type open --context context:primary-signature "$dmg"
+          mkdir "$RUNNER_TEMP/piju-mounted"
+          hdiutil attach "$dmg" -nobrowse -readonly -mountpoint "$RUNNER_TEMP/piju-mounted"
+          trap 'hdiutil detach "$RUNNER_TEMP/piju-mounted"' EXIT
+          codesign --verify --deep --strict "$RUNNER_TEMP/piju-mounted/PiJu.app"
+          xcrun stapler validate "$RUNNER_TEMP/piju-mounted/PiJu.app"
+          spctl --assess --type execute "$RUNNER_TEMP/piju-mounted/PiJu.app"
+          mkdir "$RUNNER_TEMP/piju-updater"
+          archives=("$bundle"/macos/*.app.tar.gz)
+          test "${#archives[@]}" -eq 1
+          tar -xzf "${archives[0]}" -C "$RUNNER_TEMP/piju-updater"
+          codesign --verify --deep --strict "$RUNNER_TEMP/piju-updater/PiJu.app"
+          xcrun stapler validate "$RUNNER_TEMP/piju-updater/PiJu.app"
+      - name: Signed Windows x64 build
+        if: matrix.platform == 'windows'
+        run: npm run tauri --workspace=piju-desktop -- build --target x86_64-pc-windows-msvc --bundles nsis --config src-tauri/release.conf.json
+      - name: Verify Windows Authenticode
+        if: matrix.platform == 'windows'
+        shell: pwsh
+        run: |
+          $artifacts = Get-ChildItem apps/desktop/src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe
+          if ($artifacts.Count -ne 1) { throw 'Expected one Windows installer' }
+          foreach ($artifact in $artifacts) {
+            $signature = Get-AuthenticodeSignature $artifact.FullName
+            if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Thumbprint -ne $env:WINDOWS_CERT_THUMBPRINT) { throw 'Invalid installer signature' }
+          }
+      - run: node apps/desktop/scripts/release.mjs collect apps/desktop/src-tauri/target/${{ matrix.target }}/release/bundle ${{ matrix.platform }} release-artifacts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.platform }}
+          path: release-artifacts/*
+          if-no-files-found: error
+
+  publish-beta:
+    needs: package
+    environment: desktop-release
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    env:
+      GH_TOKEN: ${{ github.token }}
+      UPDATER_PUBLIC_KEY: ${{ vars.DESKTOP_UPDATER_PUBLIC_KEY }}
+      UPDATER_ENDPOINT: https://releases.piju.app/api/desktop/releases/latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: '${{ inputs.tag }}' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '24' }
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'desktop-*', path: release-artifacts, merge-multiple: true }
+      - run: sudo apt-get update && sudo apt-get install -y minisign
+      - name: Verify signatures before publishing updater metadata
+        env:
+          RELEASE_BASE_URL: https://releases.piju.app/desktop/releases/${{ inputs.tag }}
+        shell: bash
+        run: |
+          export RELEASE_VERSION="${RELEASE_TAG#desktop-v}"
+          node apps/desktop/scripts/release.mjs verify release-artifacts
+          gh release create "$RELEASE_TAG" release-artifacts/* --verify-tag --prerelease --title "PiJu $RELEASE_VERSION beta" --notes-file release-artifacts/release-notes.md
+
+  promote-stable:
+    if: inputs.action == 'promote-stable'
+    environment: desktop-stable
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    env:
+      GH_TOKEN: ${{ github.token }}
+      UPDATER_PUBLIC_KEY: ${{ vars.DESKTOP_UPDATER_PUBLIC_KEY }}
+      UPDATER_ENDPOINT: https://releases.piju.app/api/desktop/releases/latest
+      RELEASE_BASE_URL: https://releases.piju.app/desktop/releases/${{ inputs.tag }}
+    steps:
+      - name: Require the workflow to run from its release tag
+        run: test "$GITHUB_REF" = "refs/tags/$RELEASE_TAG"
+      - uses: actions/checkout@v4
+        with: { ref: '${{ inputs.tag }}' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '24' }
+      - run: sudo apt-get update && sudo apt-get install -y minisign
+      - name: Require server deployment credentials
+        env:
+          TS_OAUTH_CLIENT_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          TS_OAUTH_SECRET: ${{ secrets.TS_OAUTH_SECRET }}
+          DESKTOP_SERVER_SSH_KEY: ${{ secrets.DESKTOP_SERVER_SSH_KEY }}
+          DESKTOP_SERVER_HOST: ${{ secrets.DESKTOP_SERVER_HOST }}
+          DESKTOP_SERVER_USER: ${{ secrets.DESKTOP_SERVER_USER }}
+          DESKTOP_SERVER_KNOWN_HOSTS: ${{ secrets.DESKTOP_SERVER_KNOWN_HOSTS }}
+        run: |
+          test -n "$TS_OAUTH_CLIENT_ID" && test -n "$TS_OAUTH_SECRET" && test -n "$DESKTOP_SERVER_SSH_KEY"
+          test -n "$DESKTOP_SERVER_HOST" && test -n "$DESKTOP_SERVER_USER" && test -n "$DESKTOP_SERVER_KNOWN_HOSTS"
+      - uses: tailscale/github-action@v4
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:ci
+      - name: Connect to the PiJu server
+        env:
+          DESKTOP_SERVER_SSH_KEY: ${{ secrets.DESKTOP_SERVER_SSH_KEY }}
+          DESKTOP_SERVER_HOST: ${{ secrets.DESKTOP_SERVER_HOST }}
+          DESKTOP_SERVER_USER: ${{ secrets.DESKTOP_SERVER_USER }}
+          DESKTOP_SERVER_KNOWN_HOSTS: ${{ secrets.DESKTOP_SERVER_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$DESKTOP_SERVER_SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$DESKTOP_SERVER_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf 'Host piju-server\n  HostName %s\n  User %s\n  BatchMode yes\n  StrictHostKeyChecking yes\n' "$DESKTOP_SERVER_HOST" "$DESKTOP_SERVER_USER" > ~/.ssh/config
+          ssh piju-server 'docker exec -u www-data piju-app php artisan --version'
+      - name: Reverify tested prerelease and promote identical artifacts
+        shell: bash
+        run: |
+          is_prerelease=$(gh release view "$RELEASE_TAG" --json isPrerelease --jq .isPrerelease)
+          test "$is_prerelease" = true || test "$is_prerelease" = false
+          gh release download "$RELEASE_TAG" --dir release-artifacts
+          export RELEASE_VERSION="${RELEASE_TAG#desktop-v}"
+          node apps/desktop/scripts/release.mjs verify release-artifacts
+          if test "$is_prerelease" = true; then
+            gh release upload "$RELEASE_TAG" release-artifacts/latest.json --clobber
+            gh release edit "$RELEASE_TAG" --prerelease=false --latest --title "PiJu $RELEASE_VERSION"
+          fi
+      - name: Publish stable downloads and update feed on PiJu
+        run: bash apps/desktop/scripts/publish-server.sh "$RELEASE_TAG"

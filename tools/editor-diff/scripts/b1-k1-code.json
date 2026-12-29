@@ -1,0 +1,18 @@
+{
+  "chrome": "description",
+  "seed": "beta",
+  "steps": [
+    {
+      "select": {
+        "text": "beta"
+      }
+    },
+    {
+      "key": "ControlOrMeta+Shift+c"
+    },
+    {
+      "blur": true
+    }
+  ],
+  "name": "b1-k1-code"
+}

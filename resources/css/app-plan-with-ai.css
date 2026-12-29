@@ -1,0 +1,73 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   "Plan with AI" — the React host's own open/close motion.
+   React host: resources/js/web/app/plan/PlanWithAiHost.tsx
+   Presentation: resources/js/ui/app/plan/PlanWithAiModal.tsx (Tier A, tokens
+   and StyleSheet.create — no CSS file of its own).
+
+   ⚠️ THIS FILE USED TO BE THE VANILLA WINDOW'S TOO, AND IS NOT ANY MORE.
+   Every `.tasks-aiplan-*` rule below this comment (the material panel, the
+   board picker, the review rows) was deleted with `resources/js/web/planWithAi.ts`
+   and its Blade partial — Phase 8 round 6: the vanilla module wired
+   `#tasks-aiplan-modal`, which no view had rendered since `app.partials.plan-with-ai`
+   was dropped from `admin.blade.php` behind an `@if (!($reactShell ?? false))`
+   that had been permanently false since the React cutover. The deleted rules
+   are recoverable from this file's own history at the commit that removed
+   them, if a citation elsewhere in the tree sends you looking.
+
+   ⚠️ WHAT SURVIVES IS THE BACKDROP AND STAGE ONLY, because they are the one
+   piece of this file the React host still reaches for: `PlanWithAiHost.tsx`
+   draws `.piju-plan-ai-backdrop`/`.piju-plan-ai-stage` itself, and three other
+   hosts (`ConfirmDialogHost.tsx`, `PromptDialogHost.tsx`, `FlashHost.tsx`) cite
+   this backdrop's z-index (1050) in their own stacking comments — deleting the
+   file out from under them would have deleted a number their comments still
+   point at. Everything else the window draws is `@piju/ui` + tokens now,
+   in `PlanWithAiModal.tsx`, which owns no CSS file of its own.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── React host open/close (UIkit's timings, without uk-modal's JS) ─────────
+   Backdrop: opacity .15s linear. Dialog stage: opacity + translateY(-100px)
+   over .3s linear — the same motion quick add and search get from
+   `.uk-modal` / `.uk-modal-dialog`. `.is-open` is toggled after a double rAF
+   so the closed frame paints first. */
+.piju-plan-ai-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1050;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: color-mix(in srgb, var(--shade) 45%, transparent);
+    backdrop-filter: blur(2px);
+    opacity: 0;
+    transition: opacity .15s linear;
+}
+
+.piju-plan-ai-backdrop.is-open {
+    opacity: 1;
+}
+
+.piju-plan-ai-stage {
+    width: 100%;
+    max-width: 580px;
+    opacity: 0;
+    transform: translateY(-100px);
+    transition: .3s linear;
+    transition-property: opacity, transform;
+}
+
+.piju-plan-ai-backdrop.is-open .piju-plan-ai-stage {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .piju-plan-ai-backdrop,
+    .piju-plan-ai-stage {
+        transition: none;
+    }
+
+    .piju-plan-ai-stage {
+        transform: none;
+    }
+}

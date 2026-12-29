@@ -1,0 +1,10 @@
+{
+  "name": "b7-k3-past-the-end",
+  "seed": "one\n\ntwo",
+  "chrome": "note",
+  "steps": [
+    { "select": { "text": "one" } },
+    { "key": "ControlOrMeta+Shift+ArrowUp" },
+    { "blur": true }
+  ]
+}

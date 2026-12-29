@@ -1,0 +1,30 @@
+{
+    "captured_from": "piju:tests/Feature/CaptureWireFixturesTest.php",
+    "status": 200,
+    "headers": {
+        "X-Tenant-Id": "1"
+    },
+    "body": {
+        "success": true,
+        "results": [
+            {
+                "id": "c1",
+                "type": "task.create",
+                "status": "ok",
+                "data": {
+                    "task_id": 4
+                },
+                "temp_id": "draft-a"
+            },
+            {
+                "id": "c2",
+                "type": "task.complete",
+                "status": "ok",
+                "data": {
+                    "task_id": 4,
+                    "dependents": []
+                }
+            }
+        ]
+    }
+}

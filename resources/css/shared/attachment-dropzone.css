@@ -1,0 +1,83 @@
+/* Shared with `apps/desktop/src/views/DesktopTaskPanel.tsx` (the full-page
+   task view's own drop zone, ported from `AttachmentUploader.tsx`'s
+   `!inPanel` branch) — moved out of `app.css` the way `shared/habits.css`
+   and `shared/lightbox.css` were (339bc936 and the same round's own
+   lightbox move), so a page that imports only this file still draws it. */
+/* The real file input is hidden and driven by its label: a bare
+   <input type="file"> renders as an OS button that ignores every token here,
+   and there is no styling it into the drawer. */
+.tasks-drawer-file {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    overflow: hidden;
+}
+
+/* The drop target, which is also the picker: one <label>, so every pixel of it
+   both takes a drop and opens the file dialog. Dashed rather than solid because
+   a dashed rectangle is the one border convention that reads as "put something
+   here" without a word of explanation. */
+.tasks-drawer-dropzone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .15rem;
+    padding: 1rem .8rem;
+    border: 1px dashed var(--line);
+    border-radius: 12px;
+    background: transparent;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color .12s ease, background-color .12s ease, color .12s ease;
+}
+
+.tasks-drawer-dropzone:hover {
+    border-color: var(--accent);
+    background: var(--accent-tint);
+}
+
+/* The dragover state is deliberately LOUDER than hover: a pointer carrying a
+   file has already left the reader's attention on the file, and the panel has
+   to answer "yes, let go here" from the corner of an eye. */
+.tasks-drawer-dropzone.is-dragover {
+    border-color: var(--accent);
+    border-style: solid;
+    background: var(--accent-tint);
+}
+
+.tasks-drawer-dropzone-glyph {
+    font-size: 1.15rem;
+    color: var(--faint);
+    margin-bottom: .15rem;
+    transition: color .12s ease, transform .12s ease;
+}
+
+.tasks-drawer-dropzone:hover .tasks-drawer-dropzone-glyph,
+.tasks-drawer-dropzone.is-dragover .tasks-drawer-dropzone-glyph {
+    color: var(--accent);
+}
+
+.tasks-drawer-dropzone.is-dragover .tasks-drawer-dropzone-glyph {
+    transform: translateY(-2px);
+}
+
+.tasks-drawer-dropzone-lead {
+    font-size: .8rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+}
+
+.tasks-drawer-dropzone-sub {
+    font-size: .72rem;
+    line-height: 1.35;
+    color: var(--faint);
+}
+
+/* Focus lives on the hidden input, so the label has to show it — otherwise
+   tabbing to the dropzone leaves no visible focus anywhere on the page. */
+.tasks-drawer-file:focus-visible + .tasks-drawer-dropzone {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-color: var(--accent);
+}

@@ -1,0 +1,19 @@
+{
+  "name": "b2-r4-backspace-first-item",
+  "chrome": "description",
+  "seed": "- a\n- b",
+  "steps": [
+    {
+      "select": "start"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "key": "Backspace"
+    },
+    {
+      "blur": true
+    }
+  ]
+}

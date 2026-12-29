@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-tray-search"
+description = "Enables the tray_search command without any pre-configured scope."
+commands.allow = ["tray_search"]
+
+[[permission]]
+identifier = "deny-tray-search"
+description = "Denies the tray_search command without any pre-configured scope."
+commands.deny = ["tray_search"]

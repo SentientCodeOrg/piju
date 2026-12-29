@@ -1,0 +1,215 @@
+/* ============================================================================
+   UIkit, in this product's colours.
+
+   ⚠️ UIKIT IS A LIGHT THEME WE DO NOT CONTROL. `public/assets/css/uikit.min.css`
+   is a compiled LESS build with almost no custom properties in it, loaded FIRST
+   and deliberately so — AGENTS.md's rule is that a rule of ours has to be able
+   to beat UIkit's and not the other way round. Under a dark `--paper` it draws
+   white inputs, white dropdowns, a white off-canvas and near-black text on all
+   of them, and none of that is reachable from `config/theme.php`.
+
+   ⚠️ THIRTEEN COMPONENTS, NOT A FRAMEWORK, and the list is measured rather
+   than guessed: `uk-input` 75, `uk-select` 57, `uk-alert` 57, `uk-button` 34,
+   `uk-modal` 29, `uk-dropdown` 18, `uk-checkbox` 16, `uk-button-primary` 9,
+   `uk-radio` 10, `uk-offcanvas-bar` 10, `uk-drop` 10, `uk-table` 9,
+   `uk-close` 11. That is what this file has to answer for. (`uk-tooltip`'s
+   own rule left with it — the shared driver's `.piju-tip` is styled in
+   `resources/css/tooltip.css` instead.)
+
+   ⚠️ COLOUR ONLY. No geometry, no spacing, and above all NO `display` — the
+   standing rule: `.uk-drop { display: none }` is not `!important`, so a
+   `display: flex` of ours leaves a dropdown drawn open with UIkit's own
+   open/close inert. Everything here is a colour, a border colour or a shadow.
+
+   ⚠️ AND IT LOADS AFTER tokens.css AND BEFORE EVERY SHEET OF OURS, so a page
+   stylesheet can still overrule it for one control without `!important`.
+
+   Load order: uikit.min.css -> tokens.css -> THIS -> every page stylesheet.
+   ============================================================================ */
+
+/* ── Text and grounds. */
+.uk-text-muted { color: var(--muted) !important; }
+.uk-text-meta { color: var(--faint); }
+.uk-text-danger { color: var(--brick-ink) !important; }
+.uk-background-muted { background: var(--paper); }
+
+/* ── Form controls.
+   ⚠️ `background-color` AND `color` TOGETHER, ALWAYS. A control given one and
+   not the other is the classic dark-mode failure: a white field that inherited
+   a light ink, or a dark field that kept a dark placeholder. */
+.uk-input,
+.uk-select,
+.uk-textarea {
+    background-color: var(--surface);
+    color: var(--ink);
+    border-color: var(--line-strong);
+}
+
+.uk-input:focus,
+.uk-select:focus,
+.uk-textarea:focus {
+    background-color: var(--surface);
+    color: var(--ink);
+    border-color: var(--accent);
+}
+
+.uk-input:disabled,
+.uk-select:disabled,
+.uk-textarea:disabled {
+    background-color: var(--surface-2);
+    color: var(--faint);
+    border-color: var(--line);
+}
+
+.uk-input::placeholder,
+.uk-textarea::placeholder { color: var(--faint); }
+
+.uk-form-label { color: var(--ink-soft); }
+
+/* ⚠️ THE TICK IS A BACKGROUND IMAGE UIKIT BAKED AS A DATA URI, and it is drawn
+   in its own blue. It cannot be recoloured from here, so the box is recoloured
+   around it: the accent fills the box when it is checked, and the glyph on top
+   is UIkit's white — which is what `--on-accent` means. */
+.uk-checkbox,
+.uk-radio {
+    background-color: var(--surface);
+    border-color: var(--line-strong);
+}
+
+.uk-checkbox:checked,
+.uk-checkbox:indeterminate,
+.uk-radio:checked {
+    background-color: var(--accent);
+    border-color: var(--accent);
+}
+
+.uk-checkbox:focus,
+.uk-radio:focus { border-color: var(--accent); }
+
+/* ── Buttons. */
+.uk-button-default {
+    background-color: var(--surface);
+    color: var(--ink);
+    border-color: var(--line-strong);
+}
+
+.uk-button-default:hover,
+.uk-button-default:focus {
+    background-color: var(--paper);
+    color: var(--ink);
+    border-color: var(--accent);
+}
+
+.uk-button-primary {
+    background-color: var(--accent);
+    color: var(--on-accent);
+}
+
+.uk-button-primary:hover,
+.uk-button-primary:focus {
+    background-color: var(--accent-deep);
+    color: var(--on-accent);
+}
+
+.uk-button-danger {
+    background-color: var(--brick);
+    color: var(--on-accent);
+}
+
+.uk-button-danger:hover,
+.uk-button-danger:focus {
+    background-color: var(--brick-ink);
+    color: var(--on-accent);
+}
+
+.uk-button-link { color: var(--accent-deep); }
+.uk-button-link:hover { color: var(--accent); }
+
+.uk-close { color: var(--muted); }
+.uk-close:hover { color: var(--ink); }
+
+/* ── Alerts. The four the views actually use, each a tint and its own ink. */
+.uk-alert {
+    background: var(--surface-2);
+    color: var(--ink-soft);
+}
+
+.uk-alert-primary { background: var(--accent-tint); color: var(--accent-deep); }
+.uk-alert-success { background: var(--forest-tint); color: var(--forest-ink); }
+.uk-alert-warning { background: var(--gold-tint); color: var(--gold-ink); }
+.uk-alert-danger { background: var(--brick-tint); color: var(--brick-ink); }
+
+/* ── The floating layers: modal, dropdown, off-canvas.
+   ⚠️ THE BACKDROP IS `--shade`, NOT `--ink`. A scrim is an absence of light
+   rather than a dark version of the text colour, and `--ink` is LIGHT in the
+   dark theme — a backdrop drawn in it would wash the page out instead of
+   dimming it. */
+.uk-modal { background: color-mix(in srgb, var(--shade) 60%, transparent); }
+
+.uk-modal-dialog {
+    background: var(--surface);
+    color: var(--ink);
+}
+
+.uk-modal-title { color: var(--ink); }
+.uk-modal-header,
+.uk-modal-footer {
+    background: var(--surface-2);
+    border-color: var(--line);
+}
+
+.uk-dropdown,
+.uk-drop > .uk-dropdown,
+.uk-dropdown-nav {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--shadow-md);
+}
+
+.uk-dropdown-nav > li > a { color: var(--ink-soft); }
+.uk-dropdown-nav > li > a:hover,
+.uk-dropdown-nav > li.uk-active > a { color: var(--ink); background: var(--hover); }
+.uk-dropdown-nav .uk-nav-divider { border-top-color: var(--line); }
+
+.uk-offcanvas-bar {
+    background: var(--surface);
+    color: var(--ink);
+}
+
+/* ⚠️ TEN PER CENT, NOT SIXTY. UIkit's own value here is `rgba(0, 0, 0, .1)`,
+   and this file's remit is to restate a colour in tokens rather than to restyle
+   the component. The modal above IS 60% upstream; copying that number onto the
+   off-canvas made the page behind a settings panel read as modal instead of as
+   a panel. */
+.uk-offcanvas-overlay::before { background: color-mix(in srgb, var(--shade) 10%, transparent); }
+
+/* ── Tables and rules. */
+.uk-table th { color: var(--muted); }
+.uk-table td { color: var(--ink); }
+.uk-table-divider > :not(:first-child) > tr,
+.uk-table-divider > :first-child > tr:not(:first-child) { border-top-color: var(--line); }
+.uk-list-divider > li:nth-child(n+2) { border-top-color: var(--line); }
+.uk-nav-divider { border-top-color: var(--line); }
+.uk-hr, hr { border-top-color: var(--line); }
+
+/* ── Cards. */
+.uk-card-default {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--shadow-sm);
+}
+
+/* ── Nav and subnav. */
+.uk-subnav > * > :first-child { color: var(--muted); }
+.uk-subnav > .uk-active > a { color: var(--ink); }
+.uk-subnav-pill > .uk-active > a { background-color: var(--accent); color: var(--on-accent); }
+
+.uk-tab > * > a { color: var(--muted); border-color: transparent; }
+.uk-tab > .uk-active > a { color: var(--ink); border-color: var(--accent); }
+.uk-tab::before { border-color: var(--line); }
+
+.uk-navbar-container:not(.uk-navbar-transparent) { background: var(--surface); }
+.uk-navbar-item { color: var(--ink); }
+
+/* ── The spinner draws in currentColor already; it only needs a colour to be. */
+.uk-spinner { color: var(--muted); }

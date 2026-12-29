@@ -1,0 +1,61 @@
+{
+  "name": "fix-d2-caret-in-ligature",
+  "chrome": "description",
+  "seed": "office caff\u00e8 Office ffi ffl",
+  "steps": [
+    {
+      "select": "start"
+    },
+    {
+      "key": "ArrowRight"
+    },
+    {
+      "key": "ArrowRight"
+    },
+    {
+      "type": "X"
+    },
+    {
+      "key": "ArrowRight"
+    },
+    {
+      "key": "ArrowRight"
+    },
+    {
+      "type": "Y"
+    },
+    {
+      "key": "ArrowLeft"
+    },
+    {
+      "key": "ArrowLeft"
+    },
+    {
+      "key": "ArrowLeft"
+    },
+    {
+      "key": "Backspace"
+    },
+    {
+      "key": "End"
+    },
+    {
+      "key": "ArrowLeft"
+    },
+    {
+      "key": "ArrowLeft"
+    },
+    {
+      "key": "ArrowLeft"
+    },
+    {
+      "key": "ArrowLeft"
+    },
+    {
+      "type": "Z"
+    },
+    {
+      "blur": true
+    }
+  ]
+}

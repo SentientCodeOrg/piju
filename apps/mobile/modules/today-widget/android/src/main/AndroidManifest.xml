@@ -1,0 +1,30 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- A reboot drops the midnight alarm; the boot broadcast sets it again from the stored props. -->
+  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+  <!--
+    expo-widgets exports the generated TodayProvider with no permission, and its
+    ACTION_WIDGET_INTERACTION broadcast runs a tick: any app could send
+    SOURCE=Today TARGET=tick-<tenant>:<id> and complete a task at the next drain.
+    A signature permission on the receiver lets through only this app (the widget's
+    own tap PendingIntent is sent with its creator's identity, and our redraw is
+    ours) and the system (APPWIDGET_UPDATE comes from system_server, which holds
+    every permission). The receivers below only add the attribute: the manifest
+    merger folds each into the generated one of the same name. EVERY provider
+    expo-widgets generates is listed — LatestTasks and Spaces have no buttons,
+    but they are exported all the same, and the interaction receiver is theirs.
+  -->
+  <permission android:name="${applicationId}.WIDGET_INTERACTION" android:protectionLevel="signature" />
+  <uses-permission android:name="${applicationId}.WIDGET_INTERACTION" />
+
+  <application>
+    <receiver android:name="${applicationId}.TodayProvider" android:permission="${applicationId}.WIDGET_INTERACTION" />
+    <receiver android:name="${applicationId}.LatestTasksProvider" android:permission="${applicationId}.WIDGET_INTERACTION" />
+    <receiver android:name="${applicationId}.SpacesProvider" android:permission="${applicationId}.WIDGET_INTERACTION" />
+    <receiver android:name="app.piju.todaywidget.TodayRedrawReceiver" android:exported="false">
+      <intent-filter>
+        <action android:name="android.intent.action.BOOT_COMPLETED" />
+      </intent-filter>
+    </receiver>
+  </application>
+</manifest>

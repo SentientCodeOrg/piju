@@ -1,0 +1,21 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'app.piju'
+version = '1.0.0'
+
+android {
+  namespace 'app.piju.pdfpage'
+  defaultConfig {
+    versionCode 1
+    versionName '1.0.0'
+  }
+}
+
+dependencies {
+  // The list that drops a page's bitmap when it scrolls away. Without
+  // recycling, a long document is one OutOfMemoryError per reader.
+  implementation 'androidx.recyclerview:recyclerview:1.3.2'
+}

@@ -1,0 +1,585 @@
+/* ============================================================================
+   Module UI — one button, one card, one table header, for every module wearing
+   the app bar.
+
+   WHAT THIS FIXES, and why it is a stylesheet rather than a rewrite:
+
+   The modules speak two button vocabularies. Dispatch's `.nl-btn` — 282 uses —
+   and UIkit's `.uk-button` — 838. Measured across the eight modules on the app
+   bar: Fundraising is 100% UIkit, Tasks is 97% Dispatch, and Donation Forms'
+   Visits screen puts one of each side by side in the same toolbar, 40px next to
+   34px, uppercase next to sentence case. Cards and tables split the same way.
+
+   Converting the markup would be ~1100 edits and a fortnight of regressions to
+   arrive at pages that look the same as this file makes them look. So the
+   PRIMITIVE IS THE STYLESHEET: both vocabularies are given the same geometry
+   and the same palette, and a page keeps whichever one it was written in.
+
+   ⚠️ THIS IS A PROMOTION, NOT AN INVENTION. dispatch-shell.css already aligns
+   UIkit's primary and default buttons, its cards, its tabs and its fields —
+   scoped to `.nl-shell`, the wrapper a page opts into. Newsletter, Entities,
+   Forms, Petitions, Donation Forms and Asset Registry mostly do; Fundraising's
+   28 content views do not, and that is the whole of why Fundraising looked like
+   a different application. The same rules are restated here against
+   `body.module-bar`, which is every page of every module with the bar,
+   wrapper or no wrapper.
+
+   ⚠️ TASKS DOES NOT LOAD THIS, and is the one module that should not. It has
+   its own complete system in tasks.css — this file is largely a description of
+   what that system already does — and `body.module-bar .x` would outrank a
+   plain `.tasks-x` on specificity, so loading it there would let a general
+   rule quietly beat the specific one it was modelled on.
+
+   ⚠️ COLOUR ONLY WHERE IT IS THE SHELL'S TO SET. Geometry and type go on every
+   button; `background`/`color` only on `-primary` and `-default`. A danger
+   button, a link button and a module's own `.nl-btn-danger` keep their palette,
+   because "which red" is the page's business and "how tall" is not.
+
+   Load order: dispatch-shell.css -> the module's own sheets -> THIS.
+   ============================================================================ */
+
+/* ============================================================================
+   Buttons
+   ============================================================================ */
+
+/* ⚠️ ONE HEIGHT FOR BOTH VOCABULARIES, and it is stated as `min-height` plus
+   padding rather than `height`, because a `.nl-btn` is an inline-flex box that
+   sizes from its own padding while a `.uk-button` is a 40px block with a
+   38px line-height centring its label. Setting `height` alone on the second
+   leaves the text where it was; setting both, on both, is what makes a row
+   mixing them — Donation Forms' Visits toolbar — line up. */
+body.module-bar .uk-button,
+body.module-bar .nl-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .45rem;
+    min-height: 34px;
+    padding: 0 .9rem;
+    border-radius: 9px;
+    font-family: var(--font-sans);
+    font-size: .84rem;
+    font-weight: 650;
+    line-height: 1.1;
+    letter-spacing: .01em;
+    /* ⚠️ UIkit SHOUTS BY DEFAULT. `text-transform: uppercase` on every button
+       is a 2014 idiom and it is the single loudest difference between a
+       Fundraising screen and a Newsletter one. Sentence case, everywhere. */
+    text-transform: none;
+    white-space: nowrap;
+    vertical-align: middle;
+    transition: background .18s ease, border-color .18s ease, color .18s ease, box-shadow .2s ease;
+}
+
+body.module-bar .uk-button-small,
+body.module-bar .nl-btn-sm {
+    min-height: 28px;
+    padding: 0 .65rem;
+    font-size: .78rem;
+}
+
+body.module-bar .uk-button-large {
+    min-height: 40px;
+    padding: 0 1.15rem;
+    font-size: .9rem;
+}
+
+/* An icon inside a button is a mark beside the label, not a second label. */
+body.module-bar .uk-button > i,
+body.module-bar .nl-btn > i { font-size: .85em; }
+
+/* ⚠️ AND THE MARGIN UTILITIES GO WITH IT. Half these buttons carry
+   `uk-margin-small-right` on their icon, from before the button was a flex row
+   with a gap — which now reads as two gaps and pushes the label off centre. The
+   gap is the spacing; the utility is overruled rather than removed from ~400
+   call sites. */
+body.module-bar .uk-button > i[class*="uk-margin"],
+body.module-bar .nl-btn > i[class*="uk-margin"] { margin: 0; }
+
+/* --- The two roles the shell owns ---------------------------------------- */
+
+body.module-bar .uk-button-primary,
+body.module-bar .nl-btn-primary {
+    background: var(--ember);
+    border: 1px solid var(--ember);
+    color: #fff;
+}
+
+body.module-bar .uk-button-primary:hover,
+body.module-bar .uk-button-primary:focus,
+body.module-bar .nl-btn-primary:hover,
+body.module-bar .nl-btn-primary:focus {
+    background: var(--ember-deep);
+    border-color: var(--ember-deep);
+    color: #fff;
+}
+
+body.module-bar .uk-button-default,
+body.module-bar .nl-btn-ghost {
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    color: var(--ink-soft);
+}
+
+body.module-bar .uk-button-default:hover,
+body.module-bar .uk-button-default:focus,
+body.module-bar .nl-btn-ghost:hover,
+body.module-bar .nl-btn-ghost:focus {
+    background: #fff;
+    border-color: var(--faint);
+    color: var(--ink);
+}
+
+/* ⚠️ SECONDARY IS THE QUIET BUTTON, NOT THE BLACK ONE. UIkit paints
+   `.uk-button-secondary` #222, and every one of the eleven in these modules is
+   an export, a copy or an "add another field" — the quiet second button, which
+   is what `-default` already is. Four of them side by side under Entities'
+   Maintenance tables looked like a different application had rendered the
+   footer. Same treatment as default; the class stays because renaming eleven
+   call sites would change nothing anybody can see. */
+body.module-bar .uk-button-secondary {
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    color: var(--ink-soft);
+}
+
+body.module-bar .uk-button-secondary:hover,
+body.module-bar .uk-button-secondary:focus {
+    background: #fff;
+    border-color: var(--faint);
+    color: var(--ink);
+}
+
+/* Danger keeps its own palette — "which red" is the page's business — and takes
+   the geometry above, plus the border it had from UIkit so a
+   transparent-bordered button is still the same height as a bordered one. */
+body.module-bar .uk-button-danger { border: 1px solid transparent; }
+
+/* ⚠️ A TEXT BUTTON IS NOT A BUTTON-SHAPED THING. UIkit's `.uk-button-text` and
+   `.uk-button-link` are labels you press; giving them 34px of height and .9rem
+   of side padding would box them. They take the type and the case only. */
+body.module-bar .uk-button-text,
+body.module-bar .uk-button-link {
+    min-height: 0;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+}
+
+/* ============================================================================
+   Cards
+   ============================================================================ */
+
+/* One border, one radius, one shadow — the Dispatch card, which is what six of
+   the eight modules already draw. UIkit's own `.uk-card-default` is a hard
+   1px box with a heavier drop shadow and a 0 radius. */
+body.module-bar .uk-card-default,
+body.module-bar .nl-card {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: var(--shadow-sm);
+    background: var(--surface);
+}
+
+body.module-bar .uk-card-title,
+body.module-bar .uk-card-body h3,
+body.module-bar .uk-card-body h4 {
+    color: var(--ink);
+    text-transform: none;
+}
+
+/* ============================================================================
+   Tables
+
+   The header row is where a list says what kind of thing it is, and it was
+   saying it three ways: Dispatch's micro-label, UIkit's plain bold, and
+   DataTables' own. One treatment for all three — a small, tracked, muted label
+   over a hairline.
+   ============================================================================ */
+
+body.module-bar .uk-table th,
+body.module-bar .nl-table thead th,
+body.module-bar table.dataTable thead th {
+    font-family: var(--font-sans);
+    font-size: .68rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-bottom: 1px solid var(--line);
+    padding: .65rem .75rem;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+body.module-bar .uk-table td,
+body.module-bar .nl-table tbody td,
+body.module-bar table.dataTable tbody td {
+    color: var(--ink-soft);
+    vertical-align: middle;
+}
+
+/* ⚠️ THE HOVER IS ON THE ROW, NOT THE CELL, and it is the ember tint rather
+   than UIkit's grey — the same one the rail and the chips use, so a hovered row
+   reads as "this one" in the module's own colour. */
+body.module-bar .uk-table tbody tr:hover,
+body.module-bar .nl-table tbody tr:hover,
+body.module-bar table.dataTable tbody tr:hover { background-color: var(--ember-tint); }
+
+body.module-bar .uk-table tbody a,
+body.module-bar .nl-table tbody a { color: var(--ember-deep); }
+
+/* ============================================================================
+   Fields and tabs — the rest of what dispatch-shell.css already says inside
+   `.nl-shell`, restated for the pages that never wrapped themselves in one.
+   ============================================================================ */
+
+body.module-bar .uk-input,
+body.module-bar .uk-select,
+body.module-bar .uk-textarea,
+body.module-bar .ts-control { border-radius: 8px; }
+
+body.module-bar .uk-form-label {
+    color: var(--ink-soft);
+    font-weight: 600;
+}
+
+/* ============================================================================
+   Secondary text
+
+   ⚠️ `.uk-text-muted` IS #999, AND IT FAILS AA. On white that is 2.85:1 against
+   the 4.5:1 normal text needs; `--muted` is #64748b, which is 4.61:1. It is not
+   a small class: it is the second most-used text colour in the application —
+   every field hint, every count beside a heading, every "last sent" line and
+   half the secondary cells in every table across the nine modules wearing this
+   bar carry it or its sibling `.uk-text-meta`.
+
+   ⚠️ IT IS ALSO THE LAST COLOUR COMING FROM OUTSIDE. Buttons, cards, tables,
+   fields and the sub-page switch are all stated here in the shell's tokens;
+   this one was still uikit.min.css's, so every screen muted its secondary text
+   four points away from everything else it drew.
+
+   ⚠️ `!important` BECAUSE UIkit's IS. `.uk-text-muted{color:#999!important}` —
+   no selector beats that without matching it. `.uk-text-meta` carries none, so
+   it needs only the specificity, and only its COLOUR is restated: the
+   font-size and line-height are UIkit's, and three module sheets adjust them
+   per feature.
+
+   ⚠️ NOT `.uk-text-emphasis` OR `.uk-text-secondary`. Those two are #333 and
+   #222 — dark enough that they pass, and near enough to --ink that moving them
+   buys a shade nobody can see, at the cost of an `!important` in a file every
+   module loads. A module that wants them says so itself; Projects does.
+
+   ⚠️ TASKS DOES NOT LOAD THIS FILE, and is unaffected: tasks.css already sets
+   its own muted, including inside the drawer where UIkit paints `.uk-text-meta`
+   white.
+   ============================================================================ */
+
+body.module-bar .uk-text-muted {
+    color: var(--muted) !important;
+}
+
+body.module-bar .uk-text-meta {
+    color: var(--muted);
+}
+
+body.module-bar .uk-tab > li > a {
+    text-transform: none;
+    font-weight: 600;
+}
+
+body.module-bar .uk-tab > .uk-active > a {
+    color: var(--ember-deep);
+    border-color: var(--ember);
+}
+
+/* ============================================================================
+   The sub-page switch — one primitive, four spellings
+
+   "Show me this the same screen another way" is drawn on nine screens across
+   four modules, and it was drawn four different ways: Newsletter's pill
+   (`.nl-view-toggle`), Fundraising's joined box (`.fr-view-toggle`, with four
+   hardcoded hexes that answer to no theme), UIkit's `.uk-subnav-pill`, which
+   SHOUTS, and — on the Entities CRM, Statistics and Maintenance screens —
+   `.uk-tab`, the same underlined strip the MODULE's own navigation wears, 34px
+   below it.
+
+   That last one is the reason this section exists rather than a style guide
+   entry. Two strips of the same shape, stacked, one saying which screen of the
+   module you are on and the other which pane of this screen — and nothing in
+   the shape to say which was which.
+
+   ⚠️ ONE RULE, FOUR SELECTORS, AND `.module-switch` IS THE NAME TO REACH FOR.
+   The other three are spellings already in the markup: each has a script bound
+   to its own class names or attributes — view-mode.js reads
+   `[data-view-toggle]`, UIkit binds `uk-switcher` — so renaming them would mean
+   rewriting behaviour that works, to change nothing anybody can see. New markup
+   uses `.module-switch` / `.module-switch-item`; the aliases are a list that
+   only shrinks.
+
+   ⚠️ AND THIS FILE IS THE ONE THAT DECIDES. newsletter-shell.css and
+   fundraising-collection.css still carry their own copies of these rules;
+   module-ui.css loads after both, so what you see is here. Their copies are
+   dead weight, not a second opinion — deleting them is a separate change with
+   its own blast radius, because those sheets are loaded outside these screens.
+   ============================================================================ */
+
+body.module-bar .module-switch,
+body.module-bar .uk-subnav-pill,
+body.module-bar .fr-view-toggle,
+body.module-bar .nl-view-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    margin-left: 0;
+    background: var(--surface-2);
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    /* The joined box clipped its children to a square; a pill does not clip. */
+    overflow: visible;
+}
+
+/* ⚠️ THE ITEM IS THE <a> INSIDE THE <li>, NOT THE <li>. UIkit paints
+   `.uk-subnav-pill > * > :first-child`, so styling the list item leaves the
+   pill it drew sitting behind whatever this sets. The other three vocabularies
+   put their class on the control itself. */
+body.module-bar .module-switch-item,
+body.module-bar .uk-subnav-pill > * > :first-child,
+body.module-bar .fr-view-toggle__btn,
+body.module-bar .nl-view-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .25rem .7rem;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--muted);
+    font-size: .8rem;
+    font-weight: 600;
+    line-height: 1.4;
+    text-transform: none;
+    cursor: pointer;
+    transition: color .16s ease, background .16s ease, box-shadow .16s ease;
+}
+
+body.module-bar .uk-subnav-pill > * { padding-left: 0; }
+
+/* The joined box's seam has no place on a pill. */
+body.module-bar .fr-view-toggle__btn + .fr-view-toggle__btn { border-left: 0; }
+
+/* ⚠️ NO UNDERLINE, AND THE RULE HAS TO SAY SO TWICE. UIkit sets
+   `a:hover { text-decoration: underline }` globally and dispatch-shell.css
+   cancels it only inside `.nl-shell` — a wrapper half these screens do not
+   use. Three of the four spellings put the class on an <a>, so a pill grew a
+   line under its label on hover: a segmented control that reads as a link
+   about to leave the page, which is the one thing none of them does. */
+body.module-bar .module-switch-item,
+body.module-bar .uk-subnav-pill > * > :first-child,
+body.module-bar .fr-view-toggle__btn,
+body.module-bar .nl-view-btn,
+body.module-bar .module-switch-item:hover,
+body.module-bar .uk-subnav-pill > * > :first-child:hover,
+body.module-bar .fr-view-toggle__btn:hover,
+body.module-bar .nl-view-btn:hover {
+    text-decoration: none;
+}
+
+body.module-bar .module-switch-item:hover,
+body.module-bar .uk-subnav-pill > * > :first-child:hover,
+body.module-bar .fr-view-toggle__btn:hover,
+body.module-bar .nl-view-btn:hover {
+    background: transparent;
+    color: var(--ember-deep);
+}
+
+/* ⚠️ FOUR WAYS OF SAYING "THIS ONE", because the four vocabularies disagree:
+   UIkit marks the <li>, the toggles mark the control with `.is-active`, and
+   Newsletter's also answers to `.active`. */
+body.module-bar .module-switch-item.is-active,
+body.module-bar .uk-subnav-pill > .uk-active > a,
+body.module-bar .fr-view-toggle__btn.is-active,
+body.module-bar .nl-view-btn.is-active,
+body.module-bar .nl-view-btn.active {
+    background: var(--surface);
+    color: var(--ember-deep);
+    box-shadow: 0 1px 2px rgba(30, 41, 59, .12);
+}
+
+body.module-bar .module-switch-item:focus-visible,
+body.module-bar .uk-subnav-pill > * > :first-child:focus-visible,
+body.module-bar .fr-view-toggle__btn:focus-visible,
+body.module-bar .nl-view-btn:focus-visible {
+    outline: 2px solid var(--ember);
+    outline-offset: 2px;
+}
+
+/* The same switch standing in a filter row, where module-select-pills.js draws
+   it in place of a three-option <select>. It has a label over it and a search
+   box and a sort select beside it, so it takes the 40px those are: the switch
+   is 30px on its own, and a control four points short of its neighbours reads
+   as a control that is not quite one of them.
+
+   ⚠️ ON A PHONE IT IS THE ROW, NOT AN ITEM IN IT. The filter panel stacks at
+   full width there; an inline-flex pill sitting at its natural width beside a
+   full-width search box is the one thing in the column that does not line up. */
+body.module-bar .module-switch-field {
+    min-height: 40px;
+    padding-inline: 4px;
+}
+
+@media (max-width: 639px) {
+    body.module-bar .module-switch-field {
+        display: flex;
+        width: 100%;
+    }
+
+    body.module-bar .module-switch-field .module-switch-item {
+        flex: 1 1 0;
+        justify-content: center;
+    }
+}
+
+/* ============================================================================
+   The filter panel on a phone
+
+   Every list screen opens with its filters, and on a phone that is the screen.
+   Measured at 375px: Newsletter's Campaigns panel is 830px tall — a search box,
+   three full-width selects and six status chips — and Fundraising's is 840px,
+   before the first record either way. Folded behind one button they cost 44px.
+
+   The markup is injected by module-filters.js; a page marks its container with
+   `.module-filters` and writes nothing else. Above the breakpoint the toggle is
+   not drawn and the panel is exactly what it always was.
+   ============================================================================ */
+
+.module-filters-toggle { display: none; }
+
+@media (max-width: 959px) {
+    body.module-bar .module-filters-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: .5rem;
+        width: 100%;
+        min-height: 40px;
+        padding: 0 .8rem;
+        border: 1px solid var(--line-strong);
+        border-radius: 9px;
+        background: var(--surface);
+        color: var(--ink-soft);
+        font-family: var(--font-sans);
+        font-size: .84rem;
+        font-weight: 650;
+        cursor: pointer;
+    }
+
+    body.module-bar .module-filters-toggle-label { flex: 1 1 auto; text-align: left; }
+
+    /* ⚠️ THE DOT IS THE WHOLE POINT OF CLOSING THE PANEL SAFELY. A filtered
+       list behind a shut panel is how somebody decides there are no campaigns.
+       It is drawn whenever anything narrows the list, open or shut. */
+    body.module-bar .module-filters-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--ember);
+        flex: 0 0 auto;
+    }
+
+    body.module-bar .module-filters-caret {
+        font-size: .7em;
+        opacity: .7;
+        transition: transform .18s ease;
+    }
+
+    body.module-bar .module-filters.is-open .module-filters-caret { transform: rotate(180deg); }
+
+    /* What the script lifted out of the fold — a view switch, not a filter. */
+    body.module-bar .module-filters > [data-filters-keep] {
+        display: flex;
+        justify-content: flex-start;
+        margin-top: .5rem;
+        width: auto;
+    }
+
+    body.module-bar .module-filters-body { display: none; }
+
+    body.module-bar .module-filters.is-open .module-filters-body {
+        display: block;
+        margin-top: .75rem;
+    }
+
+    /* ⚠️ THE CONTAINER STOPS BEING A CARD WHILE IT IS SHUT. Its own padding and
+       border around a single 40px button is a box drawn around a button. */
+    body.module-bar .module-filters:not(.is-open) {
+        padding: 0;
+        border: 0;
+        background: none;
+        box-shadow: none;
+    }
+}
+
+/* ============================================================================
+   A wide table on a phone
+
+   DataTables lays its own chrome out in `.dt-layout-cell`, and nothing in that
+   chain clips: a 575px table inside a 335px cell simply widened the DOCUMENT,
+   which is how the Donation Forms visits screen came to report a 595px
+   viewport on a 375px phone — every other element on the page then laid itself
+   out against that width and the whole screen scrolled sideways as one.
+
+   The cell holding the table scrolls instead. One table moves under the
+   thumb; the bar, the filters and the tab strip stay where they are.
+
+   ⚠️ THE CELL, NOT THE TABLE. `display: block` on a <table> to make it
+   scrollable throws away the table layout DataTables measured its column
+   widths against, and the header row stops lining up with the body.
+   ============================================================================ */
+
+@media (max-width: 959px) {
+    body.module-bar .dt-container .dt-layout-cell:has(> table),
+    body.module-bar .dt-container .dt-layout-cell:has(> .dt-scroll) {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    /* A plain table in a card has the same problem and no DataTables around it. */
+    body.module-bar .nl-table-wrap,
+    body.module-bar .uk-overflow-auto { overflow-x: auto; }
+
+    /* ⚠️ AND ITS OWN CHROME STOPS BEING A FORM. DataTables draws "Show [25]
+       entries" and "Search:" as centred label/field pairs, which on a phone is
+       three lines of furniture above the data — and the labels say what the
+       controls already look like. Left-aligned, on one row, at the size of
+       everything else on the page. */
+    body.module-bar .dt-container .dt-layout-row:not(.dt-layout-table) {
+        gap: .5rem;
+    }
+
+    body.module-bar .dt-container .dt-length,
+    body.module-bar .dt-container .dt-search {
+        display: flex;
+        align-items: center;
+        gap: .4rem;
+        justify-content: flex-start;
+        font-size: .8rem;
+        color: var(--muted);
+    }
+
+    body.module-bar .dt-container .dt-search label { flex: 0 0 auto; }
+
+    body.module-bar .dt-container .dt-search input,
+    body.module-bar .dt-container .dt-length select {
+        min-height: 34px;
+        margin: 0;
+        font-size: .84rem;
+    }
+
+    body.module-bar .dt-container .dt-search input { flex: 1 1 auto; min-width: 0; }
+
+    body.module-bar .dt-container .dt-info {
+        font-size: .78rem;
+        text-align: left;
+    }
+}

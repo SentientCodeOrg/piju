@@ -1,0 +1,55 @@
+name: Mobile checks
+on:
+  # GitHub Actions rejects YAML anchors, so the two path lists are written twice.
+  push:
+    paths:
+      - 'apps/mobile/**'
+      - 'packages/core/**'
+      - 'packages/ui/**'
+      - 'resources/js/**'
+      - 'config/theme.php'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/mobile.yml'
+  pull_request:
+    paths:
+      - 'apps/mobile/**'
+      - 'packages/core/**'
+      - 'packages/ui/**'
+      - 'resources/js/**'
+      - 'config/theme.php'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/mobile.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: mobile-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '24', cache: npm }
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.5', coverage: none }
+      - run: composer install --no-interaction --prefer-dist
+      - run: npm ci
+      # resources/js/tokens.ts is generated and gitignored; packages/ui's tests
+      # import it, and config/theme.php stays its only source.
+      - run: php artisan theme:css
+      # The phone compiles packages/ui from source, so a shared-component type
+      # error is a mobile build failure even when no mobile file changed.
+      - run: npm run typecheck:core
+      - run: npm --prefix packages/ui run typecheck
+      - run: npm run typecheck:mobile
+      - run: npm run test:core
+      - run: npm run test:ui
+      - run: npm run test:mobile
+      - run: npm run test:scripts --workspace=piju-mobile
+      # Types do not catch a web-only import reaching a native entry point.
+      - run: npm run mobile:bundle

@@ -1,0 +1,29 @@
+{
+  "name": "p8-f1-tray",
+  "chrome": "comment",
+  "spec": {
+    "uploads": true
+  },
+  "seed": "",
+  "steps": [
+    {
+      "focus": true
+    },
+    {
+      "type": "see"
+    },
+    {
+      "click": "[data-rich-attach]",
+      "choose": {
+        "name": "plan.pdf",
+        "type": "application/pdf"
+      }
+    },
+    {
+      "wait": 150
+    },
+    {
+      "blur": true
+    }
+  ]
+}

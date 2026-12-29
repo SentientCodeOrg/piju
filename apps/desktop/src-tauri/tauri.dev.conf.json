@@ -1,0 +1,17 @@
+{
+  "productName": "PiJu Dev",
+  "identifier": "com.piju.desktop.dev",
+  "bundle": {
+    "createUpdaterArtifacts": false,
+    "macOS": {
+      "infoPlist": "Info.dev.plist"
+    }
+  },
+  "plugins": {
+    "deep-link": {
+      "desktop": {
+        "schemes": ["piju-dev"]
+      }
+    }
+  }
+}

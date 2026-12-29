@@ -1,0 +1,21 @@
+{
+  "name": "b1-t2-strikeThrough-compact",
+  "chrome": "comment",
+  "seed": "alpha beta gamma",
+  "steps": [
+    {
+      "select": {
+        "text": "beta"
+      }
+    },
+    {
+      "click": "[data-rich-formats]"
+    },
+    {
+      "click": "[data-rich-do=\"strikeThrough\"]"
+    },
+    {
+      "blur": true
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "chrome": "description",
+  "seed": "beta",
+  "steps": [
+    {
+      "select": {
+        "text": "beta"
+      }
+    },
+    {
+      "click": "[data-rich-do=\"code\"]"
+    },
+    {
+      "type": "X"
+    },
+    {
+      "blur": true
+    }
+  ],
+  "name": "b1-t1-code-then-type"
+}

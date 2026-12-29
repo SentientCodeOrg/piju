@@ -1,0 +1,24 @@
+{
+  "name": "p8-se-end",
+  "chrome": "description",
+  "seed": "alpha\n\nnext",
+  "steps": [
+    {
+      "select": {
+        "text": "alpha"
+      }
+    },
+    {
+      "key": "ArrowRight"
+    },
+    {
+      "key": "Shift+Enter"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "blur": true
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "name": "b7-g1-drag-down",
+  "seed": "one\n\ntwo\n\nthree",
+  "chrome": "note",
+  "steps": [
+    { "click": "[data-rich-input] > :nth-child(1)" },
+    { "drag": { "from": "[data-rich-move]", "to": "[data-rich-input] > :nth-child(3)", "dy": 6 } },
+    { "blur": true }
+  ]
+}

@@ -1,0 +1,25 @@
+<?php
+
+return array (
+  'forgot_title' => 'Forgotten password',
+  'forgot_lead' => 'Forneça-nos o endereço com o qual você fez login e enviaremos um link.',
+  'forgot_action' => 'Envie o link',
+  'forgot_link' => 'Esqueceu sua senha?',
+  'back_to_sign_in' => 'Voltar para fazer login',
+  'sent' => 'Se esse endereço tiver uma conta aqui, um link está a caminho. It is good for an hour.',
+  'reset_title' => 'A new password',
+  'reset_lead' => 'Escolha uma nova senha para esta conta.',
+  'reset_action' => 'Set the password',
+  'new_password' => 'Nova senha',
+  'confirm_password' => 'Confirme a senha',
+  'reset_failed' => 'Esse link não é mais válido. Ask for a new one.',
+  'reset_done' => 'Sua senha está definida. Faça login com ele.',
+  'mail_subject' => 'Redefina sua senha :app',
+  'mail_greeting' => 'Olá',
+  'mail_intro' => 'Alguém pediu para redefinir a senha desta conta.',
+  'mail_intro_support' => 'Alguém que administra o :app solicitou este link em seu nome, provavelmente porque você pediu ajuda para recuperar o acesso à sua conta.',
+  'mail_action' => 'Escolha uma nova senha',
+  'mail_expires' => 'O link para de funcionar em :minutes minutos.',
+  'mail_ignore' => 'Se não fosse você, nada aconteceu e nada acontecerá. Você pode ignorar isso.',
+  'mail_ignore_support' => 'Se nenhuma solicitação de suporte sua explicar isso, não abra o link - diga-nos, porque ninguém deveria enviar um para você.',
+);

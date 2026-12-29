@@ -1,0 +1,4 @@
+"NSCalendarsFullAccessUsageDescription" = "PiJu affiche les événements des calendriers choisis à côté de vos tâches. Ils restent sur ce Mac : PiJu ne les enregistre et ne les transmet jamais.";
+"NSCalendarsUsageDescription" = "PiJu affiche les événements des calendriers choisis à côté de vos tâches. Ils restent sur ce Mac : PiJu ne les enregistre et ne les transmet jamais.";
+"NSRemindersFullAccessUsageDescription" = "PiJu lit les rappels de la liste choisie pour les importer comme tâches. PiJu ne marque aucun rappel comme terminé et ne modifie jamais l’application Rappels.";
+"NSRemindersUsageDescription" = "PiJu lit les rappels de la liste choisie pour les importer comme tâches. PiJu ne marque aucun rappel comme terminé et ne modifie jamais l’application Rappels.";

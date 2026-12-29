@@ -1,0 +1,22 @@
+{
+  "name": "c4-fill-read-only",
+  "chrome": "description",
+  "seed": "a",
+  "steps": [
+    {
+      "fill": {
+        "md": "b",
+        "editable": false
+      }
+    },
+    {
+      "click": "[data-rich-input]"
+    },
+    {
+      "type": "x"
+    },
+    {
+      "blur": true
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  // SDK 58's `exports` map resolves a bare `expo/tsconfig.base` to `.js`.
+  "extends": "expo/tsconfig.base.json",
+  "compilerOptions": {
+    "strict": true,
+    // ⚠️ RN 0.87+ STRICT TYPESCRIPT API, OPTED OUT. It raised 313 errors in 50
+    // files (refs typed as a component instance, style unions); this is the
+    // documented opt-out, and RN removes it after 0.88 — migrate this cycle.
+    "customConditions": ["react-native", "react-native-legacy-deep-imports"],
+    "moduleSuffixes": [".native", ""],
+    // `src/session/__tests__/signin.test.ts` verifies the PKCE challenge with
+    // `node:crypto`, which is what stands in for `expo-crypto` under vitest.
+    // That one import is now the whole reason this is here: the store's Node
+    // driver and the crash gate it feeds went to `@piju/core`, which carries
+    // its own copy of this setting for them.
+    "types": ["node"],
+    // ⚠️ THIS TREE IS TYPECHECKED AGAINST `@piju/core`'s SOURCE, NOT A BUILD.
+    // The `file:` dependency is a symlink to `.ts`, so `tsc --noEmit` here
+    // walks into the core and reports its errors as this project's — measured,
+    // not assumed. The core's crash gate runs that source under `node`'s own
+    // type stripping, which refuses anything that would emit code (parameter
+    // properties, enums, namespaces), so this keeps the two sides of the
+    // symlink agreeing about what is writable rather than letting the phone
+    // compile something that only fails in a child process next door.
+    "erasableSyntaxOnly": true
+  },
+  // ⚠️ THE EDITOR PAGE IS A DOM PROGRAM, typechecked by its own `editor/tsconfig.json`.
+  "exclude": ["editor", "node_modules"]
+}

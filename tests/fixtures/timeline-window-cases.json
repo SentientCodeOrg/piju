@@ -1,0 +1,207 @@
+{
+    "generated_by": "tests/Tasks/TimelineWindowAgreesTest.php (the PHP half) — regenerate from TimelineWindow::from() when it changes on purpose",
+    "read_by": [
+        "tests/Tasks/TimelineWindowAgreesTest.php",
+        "resources/js/web/app/mine/__tests__/timelineWindow.test.ts"
+    ],
+    "cases": [
+        {
+            "name": "nothing dated: a fortnight either side of today",
+            "today": "2026-09-05",
+            "dates": [],
+            "expect": {
+                "start": "2026-08-22",
+                "end": "2026-09-19",
+                "days": 29,
+                "unit": "day",
+                "columns": 29
+            }
+        },
+        {
+            "name": "nothing dated, only nulls and junk",
+            "today": "2026-09-05",
+            "dates": [
+                {
+                    "start": null,
+                    "due": null
+                },
+                {
+                    "start": "",
+                    "due": "soon"
+                },
+                {
+                    "start": "2026-9-5",
+                    "due": null
+                }
+            ],
+            "expect": {
+                "start": "2026-08-22",
+                "end": "2026-09-19",
+                "days": 29,
+                "unit": "day",
+                "columns": 29
+            }
+        },
+        {
+            "name": "one due date",
+            "today": "2026-09-05",
+            "dates": [
+                {
+                    "start": null,
+                    "due": "2026-09-10"
+                }
+            ],
+            "expect": {
+                "start": "2026-09-07",
+                "end": "2026-09-13",
+                "days": 7,
+                "unit": "day",
+                "columns": 7
+            }
+        },
+        {
+            "name": "start only",
+            "today": "2026-09-05",
+            "dates": [
+                {
+                    "start": "2026-08-30",
+                    "due": null
+                }
+            ],
+            "expect": {
+                "start": "2026-08-27",
+                "end": "2026-09-02",
+                "days": 7,
+                "unit": "day",
+                "columns": 7
+            }
+        },
+        {
+            "name": "the widest pair wins, three days either side",
+            "today": "2026-09-05",
+            "dates": [
+                {
+                    "start": "2026-09-01",
+                    "due": "2026-09-03"
+                },
+                {
+                    "start": null,
+                    "due": "2026-09-20"
+                },
+                {
+                    "start": "2026-08-28",
+                    "due": "2026-08-29"
+                }
+            ],
+            "expect": {
+                "start": "2026-08-25",
+                "end": "2026-09-23",
+                "days": 30,
+                "unit": "day",
+                "columns": 30
+            }
+        },
+        {
+            "name": "exactly 84 days stays daily",
+            "today": "2026-09-05",
+            "dates": [
+                {
+                    "start": "2026-01-04",
+                    "due": "2026-03-22"
+                }
+            ],
+            "expect": {
+                "start": "2026-01-01",
+                "end": "2026-03-25",
+                "days": 84,
+                "unit": "day",
+                "columns": 84
+            }
+        },
+        {
+            "name": "85 days goes weekly, columns rounded up",
+            "today": "2026-09-05",
+            "dates": [
+                {
+                    "start": "2026-01-04",
+                    "due": "2026-03-23"
+                }
+            ],
+            "expect": {
+                "start": "2026-01-01",
+                "end": "2026-03-26",
+                "days": 85,
+                "unit": "week",
+                "columns": 13
+            }
+        },
+        {
+            "name": "past MAX_DAYS the end is cut",
+            "today": "2026-09-05",
+            "dates": [
+                {
+                    "start": "2020-01-01",
+                    "due": "2030-06-30"
+                }
+            ],
+            "expect": {
+                "start": "2019-12-29",
+                "end": "2023-01-02",
+                "days": 1101,
+                "unit": "week",
+                "columns": 158
+            }
+        },
+        {
+            "name": "a leap year and a year boundary",
+            "today": "2024-02-28",
+            "dates": [
+                {
+                    "start": "2023-12-30",
+                    "due": "2024-03-01"
+                }
+            ],
+            "expect": {
+                "start": "2023-12-27",
+                "end": "2024-03-04",
+                "days": 69,
+                "unit": "day",
+                "columns": 69
+            }
+        },
+        {
+            "name": "a datetime string reads its day",
+            "today": "2026-09-05",
+            "dates": [
+                {
+                    "start": "2026-09-01 10:00:00",
+                    "due": "2026-09-02T23:59:00Z"
+                }
+            ],
+            "expect": {
+                "start": "2026-08-29",
+                "end": "2026-09-05",
+                "days": 8,
+                "unit": "day",
+                "columns": 8
+            }
+        },
+        {
+            "name": "an overflowing date rolls forward as Carbon does",
+            "today": "2026-09-05",
+            "dates": [
+                {
+                    "start": null,
+                    "due": "2026-02-31"
+                }
+            ],
+            "expect": {
+                "start": "2026-02-28",
+                "end": "2026-03-06",
+                "days": 7,
+                "unit": "day",
+                "columns": 7
+            }
+        }
+    ]
+}

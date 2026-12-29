@@ -1,0 +1,13 @@
+{
+  "name": "c2-no-change-before-blur",
+  "chrome": "description",
+  "seed": "a",
+  "steps": [
+    {
+      "select": "end"
+    },
+    {
+      "type": "b"
+    }
+  ]
+}

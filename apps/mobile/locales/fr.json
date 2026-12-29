@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSCalendarsFullAccessUsageDescription": "PiJu affiche les événements de votre calendrier à côté de vos tâches. Ils restent sur ce téléphone : PiJu ne les transmet et ne les modifie jamais.",
+    "NSCalendarsUsageDescription": "PiJu affiche les événements de votre calendrier à côté de vos tâches. Ils restent sur ce téléphone : PiJu ne les transmet et ne les modifie jamais.",
+    "NSCameraUsageDescription": "PiJu utilise l’appareil photo pour lire le code d’association dans votre navigateur et photographier une page pour la planification avec l’IA.",
+    "NSPhotoLibraryUsageDescription": "PiJu demande une photo ou une vidéo uniquement lorsque vous en joignez une à une tâche."
+  }
+}

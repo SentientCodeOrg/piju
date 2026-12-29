@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSCalendarsFullAccessUsageDescription": "PiJu 在任务旁边显示日历事件。它们保留在这部手机上：PiJu 从不发送或更改它们。",
+    "NSCalendarsUsageDescription": "PiJu 在任务旁边显示日历事件。它们保留在这部手机上：PiJu 从不发送或更改它们。",
+    "NSCameraUsageDescription": "PiJu使用相机读取浏览器中的配对码并拍摄页面以进行AI规划。",
+    "NSPhotoLibraryUsageDescription": "当您将照片或视频附加到任务时，PiJu 仅要求提供照片或视频。"
+  }
+}

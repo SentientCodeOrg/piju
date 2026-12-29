@@ -1,0 +1,25 @@
+<?php
+
+return array (
+  'forgot_title' => 'Mot de passe oublié',
+  'forgot_lead' => 'Donnez-nous l\'adresse avec laquelle vous vous connectez et nous vous enverrons un lien.',
+  'forgot_action' => 'Envoyer le lien',
+  'forgot_link' => 'Mot de passe oublié ?',
+  'back_to_sign_in' => 'Retour pour vous connecter',
+  'sent' => 'Si cette adresse a un compte ici, un lien est en route. C\'est bon pour une heure.',
+  'reset_title' => 'Un nouveau mot de passe',
+  'reset_lead' => 'Choisissez un nouveau mot de passe pour ce compte.',
+  'reset_action' => 'Définir le mot de passe',
+  'new_password' => 'Nouveau mot de passe',
+  'confirm_password' => 'Confirmez le mot de passe',
+  'reset_failed' => 'Ce lien n\'est plus valide. Demandez-en un nouveau.',
+  'reset_done' => 'Votre mot de passe est défini. Connectez-vous avec.',
+  'mail_subject' => 'Réinitialisez votre mot de passe :app',
+  'mail_greeting' => 'Bonjour',
+  'mail_intro' => 'Quelqu\'un a demandé de réinitialiser le mot de passe de ce compte.',
+  'mail_intro_support' => 'Une personne qui gère :app a demandé ce lien en votre nom, probablement parce que vous lui avez demandé de l\'aide pour accéder à votre compte.',
+  'mail_action' => 'Choisissez un nouveau mot de passe',
+  'mail_expires' => 'Le lien cesse de fonctionner dans les minutes :minutes.',
+  'mail_ignore' => 'Si ce n\'était pas toi, rien n\'est arrivé et rien ne se produira. Vous pouvez ignorer cela.',
+  'mail_ignore_support' => 'Si aucune demande d\'assistance de votre part n\'explique cela, n\'ouvrez pas le lien – dites-le-nous plutôt, car personne ne devrait vous en envoyer.',
+);

@@ -1,0 +1,104 @@
+/* ==========================================================================
+   The one thing react-native-web cannot draw for itself: a keyboard focus ring.
+   ==========================================================================
+
+   Every control `@piju/ui` renders carries `data-piju-pressable` — see
+   `packages/ui/primitives.tsx`'s `Pressable` for why the hook is an attribute
+   this product writes rather than one of react-native-web's own class names,
+   which are content hashes.
+
+   ⚠️ THIS IS A STYLESHEET AND NOT A STYLE PROP BECAUSE `:focus-visible` IS NOT
+   A STATE THE PLATFORM HAS. `PressableState` gives `hovered`, `pressed` and
+   `focused`, and `focused` is plain focus: a ring drawn from it appears round
+   every button the moment a mouse clicks it, which is the whole reason Blade
+   spells its own 197 rules `:focus-visible` and not `:focus`. React Native has
+   no equivalent concept to port, so this follows the split the coarse-pointer
+   rules already settled on in `app.css` — the portable layer owns the base,
+   the stylesheet owns the conditional the platform cannot express.
+
+   ⚠️ AND WITHOUT IT THE RING IS THE BROWSER'S. Measured on `/trash` before this
+   file existed: a Tab onto the row's delete button computed
+   `outline-style: dotted` — the same dotted rectangle round a rounded box that
+   `resources/js/ui/focusRing.ts` was written to get rid of on the text fields,
+   left standing on all 422 of this product's React buttons and links.
+
+   ⚠️ `2px solid var(--accent)`, WHICH IS WHAT BLADE SAYS. Counted, after a
+   review found the figures here were invented: 178 rule blocks in
+   `resources/css/` name `:focus-visible`, 101 of them declare an `outline`,
+   and 83 of those say exactly `2px solid var(--accent)`. The rest are a
+   handful of deliberate exceptions — `--accent-deep` ×4, `--brick` ×3, and one
+   each of `--forest`, `--rail-accent`, `--identity-ink` and `--surface` — plus
+   five `outline: none`. The colour is not a guess.
+
+   ⚠️ AND THE OFFSET IS NEGATIVE, WHICH BLADE'S MAJORITY IS NOT. Blade sets the
+   offset per control — mostly 1px or 2px outward, inset only for the sixteen
+   controls that sit flush inside a row — and it can, because each rule names
+   one control. This rule names all 422 at once and cannot see any of their
+   boxes, so it has to pick the value that is never WRONG rather than the one
+   that is usually prettiest. An outward ring is clipped wherever a rounded
+   `overflow: hidden` container holds rows flush to its edge, which is about
+   fifteen places in this product — the settings and space-settings selects,
+   the view-tabs strip, the people and reminders lists, the notes and files
+   grids, the search results, the activity list, the task cards, the attachment
+   list. Measured before this file changed: tabbing a settings dropdown drew a
+   ring fragment on the middle rows and nothing on the first and last. An
+   INWARD ring is drawn inside the control's own border box, so no ancestor can
+   ever cut it; checked in a browser against the smallest control in the
+   product, a 30×30 icon button, where it sits clear of the glyph.
+
+   A control that genuinely wants the outward ring says so in its own portable
+   style — an inline `outlineOffset` beats this file without a fight.
+
+   ⚠️ NAMED BY THE ONE LAYOUT THE APPLICATION HAS. `vite.config.js` globs every
+   top-level `resources/css/*.css` as its own entry and `EveryViteEntryExistsTest`
+   wants each one named by a view; `layouts/admin.blade.php` is the only layout
+   anything rendering `@piju/ui` extends — the app pages, `/system` and the auth
+   screens alike — and it is where this is named, beside `tokens.css`, whose
+   `--accent` the rule below reads. The other three layouts (`public/layout`,
+   `public/board/layout`, `errors/layout`) mount no React and name nothing here.
+   It has to be a universal sheet and not a page stylesheet: the settings dialog
+   is portalled to `document.body`, outside `.tasks-shell` and outside any page's
+   own container.
+
+   ⚠️ NO `!important`. A control that wants a different ring — an inset one, a
+   `--brick` one on a destructive drop target — sets `outlineStyle`/
+   `outlineColor` in its own portable style, and an inline style beats this
+   file without a fight. `resources/js/ui/system/Field.tsx` and
+   `resources/js/ui/FieldInput.tsx` already do exactly that, which is why the
+   rule below names no text field: they draw their own ring and turn the
+   platform's off.
+*/
+
+[data-piju-pressable]:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+/* ⚠️ AND THE SWITCH, WHICH IS NOT A `Pressable` AND HAS NO `dataSet` TO WEAR.
+   `@piju/ui`'s `Switch` draws a track and a thumb over a real `<input
+   type="checkbox" role="switch">` — react-native-web's own markup — and that
+   input is what takes the focus, so without this a Tab onto any switch in the
+   product drew the browser's ring and nothing else.
+
+   `role="switch"` is safe as the whole selector: no Blade view and no vanilla
+   module writes that role, so it names react-native-web's switch and only it.
+
+   ⚠️ AND THIS ONE IS OUTWARD, UNLIKE THE RULE ABOVE. `app.css:10682`'s
+   `.tasks-switch:focus-visible` says `outline-offset: 2px` and this matches
+   it — but the reason is the control's size, not its structure: an earlier
+   version of this comment claimed the track is drawn outside the input's own
+   box, which is false. react-native-web gives the `<input>`
+   `absoluteFillObject` plus `height`/`width: 100%`, so it covers the root View
+   exactly and both the 70%-height track and the thumb are drawn INSIDE it. A
+   switch is roughly 34×20; an inward ring on a box that small would be drawn
+   over the track it is meant to mark, which is the one case where the
+   clipping risk above is the lesser problem. */
+[role='switch']:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* Inline editors use their containing surface, without RNW's dotted outline. */
+[data-piju-text-input]:focus {
+    outline: none;
+}

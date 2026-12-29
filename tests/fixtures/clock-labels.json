@@ -1,0 +1,38 @@
+{
+  "generated_by": "dev-docs/2026-09-25-week-start-and-time-format.md D6/D9/D11. `resolutions` is what App\\Services\\RegionPreference::resolveClock() answers for a `format`/`locale` pair; `labels` is what App\\Support\\Formatter::clock() (its private formatClock()) answers for an `hhmm`/`clock` pair; `hours` is App\\Support\\Formatter::hour(). packages/core's `when/format.ts` resolveClock()/clockLabel()/hourLabel() mirror all three exactly. P3 adds the PHP test reading this file; do not edit a case by hand without re-checking it against both implementations.",
+  "read_by": [
+    "packages/core/when/__tests__/format.test.ts"
+  ],
+  "resolutions": [
+    { "format": "auto", "locale": "en", "clock": "12h" },
+    { "format": "auto", "locale": "en-US", "clock": "12h" },
+    { "format": "auto", "locale": "en-GB", "clock": "12h" },
+    { "format": "auto", "locale": "it", "clock": "24h" },
+    { "format": "auto", "locale": "es", "clock": "24h" },
+    { "format": "24h", "locale": "en", "clock": "24h" },
+    { "format": "12h", "locale": "it", "clock": "12h" }
+  ],
+  "labels": [
+    { "hhmm": "13:05", "clock": "12h", "label": "1:05 PM" },
+    { "hhmm": "00:00", "clock": "12h", "label": "12:00 AM" },
+    { "hhmm": "12:00", "clock": "12h", "label": "12:00 PM" },
+    { "hhmm": "09:05", "clock": "12h", "label": "9:05 AM" },
+    { "hhmm": "23:59", "clock": "12h", "label": "11:59 PM" },
+    { "hhmm": "09:00", "clock": "24h", "label": "09:00" },
+    { "hhmm": "9:05", "clock": "24h", "label": "09:05" },
+    { "hhmm": "12:30", "clock": "12h", "label": "12:30 PM" },
+    { "hhmm": "00:30", "clock": "12h", "label": "12:30 AM" },
+    { "hhmm": "14:05:00", "clock": "24h", "label": "14:05" },
+    { "hhmm": null, "clock": "12h", "label": "" },
+    { "hhmm": "", "clock": "12h", "label": "" },
+    { "hhmm": "half past nine", "clock": "12h", "label": "half past nine" }
+  ],
+  "hours": [
+    { "h": 9, "clock": "24h", "label": "09:00" },
+    { "h": 9, "clock": "12h", "label": "9 AM" },
+    { "h": 0, "clock": "12h", "label": "12 AM" },
+    { "h": 12, "clock": "12h", "label": "12 PM" },
+    { "h": 23, "clock": "12h", "label": "11 PM" },
+    { "h": 0, "clock": "24h", "label": "00:00" }
+  ]
+}

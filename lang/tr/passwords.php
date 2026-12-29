@@ -1,0 +1,25 @@
+<?php
+
+return array (
+  'forgot_title' => 'Şifremi unuttum',
+  'forgot_lead' => 'Bize oturum açtığınız adresi verin, biz de bir bağlantı gönderelim.',
+  'forgot_action' => 'Bağlantıyı gönder',
+  'forgot_link' => 'Şifrenizi mi unuttunuz?',
+  'back_to_sign_in' => 'Oturum açmaya geri dön',
+  'sent' => 'Eğer o adresin burada bir hesabı varsa link yolda. Bir saat kadar iyidir.',
+  'reset_title' => 'Yeni bir şifre',
+  'reset_lead' => 'Bu hesap için yeni bir şifre seçin.',
+  'reset_action' => 'Şifreyi ayarlayın',
+  'new_password' => 'Yeni şifre',
+  'confirm_password' => 'Şifreyi onaylayın',
+  'reset_failed' => 'Bu bağlantı artık geçerli değil. Yenisini isteyin.',
+  'reset_done' => 'Şifreniz belirlendi. Onunla oturum açın.',
+  'mail_subject' => ':app şifrenizi sıfırlayın',
+  'mail_greeting' => 'Merhaba',
+  'mail_intro' => 'Birisi bu hesabın şifresini sıfırlamak istedi.',
+  'mail_intro_support' => ':app\'yi çalıştıran biri bu bağlantıyı sizin adınıza istedi; büyük olasılıkla, hesabınıza geri dönmek için ondan yardım istediğiniz için.',
+  'mail_action' => 'Yeni bir şifre seçin',
+  'mail_expires' => 'Bağlantı :minutes dakika içinde çalışmayı durdurur.',
+  'mail_ignore' => 'Sen olmasaydın hiçbir şey olmadı ve olmayacak. Bunu görmezden gelebilirsiniz.',
+  'mail_ignore_support' => 'Hiçbir destek talebiniz bunu açıklamıyorsa, bağlantıyı açmayın - bunun yerine bize bildirin, çünkü hiç kimse size bir tane göndermemelidir.',
+);

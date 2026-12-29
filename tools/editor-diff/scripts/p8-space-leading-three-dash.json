@@ -1,0 +1,22 @@
+{
+  "chrome": "description",
+  "seed": "first",
+  "steps": [
+    {
+      "select": "end"
+    },
+    {
+      "key": "Enter"
+    },
+    {
+      "type": "   - not a list"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "blur": true
+    }
+  ],
+  "name": "p8-space-leading-three-dash"
+}

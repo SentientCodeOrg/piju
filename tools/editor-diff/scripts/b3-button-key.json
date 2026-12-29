@@ -1,0 +1,22 @@
+{
+  "name": "b3-button-key",
+  "chrome": "description",
+  "seed": "a",
+  "steps": [
+    {
+      "select": "end"
+    },
+    {
+      "key": "ControlOrMeta+Shift+9"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "type": "b"
+    },
+    {
+      "blur": true
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+"NSCalendarsFullAccessUsageDescription" = "A PiJu a feladatok mellett a kiválasztott naptárak eseményeit is megjeleníti. Ezen a Mac-en maradnak: a PiJu soha nem tárolja és nem tölti fel őket.";
+"NSCalendarsUsageDescription" = "A PiJu a feladatok mellett a kiválasztott naptárak eseményeit is megjeleníti. Ezen a Mac-en maradnak: a PiJu soha nem tárolja és nem tölti fel őket.";
+"NSRemindersFullAccessUsageDescription" = "A PiJu beolvassa az emlékeztetőket a kiválasztott listából, hogy feladatként importálja azokat. Soha nem jelöli befejezettnek az emlékeztetőket, és nem módosítja az Emlékeztetők alkalmazást.";
+"NSRemindersUsageDescription" = "A PiJu beolvassa az emlékeztetőket a kiválasztott listából, hogy feladatként importálja azokat. Soha nem jelöli befejezettnek az emlékeztetőket, és nem módosítja az Emlékeztetők alkalmazást.";

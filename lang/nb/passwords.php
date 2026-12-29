@@ -1,0 +1,25 @@
+<?php
+
+return array (
+  'forgot_title' => 'Glemt passord',
+  'forgot_lead' => 'Gi oss adressen du logger på med, så sender vi en lenke.',
+  'forgot_action' => 'Send lenken',
+  'forgot_link' => 'Glemt passordet ditt?',
+  'back_to_sign_in' => 'Tilbake for å logge på',
+  'sent' => 'Hvis den adressen har en konto her, er en lenke på vei. Det er godt for en time.',
+  'reset_title' => 'Et nytt passord',
+  'reset_lead' => 'Velg et nytt passord for denne kontoen.',
+  'reset_action' => 'Angi passordet',
+  'new_password' => 'Nytt passord',
+  'confirm_password' => 'Bekreft passordet',
+  'reset_failed' => 'Den lenken er ikke lenger gyldig. Be om en ny.',
+  'reset_done' => 'Passordet ditt er angitt. Logg på med den.',
+  'mail_subject' => 'Tilbakestill ditt :app-passord',
+  'mail_greeting' => 'Hei',
+  'mail_intro' => 'Noen ba om å tilbakestille passordet for denne kontoen.',
+  'mail_intro_support' => 'Noen som driver :app ba om denne koblingen på dine vegne, mest sannsynlig fordi du ba dem om hjelp til å komme inn på kontoen din igjen.',
+  'mail_action' => 'Velg et nytt passord',
+  'mail_expires' => 'Linken slutter å fungere om :minutes minutter.',
+  'mail_ignore' => 'Hvis det ikke var deg, har ingenting skjedd og ingenting vil skje. Du kan ignorere dette.',
+  'mail_ignore_support' => 'Hvis ingen støtteforespørsel fra deg forklarer dette, ikke åpne lenken - fortell oss i stedet, for ingen skal sende deg en.',
+);

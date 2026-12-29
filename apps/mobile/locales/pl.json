@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSCalendarsFullAccessUsageDescription": "PiJu pokazuje wydarzenia z kalendarza obok Twoich zadań. Pozostają na tym telefonie: PiJu nigdy ich nie wysyła ani nie zmienia.",
+    "NSCalendarsUsageDescription": "PiJu pokazuje wydarzenia z kalendarza obok Twoich zadań. Pozostają na tym telefonie: PiJu nigdy ich nie wysyła ani nie zmienia.",
+    "NSCameraUsageDescription": "PiJu używa aparatu do odczytania kodu parowania w przeglądarce i sfotografowania strony do planowania z AI.",
+    "NSPhotoLibraryUsageDescription": "PiJu prosi o zdjęcie lub film tylko wtedy, gdy dołączasz je do zadania."
+  }
+}

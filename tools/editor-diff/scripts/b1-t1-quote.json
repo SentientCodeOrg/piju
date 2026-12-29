@@ -1,0 +1,21 @@
+{
+  "name": "b1-t1-quote",
+  "chrome": "description",
+  "seed": "alpha\n\nbeta",
+  "steps": [
+    {
+      "select": {
+        "text": "beta"
+      }
+    },
+    {
+      "click": "[data-rich-do=\"quote\"]"
+    },
+    {
+      "type": "X"
+    },
+    {
+      "blur": true
+    }
+  ]
+}

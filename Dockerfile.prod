@@ -1,0 +1,172 @@
+# PiJu — production runtime image.
+#
+# Provides PHP + Apache, Postgres client libraries, Node (for the Vite build the
+# deploy hook runs), Composer and Supervisor. The application code is NOT copied
+# in: it is bind-mounted from the host, deployed by a bare git repo and its
+# post-receive hook, exactly as the Sentient OS instances are.
+#
+# Rebuild only when this file, the PHP ini, or the extension list changes:
+#   docker compose -f docker-compose.prod.yml up -d --build app
+
+FROM php:8.5-apache
+
+# ---------------------------------------------------------------------------
+# System libraries.
+#
+# ⚠️ libpq-dev is what makes pdo_pgsql compilable. Without it the extension
+# build fails with "Cannot find libpq-fe.h", and the image is otherwise fine —
+# so the failure lands at `docker compose build`, not at runtime.
+# ---------------------------------------------------------------------------
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libpq-dev \
+    libpng-dev \
+    libjpeg-dev \
+    libfreetype6-dev \
+    libzip-dev \
+    libicu-dev \
+    libonig-dev \
+    libxml2-dev \
+    unzip \
+    git \
+    curl \
+    supervisor \
+    && rm -rf /var/lib/apt/lists/*
+
+# ---------------------------------------------------------------------------
+# PHP extensions.
+#
+# ⚠️ pdo_pgsql AND pgsql. Laravel's driver needs the first; `pg_escape_*` and
+# anything reaching for the procedural API needs the second, and a missing one
+# of them surfaces as a "could not find driver" on the first query rather than
+# at boot.
+#
+# ⚠️ pdo, mbstring, xml AND OPCACHE ARE NOT IN THIS LIST BECAUSE php:8.5-apache
+# ALREADY HAS THEM. Asking docker-php-ext-install for an extension that is
+# already built in fails with `cp: cannot stat 'modules/*'` — it configures and
+# compiles happily and then has no shared object to install, so the error names
+# a missing file rather than the redundant request that caused it, and the
+# build log buries it under a minute of compiler output.
+#
+# The list this image ships with, measured rather than assumed
+# (`docker run --rm php:8.5-apache php -m`): Core ctype curl date dom fileinfo
+# filter hash iconv json lexbor libxml mbstring mysqlnd openssl pcre PDO
+# pdo_sqlite Phar posix random readline Reflection session SimpleXML sodium SPL
+# sqlite3 standard tokenizer uri xml xmlreader xmlwriter Zend OPcache zlib.
+#
+# The verification below is what proves the ones we depend on are present
+# rather than merely omitted from this list.
+# ---------------------------------------------------------------------------
+RUN docker-php-ext-configure gd --with-freetype --with-jpeg \
+    && docker-php-ext-install -j"$(nproc)" \
+    pdo_pgsql \
+    pgsql \
+    gd \
+    zip \
+    intl \
+    exif \
+    pcntl \
+    sockets \
+    bcmath
+
+# Every extension the application needs, asserted at build time. A missing one
+# is otherwise a 500 on the first request that touches it, in production, with
+# the image already deployed.
+RUN php -r 'foreach (["pdo","pdo_pgsql","pgsql","gd","zip","intl","mbstring","xml","Zend OPcache","exif","pcntl","sockets","bcmath"] as $e) { if (!extension_loaded($e)) { fwrite(STDERR, "MISSING EXTENSION: $e\n"); exit(1); } } echo "all extensions present\n";'
+
+COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+
+# ---------------------------------------------------------------------------
+# Node, for the asset build.
+#
+# ⚠️ public/build IS NOT IN THE REPOSITORY, so unlike Sentient OS — whose Tasks
+# bundle is committed precisely because its deploy runs no npm — this deploy
+# MUST build. The hook runs `npm ci && npm run build` inside this container, so
+# node has to be here rather than on the host.
+#
+# Copied from the official image rather than installed from NodeSource: one
+# layer, no apt repository to trust, and the binary is dynamically linked
+# against a glibc older than this base's, which is the direction that works.
+# ---------------------------------------------------------------------------
+COPY --from=node:26-bookworm-slim /usr/local/bin/node /usr/local/bin/node
+COPY --from=node:26-bookworm-slim /usr/local/lib/node_modules /usr/local/lib/node_modules
+RUN ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
+    && ln -s /usr/local/lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx \
+    && node --version && npm --version
+
+# ---------------------------------------------------------------------------
+# LibreOffice, headless, for the attachment preview.
+#
+# ⚠️ OPTIONAL BY DESIGN AND INSTALLED ANYWAY. AttachmentDocumentConverter
+# degrades to "no preview" when `soffice` is absent, so its absence is silent —
+# which is the reason to install it deliberately rather than notice later.
+#
+# ⚠️ --no-install-recommends is load-bearing: the recommends pull a JRE and the
+# desktop integration, roughly 1.2G that is never executed.
+#
+# ⚠️ THE FONTS ARE NOT OPTIONAL. Without metric-compatible families a document
+# set in Arial, Times New Roman or Calibri is re-laid-out and the page count
+# changes, which reads as a broken conversion rather than a missing font.
+# ---------------------------------------------------------------------------
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libreoffice-writer \
+    libreoffice-calc \
+    fonts-liberation \
+    fonts-crosextra-carlito \
+    fonts-dejavu-core \
+    && rm -rf /var/lib/apt/lists/*
+
+# ---------------------------------------------------------------------------
+# phpredis — the cache and the queue.
+#
+# ⚠️ DELIBERATELY DOWN HERE, BELOW LIBREOFFICE, AND NOT IN THE EXTENSION BLOCK
+# ABOVE WHERE IT BELONGS. Docker invalidates every layer below the one it
+# rebuilds, and the LibreOffice apt install above is ~1.2G fetched over this
+# host's two cores. Adding redis to the `docker-php-ext-install` list — or to
+# the assertion beside it — would rebuild LibreOffice on every future change to
+# either. The extension does not care where it is installed; the build clock
+# does. Its own assertion follows, so it is verified exactly like the others.
+#
+# ⚠️ PIE, NOT docker-php-ext-install: phpredis is not bundled with PHP. NOT
+# pecl either: PECL is deprecated in favour of PIE, and pecl.php.net returned
+# HTTP 500 through the 2026-10-21 PHP security release, so every pecl build
+# failed exactly when a rebuild was urgent. PIE fetches the source from
+# GitHub, asks no questions, enables the extension itself, and is mounted only
+# for this step, so it never ships in the image.
+#
+# ⚠️ PINNED for the same reason everything else in this file is: the doc that
+# accompanies this change (dev-docs/2026-09-07-pijuapp-database-capacity.md §5)
+# names a version it verified, and an unpinned build makes that claim false the
+# next time the image is rebuilt.
+#
+# Measured on php:8.5-apache, 2026-09-07: redis 6.3.0, builds and loads clean.
+RUN --mount=type=bind,from=ghcr.io/php/pie:1-bin,source=/pie,target=/usr/local/bin/pie \
+    pie install --no-cache phpredis/phpredis:6.3.0 \
+    && php -r 'if (!extension_loaded("redis")) { fwrite(STDERR, "MISSING EXTENSION: redis\n"); exit(1); } echo "redis ", phpversion("redis"), " present\n";'
+
+RUN a2enmod rewrite headers
+
+RUN mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
+COPY docker/php-prod.ini "$PHP_INI_DIR/conf.d/99-production.ini"
+
+# Apache serves public/, and nothing above it.
+RUN printf '%s\n' \
+    '<VirtualHost *:80>' \
+    '    DocumentRoot /var/www/html/public' \
+    '    <Directory /var/www/html/public>' \
+    '        Options -Indexes +FollowSymLinks' \
+    '        AllowOverride All' \
+    '        Require all granted' \
+    '    </Directory>' \
+    '    ErrorLog ${APACHE_LOG_DIR}/error.log' \
+    '    CustomLog ${APACHE_LOG_DIR}/access.log combined' \
+    '</VirtualHost>' \
+    > /etc/apache2/sites-available/000-default.conf
+
+COPY docker/supervisord.conf /etc/supervisor/conf.d/piju.conf
+COPY docker/entrypoint-prod.sh /usr/local/bin/entrypoint-prod.sh
+RUN chmod +x /usr/local/bin/entrypoint-prod.sh
+
+WORKDIR /var/www/html
+
+ENTRYPOINT ["/usr/local/bin/entrypoint-prod.sh"]
+CMD ["apache2-foreground"]

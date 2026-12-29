@@ -1,0 +1,539 @@
+{
+    "captured_from": "piju:tests/Feature/CaptureWireFixturesTest.php",
+    "status": 200,
+    "headers": {
+        "X-Tenant-Id": "1"
+    },
+    "body": {
+        "cursor": "eyJ2IjoxLCJ0IjoxLCJzIjpbMSwyLDNdLCJtIjp7InNwYWNlIjpbIjIwMjYtMTAtMTlUMDg6MDk6MzgrMDA6MDAiLFsxLDIsM11dLCJzZWN0aW9uIjpbIjIwMjYtMTAtMTlUMDg6MDk6MzgrMDA6MDAiLFsxLDIsM11dLCJ0YXNrIjpbIjIwMjYtMTAtMTlUMDg6MDk6MzkrMDA6MDAiLFsxLDZdXSwibm90ZSI6WyIyMDI2LTEwLTE5VDA4OjA5OjM5KzAwOjAwIixbMV1dLCJjb21tZW50IjpbIjIwMjYtMTAtMTlUMDg6MDk6MzkrMDA6MDAiLFsxLDJdXSwidGltZV9lbnRyeSI6WyIyMDI2LTEwLTE5VDA4OjA5OjM5KzAwOjAwIixbMSwyXV0sImhhYml0cyI6WyJlOGU4ZTU5ODRlNGYiLFtdXX0sImkiOiIyMDI2LTEwLTE5VDA4OjA5OjM5KzAwOjAwIn0",
+        "reset": true,
+        "more": false,
+        "spaces": [
+            {
+                "id": 1,
+                "name": "Gala",
+                "color": null,
+                "icon": "fas fa-table-columns",
+                "icon_emoji": null,
+                "icon_url": null,
+                "visibility": "private",
+                "archived_at": null,
+                "updated_at": "2026-10-19T08:09:38+00:00"
+            },
+            {
+                "id": 2,
+                "name": "Board 2",
+                "color": null,
+                "icon": "fas fa-table-columns",
+                "icon_emoji": null,
+                "icon_url": null,
+                "visibility": "private",
+                "archived_at": null,
+                "updated_at": "2026-10-19T08:09:38+00:00"
+            },
+            {
+                "id": 3,
+                "name": "Personal",
+                "color": null,
+                "icon": "fas fa-user",
+                "icon_emoji": null,
+                "icon_url": null,
+                "visibility": "private",
+                "archived_at": null,
+                "updated_at": "2026-10-19T08:09:38+00:00"
+            }
+        ],
+        "sections": [
+            {
+                "id": 1,
+                "space_id": 1,
+                "name": "To do",
+                "rank": "i",
+                "is_done_section": false,
+                "wip_limit": null,
+                "color": null,
+                "description": null,
+                "updated_at": "2026-10-19T08:09:38+00:00"
+            },
+            {
+                "id": 2,
+                "space_id": 1,
+                "name": "Done",
+                "rank": "j",
+                "is_done_section": false,
+                "wip_limit": null,
+                "color": null,
+                "description": null,
+                "updated_at": "2026-10-19T08:09:38+00:00"
+            },
+            {
+                "id": 3,
+                "space_id": 3,
+                "name": "Later",
+                "rank": "i",
+                "is_done_section": false,
+                "wip_limit": null,
+                "color": null,
+                "description": null,
+                "updated_at": "2026-10-19T08:09:38+00:00"
+            }
+        ],
+        "tasks": [
+            {
+                "id": 2,
+                "space_id": 1,
+                "parent_task_id": null,
+                "title": "Second",
+                "description": null,
+                "client_token": null,
+                "type": "task",
+                "assigned_to": null,
+                "start_date": null,
+                "due_date": null,
+                "due_time": null,
+                "duration_minutes": null,
+                "priority": "medium",
+                "completed_at": null,
+                "updated_at": "2026-10-19T08:09:38+00:00",
+                "recurrence": null,
+                "approval_status": null,
+                "created_at": 1792397378
+            },
+            {
+                "id": 3,
+                "space_id": 1,
+                "parent_task_id": null,
+                "title": "Added after the cursor",
+                "description": null,
+                "client_token": null,
+                "type": "task",
+                "assigned_to": null,
+                "start_date": null,
+                "due_date": null,
+                "due_time": null,
+                "duration_minutes": null,
+                "priority": "medium",
+                "completed_at": null,
+                "updated_at": "2026-10-19T08:09:38+00:00",
+                "recurrence": null,
+                "approval_status": null,
+                "created_at": 1792397378
+            },
+            {
+                "id": 4,
+                "space_id": 1,
+                "parent_task_id": null,
+                "title": "From the phone",
+                "description": null,
+                "client_token": "tok-fixture-1",
+                "type": "task",
+                "assigned_to": null,
+                "start_date": null,
+                "due_date": null,
+                "due_time": null,
+                "duration_minutes": null,
+                "priority": "medium",
+                "completed_at": "2026-10-19T08:09:38+00:00",
+                "updated_at": "2026-10-19T08:09:38+00:00",
+                "recurrence": null,
+                "approval_status": null,
+                "created_at": 1792397378
+            },
+            {
+                "id": 5,
+                "space_id": 1,
+                "parent_task_id": null,
+                "title": "Copy of Seed",
+                "description": null,
+                "client_token": null,
+                "type": "task",
+                "assigned_to": null,
+                "start_date": null,
+                "due_date": null,
+                "due_time": null,
+                "duration_minutes": null,
+                "priority": "medium",
+                "completed_at": null,
+                "updated_at": "2026-10-19T08:09:38+00:00",
+                "recurrence": null,
+                "approval_status": null,
+                "created_at": 1792397378
+            },
+            {
+                "id": 1,
+                "space_id": 1,
+                "parent_task_id": null,
+                "title": "Seed",
+                "description": null,
+                "client_token": null,
+                "type": "task",
+                "assigned_to": 3,
+                "start_date": null,
+                "due_date": null,
+                "due_time": null,
+                "duration_minutes": null,
+                "priority": "medium",
+                "completed_at": "2026-10-19T08:09:38+00:00",
+                "updated_at": "2026-10-19T08:09:39+00:00",
+                "recurrence": {
+                    "frequency": "weekly",
+                    "interval": 1,
+                    "weekdays": "1,4",
+                    "mode": "after_completion",
+                    "ends_on": null,
+                    "max_occurrences": null
+                },
+                "approval_status": null,
+                "created_at": 1792397378
+            },
+            {
+                "id": 6,
+                "space_id": 1,
+                "parent_task_id": null,
+                "title": "Sign off",
+                "description": null,
+                "client_token": null,
+                "type": "approval",
+                "assigned_to": null,
+                "start_date": null,
+                "due_date": null,
+                "due_time": null,
+                "duration_minutes": null,
+                "priority": "medium",
+                "completed_at": "2026-10-19T08:09:39+00:00",
+                "updated_at": "2026-10-19T08:09:39+00:00",
+                "recurrence": null,
+                "approval_status": "approved",
+                "created_at": 1792397379
+            }
+        ],
+        "links": [
+            {
+                "task_id": 2,
+                "space_id": 1,
+                "section_id": null,
+                "rank": "j",
+                "is_home": true,
+                "is_listed": true
+            },
+            {
+                "task_id": 3,
+                "space_id": 1,
+                "section_id": null,
+                "rank": "k",
+                "is_home": true,
+                "is_listed": true
+            },
+            {
+                "task_id": 4,
+                "space_id": 1,
+                "section_id": null,
+                "rank": "l",
+                "is_home": true,
+                "is_listed": true
+            },
+            {
+                "task_id": 5,
+                "space_id": 1,
+                "section_id": null,
+                "rank": "m",
+                "is_home": true,
+                "is_listed": true
+            },
+            {
+                "task_id": 6,
+                "space_id": 1,
+                "section_id": null,
+                "rank": "n",
+                "is_home": true,
+                "is_listed": true
+            },
+            {
+                "task_id": 1,
+                "space_id": 1,
+                "section_id": null,
+                "rank": "i",
+                "is_home": true,
+                "is_listed": true
+            },
+            {
+                "task_id": 1,
+                "space_id": 2,
+                "section_id": null,
+                "rank": "i",
+                "is_home": false,
+                "is_listed": true
+            }
+        ],
+        "labels": [
+            {
+                "id": 1,
+                "space_id": 1,
+                "name": "Urgent",
+                "color": "#ff0000"
+            },
+            {
+                "id": 2,
+                "space_id": 3,
+                "name": "Mine",
+                "color": "#00aa00"
+            }
+        ],
+        "pins": [],
+        "personal_space_id": 3,
+        "space_roles": [
+            {
+                "space_id": 1,
+                "role": "owner"
+            },
+            {
+                "space_id": 2,
+                "role": "owner"
+            },
+            {
+                "space_id": 3,
+                "role": "owner"
+            }
+        ],
+        "notes": [
+            {
+                "id": 1,
+                "space_id": 1,
+                "folder_id": 1,
+                "title": "Running order",
+                "body": "Doors at seven.",
+                "rank": "i",
+                "pinned_at": null,
+                "updated_at": "2026-10-19T08:09:38+00:00",
+                "updated_by": 1,
+                "postit_colour": null
+            }
+        ],
+        "note_folders": [
+            {
+                "id": 1,
+                "space_id": 1,
+                "parent_id": null,
+                "name": "Minutes",
+                "rank": "i",
+                "published": false
+            }
+        ],
+        "note_labels": [],
+        "attachments": [
+            {
+                "id": 1,
+                "task_id": 1,
+                "comment_id": 2,
+                "filename": "receipt.pdf",
+                "original_name": "receipt.pdf",
+                "mime_type": "application/pdf",
+                "size_bytes": 12288,
+                "created_at": "2026-10-19T08:09:38+00:00",
+                "viewer_can_delete": true
+            }
+        ],
+        "comments": [
+            {
+                "id": 1,
+                "task_id": 1,
+                "user_id": 1,
+                "body": "Test comment",
+                "created_at": "2026-10-19T08:09:38+00:00",
+                "edited_at": null,
+                "reactions": [
+                    {
+                        "user_id": 1,
+                        "emoji": "\ud83d\udc4d"
+                    },
+                    {
+                        "user_id": 2,
+                        "emoji": "\u2764\ufe0f"
+                    },
+                    {
+                        "user_id": 1,
+                        "emoji": "\ud83d\udc4f"
+                    }
+                ]
+            },
+            {
+                "id": 2,
+                "task_id": 1,
+                "user_id": 1,
+                "body": "The receipt",
+                "created_at": "2026-10-19T08:09:39+00:00",
+                "edited_at": null,
+                "reactions": []
+            }
+        ],
+        "saved_views": [
+            {
+                "id": 1,
+                "space_id": 3,
+                "name": "My week",
+                "view": "calendar",
+                "scope": "all",
+                "state": "due=week",
+                "is_default": false,
+                "shared": false,
+                "mode": "week"
+            }
+        ],
+        "label_links": [],
+        "dependencies": [],
+        "followers": [
+            {
+                "task_id": 1,
+                "user_id": 1
+            },
+            {
+                "task_id": 2,
+                "user_id": 1
+            },
+            {
+                "task_id": 3,
+                "user_id": 1
+            },
+            {
+                "task_id": 4,
+                "user_id": 1
+            },
+            {
+                "task_id": 5,
+                "user_id": 1
+            },
+            {
+                "task_id": 6,
+                "user_id": 1
+            }
+        ],
+        "field_definitions": [],
+        "field_values": [],
+        "time_entries": [
+            {
+                "id": 2,
+                "task_id": 1,
+                "user_id": 1,
+                "minutes": 40,
+                "entry_date": "2026-09-23",
+                "note": null
+            }
+        ],
+        "tombstones": {
+            "space": [],
+            "section": [],
+            "task": [],
+            "note": [],
+            "comment": [],
+            "time_entry": [
+                1
+            ]
+        },
+        "blocks": [],
+        "home_cards": {
+            "stacks": [
+                [
+                    "today_plan",
+                    "-badges"
+                ],
+                [
+                    "blocked",
+                    "assigned",
+                    "approvals",
+                    "mentions"
+                ],
+                [
+                    "notes",
+                    "files"
+                ],
+                [
+                    "space1"
+                ]
+            ],
+            "stock": [
+                [
+                    "today_plan",
+                    "-badges"
+                ],
+                [
+                    "approvals",
+                    "assigned",
+                    "mentions",
+                    "blocked"
+                ],
+                [
+                    "-notes",
+                    "-files"
+                ],
+                [
+                    "space1"
+                ]
+            ]
+        },
+        "focus_preferences": {
+            "focus_minutes": 45,
+            "break_minutes": 10,
+            "log_time": true,
+            "chosen": true,
+            "default_focus_minutes": 25,
+            "default_break_minutes": 5
+        },
+        "day_priorities": [
+            {
+                "day": "2026-10-19",
+                "title": "Send the investor update",
+                "task_id": 1,
+                "tenant_id": 1
+            }
+        ],
+        "week_intentions": [
+            {
+                "monday": "2026-10-19",
+                "position": 1,
+                "title": "Ship the billing page"
+            },
+            {
+                "monday": "2026-10-19",
+                "position": 2,
+                "title": "Hire the second designer"
+            }
+        ],
+        "habits": {
+            "from": "2026-09-07",
+            "enabled": true,
+            "rows": [
+                {
+                    "id": 1,
+                    "title": "Stretch well",
+                    "streak": 2,
+                    "reward": {
+                        "balance": 11
+                    },
+                    "days": ",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,1,1"
+                },
+                {
+                    "id": 2,
+                    "title": "Read",
+                    "streak": 0,
+                    "days": ",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,"
+                }
+            ]
+        },
+        "mine_links": [
+            {
+                "tenant_id": 1,
+                "task_id": 1,
+                "section_id": 3,
+                "rank": "i"
+            }
+        ],
+        "mine_label_task": [
+            {
+                "tenant_id": 1,
+                "task_id": 1,
+                "label_id": 2
+            }
+        ],
+        "space_visits": []
+    }
+}

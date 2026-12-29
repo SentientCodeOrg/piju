@@ -1,0 +1,24 @@
+{
+  "name": "b2-r3-selection-replaced",
+  "chrome": "description",
+  "seed": "**hi*x",
+  "steps": [
+    {
+      "select": {
+        "text": "x"
+      }
+    },
+    {
+      "wait": 60
+    },
+    {
+      "type": "*"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "blur": true
+    }
+  ]
+}

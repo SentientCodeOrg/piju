@@ -1,0 +1,31 @@
+{
+  "name": "p8-t3-mention-button",
+  "chrome": "comment",
+  "seed": "",
+  "steps": [
+    {
+      "focus": true
+    },
+    {
+      "click": "[data-rich-do=\"mention\"]"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "type": "ni"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "key": "Enter"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "blur": true
+    }
+  ]
+}

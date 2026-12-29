@@ -1,0 +1,19 @@
+{
+  "name": "p8-link-soft-break",
+  "chrome": "description",
+  "seed": "[foo\n](/url)bar",
+  "steps": [
+    {
+      "select": "end"
+    },
+    {
+      "type": "x"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "blur": true
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-local-calendars"
+description = "Enables the local_calendars command without any pre-configured scope."
+commands.allow = ["local_calendars"]
+
+[[permission]]
+identifier = "deny-local-calendars"
+description = "Denies the local_calendars command without any pre-configured scope."
+commands.deny = ["local_calendars"]

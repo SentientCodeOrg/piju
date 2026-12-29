@@ -1,0 +1,25 @@
+<?php
+
+return array (
+  'forgot_title' => 'Glemt adgangskode',
+  'forgot_lead' => 'Giv os den adresse, du logger ind med, så sender vi et link.',
+  'forgot_action' => 'Send linket',
+  'forgot_link' => 'Har du glemt din adgangskode?',
+  'back_to_sign_in' => 'Tilbage for at logge ind',
+  'sent' => 'Hvis den adresse har en konto her, er et link på vej. Det er godt i en time.',
+  'reset_title' => 'En ny adgangskode',
+  'reset_lead' => 'Vælg en ny adgangskode til denne konto.',
+  'reset_action' => 'Indstil adgangskoden',
+  'new_password' => 'Ny adgangskode',
+  'confirm_password' => 'Bekræft adgangskoden',
+  'reset_failed' => 'Dette link er ikke længere gyldigt. Spørg efter en ny.',
+  'reset_done' => 'Din adgangskode er indstillet. Log ind med det.',
+  'mail_subject' => 'Nulstil din :app adgangskode',
+  'mail_greeting' => 'Hej',
+  'mail_intro' => 'Nogen bad om at nulstille adgangskoden til denne konto.',
+  'mail_intro_support' => 'En person, der driver :app, bad om dette link på dine vegne, sandsynligvis fordi du bad dem om hjælp til at komme ind på din konto igen.',
+  'mail_action' => 'Vælg en ny adgangskode',
+  'mail_expires' => 'Linket holder op med at virke om :minutes minutter.',
+  'mail_ignore' => 'Hvis det ikke var dig, er der intet sket, og intet vil ske. Du kan ignorere dette.',
+  'mail_ignore_support' => 'Hvis ingen supportanmodning fra dig forklarer dette, skal du ikke åbne linket - fortæl os i stedet, for ingen burde sende dig en.',
+);

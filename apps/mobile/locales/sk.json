@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSCalendarsFullAccessUsageDescription": "PiJu zobrazuje udalosti kalendára popri vašich úlohách. Zostanú na tomto telefóne: PiJu ich nikdy neposiela ani nezmení.",
+    "NSCalendarsUsageDescription": "PiJu zobrazuje udalosti kalendára popri vašich úlohách. Zostanú na tomto telefóne: PiJu ich nikdy neposiela ani nezmení.",
+    "NSCameraUsageDescription": "PiJu používa fotoaparát na čítanie párovacieho kódu vo vašom prehliadači a nasnímanie stránky na plánovanie AI.",
+    "NSPhotoLibraryUsageDescription": "PiJu požaduje fotografiu alebo video iba vtedy, keď ich pripojíte k úlohe."
+  }
+}

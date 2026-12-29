@@ -1,0 +1,73 @@
+/* ========================================================================== */
+/* Habits — personal streaks and an optional play-money stash.                 */
+/* ========================================================================== */
+
+/* Most of the screen is StyleSheet inside HabitsView; web-only polish for
+   the balance tick after a check-in, and the empty-state glyph (Font Awesome
+   sits in a Text node and needs the host colour).
+
+   The edit/create sheet backdrop is StyleSheet `position: absolute` because
+   `@piju/ui` refuses `fixed`. The habits pane is content-height, so absolute
+   inset only covers that pane — pin the backdrop to the viewport here.
+
+   The pause panel and the post-check-in note modal share that same
+   `sheetBackdrop` style, so all three backdrops — and ONLY the backdrops —
+   carry `data-habit-overlay="true"`, which is what this rule matches.
+
+   ⚠️ NEVER MATCH THESE OVERLAYS BY A `data-testid` PREFIX. This rule used to
+   read `[data-testid^="habit-note-modal-"]:not([data-testid*="-content-"])`,
+   and that prefix is worn by the modal's own CONTROLS as well as its
+   backdrop: `habit-note-modal-close`, `-later` and `-save` all start with it
+   and none of them contains `-content-`. Every one of them was therefore
+   pinned `position: fixed; inset: 0`, and the Save button — the last of the
+   three in the DOM — painted its accent fill over the whole viewport, hiding
+   the note field under a full-screen block of colour with the word "Save
+   note" in the middle of it. An id-carrying testID is a prefix somebody will
+   extend; an attribute put there for this rule alone is not. */
+
+.tasks-habits [data-habit-overlay="true"] {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 990 !important;
+}
+
+/* HabitsView's root View is RNW's `z-index: 0`, a stacking context that kept
+   the backdrop's 990 under the rail's 30 — released while an overlay is open. */
+.tasks-habits:has([data-habit-overlay="true"]) > * {
+    z-index: auto !important;
+}
+
+.tasks-habits [data-testid^="habit-balance-"] {
+    transition: color .25s ease, transform .25s ease;
+}
+
+.tasks-habits [data-testid="habits-empty"] i,
+.tasks-habits [data-testid="habits-sheet"] .sheet-icon i,
+.tasks-habits [data-testid="habits-sheet"] i {
+    color: inherit;
+}
+
+.tasks-habits [data-testid="habits-reward-preview"] {
+    animation: tasks-habits-preview-in .35s ease both;
+}
+
+/* Diary flip pivots in place; reduced-motion readers skip the turn entirely
+   (Tier A gets `reduceMotion` from the container — this is the CSS half). */
+.tasks-habits [data-testid^="habit-flip-"] {
+    transform-origin: center center;
+}
+
+.tasks-habits [data-habit-raised="true"] {
+    position: relative;
+    z-index: 20;
+}
+
+.tasks-habits [data-testid="habits-ledger"] {
+    position: relative;
+    z-index: 0;
+}
+
+@keyframes tasks-habits-preview-in {
+    from { opacity: 0; transform: translateY(4px); }
+    to   { opacity: 1; transform: none; }
+}

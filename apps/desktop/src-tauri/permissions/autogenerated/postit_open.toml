@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-postit-open"
+description = "Enables the postit_open command without any pre-configured scope."
+commands.allow = ["postit_open"]
+
+[[permission]]
+identifier = "deny-postit-open"
+description = "Denies the postit_open command without any pre-configured scope."
+commands.deny = ["postit_open"]

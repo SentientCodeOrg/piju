@@ -1,0 +1,25 @@
+<?php
+
+return array (
+  'forgot_title' => 'Parola uitată',
+  'forgot_lead' => 'Dați-ne adresa cu care vă conectați și vă vom trimite un link.',
+  'forgot_action' => 'Trimiteți linkul',
+  'forgot_link' => 'Ți-ai uitat parola?',
+  'back_to_sign_in' => 'Înapoi pentru a vă conecta',
+  'sent' => 'Dacă adresa respectivă are un cont aici, un link este pe drum. Este bun pentru o oră.',
+  'reset_title' => 'O nouă parolă',
+  'reset_lead' => 'Alegeți o nouă parolă pentru acest cont.',
+  'reset_action' => 'Setați parola',
+  'new_password' => 'Parolă nouă',
+  'confirm_password' => 'Confirmați parola',
+  'reset_failed' => 'Acel link nu mai este valabil. Cere unul nou.',
+  'reset_done' => 'Parola dvs. este setată. Conectați-vă cu el.',
+  'mail_subject' => 'Resetați parola :app',
+  'mail_greeting' => 'Bună ziua',
+  'mail_intro' => 'Cineva a cerut să resetați parola pentru acest cont.',
+  'mail_intro_support' => 'Cineva care conduce :app a cerut acest link în numele dvs., cel mai probabil pentru că i-ați cerut ajutor pentru a reveni la contul dvs.',
+  'mail_action' => 'Alegeți o nouă parolă',
+  'mail_expires' => 'Link-ul nu mai funcționează în minute :minutes.',
+  'mail_ignore' => 'Dacă nu ai fost tu, nimic nu s-a întâmplat și nimic nu se va întâmpla. Puteți ignora acest lucru.',
+  'mail_ignore_support' => 'Dacă nicio cerere de asistență a dvs. nu explică acest lucru, nu deschideți linkul - spuneți-ne în schimb, deoarece nimeni nu ar trebui să vă trimită unul.',
+);

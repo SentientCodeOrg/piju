@@ -1,0 +1,22 @@
+{
+  "name": "b2-r2-ordered",
+  "chrome": "description",
+  "seed": "",
+  "steps": [
+    {
+      "focus": true
+    },
+    {
+      "type": "1. "
+    },
+    {
+      "wait": 60
+    },
+    {
+      "type": "o"
+    },
+    {
+      "blur": true
+    }
+  ]
+}

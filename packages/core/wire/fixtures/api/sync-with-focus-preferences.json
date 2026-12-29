@@ -1,0 +1,386 @@
+{
+    "captured_from": "piju:tests/Feature/CaptureWireFixturesTest.php",
+    "status": 200,
+    "headers": {
+        "X-Tenant-Id": "1"
+    },
+    "body": {
+        "cursor": "eyJ2IjoxLCJ0IjoxLCJzIjpbMSwyXSwibSI6eyJzcGFjZSI6WyIyMDI2LTEwLTAyVDA4OjEyOjIzKzAwOjAwIixbXV0sInNlY3Rpb24iOlsiMjAyNi0xMC0wMlQwODoxMjoyMyswMDowMCIsWzEsMl1dLCJ0YXNrIjpbIjIwMjYtMTAtMDJUMDg6MTI6MjMrMDA6MDAiLFtdXSwibm90ZSI6WyIyMDI2LTEwLTAyVDA4OjEyOjIzKzAwOjAwIixbXV0sImNvbW1lbnQiOlsiMjAyNi0xMC0wMlQwODoxMjoyMyswMDowMCIsW11dLCJoYWJpdHMiOlsiZWQ3MjU2YmM4MzE0IixbXV19LCJpIjoiMjAyNi0xMC0wMlQwODoxMjoyNCswMDowMCJ9",
+        "reset": true,
+        "more": false,
+        "spaces": [
+            {
+                "id": 1,
+                "name": "Gala",
+                "color": null,
+                "icon": "fas fa-table-columns",
+                "icon_emoji": null,
+                "icon_url": null,
+                "visibility": "private",
+                "archived_at": null,
+                "updated_at": "2026-10-02T08:12:23+00:00"
+            },
+            {
+                "id": 2,
+                "name": "Board 2",
+                "color": null,
+                "icon": "fas fa-table-columns",
+                "icon_emoji": null,
+                "icon_url": null,
+                "visibility": "private",
+                "archived_at": null,
+                "updated_at": "2026-10-02T08:12:24+00:00"
+            }
+        ],
+        "sections": [
+            {
+                "id": 1,
+                "space_id": 1,
+                "name": "To do",
+                "rank": "i",
+                "is_done_section": false,
+                "wip_limit": null,
+                "color": null,
+                "description": null,
+                "updated_at": "2026-10-02T08:12:23+00:00"
+            },
+            {
+                "id": 2,
+                "space_id": 1,
+                "name": "Done",
+                "rank": "j",
+                "is_done_section": false,
+                "wip_limit": null,
+                "color": null,
+                "description": null,
+                "updated_at": "2026-10-02T08:12:23+00:00"
+            }
+        ],
+        "tasks": [
+            {
+                "id": 2,
+                "space_id": 1,
+                "parent_task_id": null,
+                "title": "Second",
+                "description": null,
+                "client_token": null,
+                "type": "task",
+                "assigned_to": null,
+                "start_date": null,
+                "due_date": null,
+                "due_time": null,
+                "duration_minutes": null,
+                "priority": "medium",
+                "completed_at": null,
+                "updated_at": "2026-10-02T08:12:23+00:00",
+                "recurrence": null,
+                "approval_status": null,
+                "created_at": 1790928743
+            },
+            {
+                "id": 3,
+                "space_id": 1,
+                "parent_task_id": null,
+                "title": "Added after the cursor",
+                "description": null,
+                "client_token": null,
+                "type": "task",
+                "assigned_to": null,
+                "start_date": null,
+                "due_date": null,
+                "due_time": null,
+                "duration_minutes": null,
+                "priority": "medium",
+                "completed_at": null,
+                "updated_at": "2026-10-02T08:12:23+00:00",
+                "recurrence": null,
+                "approval_status": null,
+                "created_at": 1790928743
+            },
+            {
+                "id": 4,
+                "space_id": 1,
+                "parent_task_id": null,
+                "title": "From the phone",
+                "description": null,
+                "client_token": "tok-fixture-1",
+                "type": "task",
+                "assigned_to": null,
+                "start_date": null,
+                "due_date": null,
+                "due_time": null,
+                "duration_minutes": null,
+                "priority": "medium",
+                "completed_at": "2026-10-02T08:12:23+00:00",
+                "updated_at": "2026-10-02T08:12:23+00:00",
+                "recurrence": null,
+                "approval_status": null,
+                "created_at": 1790928743
+            },
+            {
+                "id": 1,
+                "space_id": 1,
+                "parent_task_id": null,
+                "title": "Seed",
+                "description": null,
+                "client_token": null,
+                "type": "task",
+                "assigned_to": 3,
+                "start_date": null,
+                "due_date": null,
+                "due_time": null,
+                "duration_minutes": null,
+                "priority": "medium",
+                "completed_at": "2026-10-02T08:12:23+00:00",
+                "updated_at": "2026-10-02T08:12:24+00:00",
+                "recurrence": null,
+                "approval_status": null,
+                "created_at": 1790928743
+            },
+            {
+                "id": 5,
+                "space_id": 1,
+                "parent_task_id": null,
+                "title": "Copy of Seed",
+                "description": null,
+                "client_token": null,
+                "type": "task",
+                "assigned_to": null,
+                "start_date": null,
+                "due_date": null,
+                "due_time": null,
+                "duration_minutes": null,
+                "priority": "medium",
+                "completed_at": null,
+                "updated_at": "2026-10-02T08:12:24+00:00",
+                "recurrence": null,
+                "approval_status": null,
+                "created_at": 1790928744
+            }
+        ],
+        "links": [
+            {
+                "task_id": 2,
+                "space_id": 1,
+                "section_id": null,
+                "rank": "j",
+                "is_home": true,
+                "is_listed": true
+            },
+            {
+                "task_id": 3,
+                "space_id": 1,
+                "section_id": null,
+                "rank": "k",
+                "is_home": true,
+                "is_listed": true
+            },
+            {
+                "task_id": 4,
+                "space_id": 1,
+                "section_id": null,
+                "rank": "l",
+                "is_home": true,
+                "is_listed": true
+            },
+            {
+                "task_id": 5,
+                "space_id": 1,
+                "section_id": null,
+                "rank": "m",
+                "is_home": true,
+                "is_listed": true
+            },
+            {
+                "task_id": 1,
+                "space_id": 1,
+                "section_id": null,
+                "rank": "i",
+                "is_home": true,
+                "is_listed": true
+            },
+            {
+                "task_id": 1,
+                "space_id": 2,
+                "section_id": null,
+                "rank": "i",
+                "is_home": false,
+                "is_listed": true
+            }
+        ],
+        "labels": [
+            {
+                "id": 1,
+                "space_id": 1,
+                "name": "Urgent",
+                "color": "#ff0000"
+            }
+        ],
+        "pins": [],
+        "personal_space_id": null,
+        "space_roles": [
+            {
+                "space_id": 1,
+                "role": "owner"
+            },
+            {
+                "space_id": 2,
+                "role": "owner"
+            }
+        ],
+        "notes": [
+            {
+                "id": 1,
+                "space_id": 1,
+                "folder_id": 1,
+                "title": "Running order",
+                "body": "Doors at seven.",
+                "rank": "i",
+                "pinned_at": null,
+                "updated_at": "2026-10-02T08:12:24+00:00",
+                "updated_by": 1,
+                "postit_colour": null
+            }
+        ],
+        "note_folders": [
+            {
+                "id": 1,
+                "space_id": 1,
+                "parent_id": null,
+                "name": "Minutes",
+                "rank": "i",
+                "published": false
+            }
+        ],
+        "note_labels": [],
+        "attachments": [
+            {
+                "id": 1,
+                "task_id": 1,
+                "comment_id": null,
+                "filename": "receipt.pdf",
+                "original_name": "receipt.pdf",
+                "mime_type": "application/pdf",
+                "size_bytes": 12288,
+                "created_at": "2026-10-02T08:12:23+00:00",
+                "viewer_can_delete": true
+            }
+        ],
+        "comments": [
+            {
+                "id": 1,
+                "task_id": 1,
+                "user_id": 1,
+                "body": "Test comment",
+                "created_at": "2026-10-02T08:12:24+00:00",
+                "edited_at": null,
+                "reactions": [
+                    {
+                        "user_id": 1,
+                        "emoji": "\ud83d\udc4d"
+                    },
+                    {
+                        "user_id": 2,
+                        "emoji": "\u2764\ufe0f"
+                    },
+                    {
+                        "user_id": 1,
+                        "emoji": "\ud83d\udc4f"
+                    }
+                ]
+            }
+        ],
+        "saved_views": [],
+        "label_links": [],
+        "dependencies": [],
+        "followers": [
+            {
+                "task_id": 1,
+                "user_id": 1
+            },
+            {
+                "task_id": 2,
+                "user_id": 1
+            },
+            {
+                "task_id": 3,
+                "user_id": 1
+            },
+            {
+                "task_id": 4,
+                "user_id": 1
+            },
+            {
+                "task_id": 5,
+                "user_id": 1
+            }
+        ],
+        "field_definitions": [],
+        "field_values": [],
+        "time_entries": [],
+        "tombstones": {
+            "space": [],
+            "section": [],
+            "task": [],
+            "note": [],
+            "comment": [],
+            "time_entry": []
+        },
+        "blocks": [],
+        "home_cards": {
+            "stacks": [
+                [
+                    "today_plan",
+                    "-badges"
+                ],
+                [
+                    "blocked",
+                    "assigned",
+                    "approvals",
+                    "mentions"
+                ],
+                [
+                    "notes",
+                    "files"
+                ],
+                [
+                    "space1"
+                ]
+            ],
+            "stock": [
+                [
+                    "today_plan",
+                    "badges"
+                ],
+                [
+                    "approvals",
+                    "assigned",
+                    "mentions",
+                    "blocked"
+                ],
+                [
+                    "notes",
+                    "files"
+                ],
+                [
+                    "space1"
+                ]
+            ]
+        },
+        "focus_preferences": {
+            "focus_minutes": 45,
+            "break_minutes": 10,
+            "log_time": true,
+            "chosen": true,
+            "default_focus_minutes": 25,
+            "default_break_minutes": 5
+        },
+        "habits": {
+            "from": "2026-08-21",
+            "enabled": true,
+            "rows": []
+        },
+        "mine_links": [],
+        "mine_label_task": []
+    }
+}

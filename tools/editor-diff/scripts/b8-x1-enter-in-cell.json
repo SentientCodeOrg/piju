@@ -1,0 +1,14 @@
+{
+  "name": "b8-x1-enter-in-cell",
+  "seed": "| a | b |\n| --- | --- |\n| 1 | 2 |",
+  "chrome": "description",
+  "steps": [
+    { "select": { "text": "1" } },
+    { "key": "ArrowRight" },
+    { "wait": 60 },
+    { "key": "Enter" },
+    { "type": "x" },
+    { "wait": 60 },
+    { "blur": true }
+  ]
+}

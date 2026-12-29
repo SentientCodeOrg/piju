@@ -1,0 +1,10 @@
+{
+  "name": "b7-g1-drag-list-item",
+  "seed": "- a\n- b\n- c",
+  "chrome": "note",
+  "steps": [
+    { "click": "[data-rich-input] li:nth-child(3)" },
+    { "drag": { "from": "[data-rich-move]", "to": "[data-rich-input] li:nth-child(1)", "dy": -6 } },
+    { "blur": true }
+  ]
+}

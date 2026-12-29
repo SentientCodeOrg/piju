@@ -1,0 +1,20 @@
+{
+  "name": "b1-commands-template",
+  "template": true,
+  "about": "Copy to b1-commands-<row>.json, drop \"template\", and make it one §3 row: T1: Bold from the bar, then type.",
+  "seed": "a",
+  "chrome": "description",
+  "steps": [
+    {
+      "select": {
+        "text": "a"
+      }
+    },
+    {
+      "click": "[data-rich-do=\"bold\"]"
+    },
+    {
+      "blur": true
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "name": "b4-m3-wiki-enter",
+  "chrome": "description",
+  "seed": "",
+  "steps": [
+    {
+      "focus": true
+    },
+    {
+      "type": "[[Ro"
+    },
+    {
+      "wait": 400
+    },
+    {
+      "key": "Enter"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "blur": true
+    }
+  ]
+}

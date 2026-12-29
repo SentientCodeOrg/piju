@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-task-open"
+description = "Enables the task_open command without any pre-configured scope."
+commands.allow = ["task_open"]
+
+[[permission]]
+identifier = "deny-task-open"
+description = "Denies the task_open command without any pre-configured scope."
+commands.deny = ["task_open"]

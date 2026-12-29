@@ -1,0 +1,41 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": [
+      "ES2023",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "allowJs": false,
+    "types": [
+      "vite/client"
+    ]
+  },
+  "include": [
+    "resources/js/**/*.ts",
+    "resources/js/**/*.tsx",
+    /**
+     * ⚠️ NOT A `packages/ui/**` GLOB. `TrashRow.tsx` pulls `primitives.tsx`
+     * into this program transitively (it imports `@piju/ui`), and resolving
+     * ITS import of `react-native-web` needs the ambient module declaration
+     * that lives beside it — `packages/ui`'s own `tsconfig.json` already
+     * includes it for `npm run typecheck` there, but an ambient `.d.ts` only
+     * enters a program through `include`, never through a transitive import,
+     * so this program needs its own line naming it. One named file, not a
+     * glob over the package, so its tests and vitest config stay out of a
+     * program that has never included tests.
+     */
+    "packages/ui/react-native-web.d.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "resources/js/app",
+    "resources/js/pages/*.js"
+  ]
+}

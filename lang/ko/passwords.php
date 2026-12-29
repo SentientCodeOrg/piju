@@ -1,0 +1,25 @@
+<?php
+
+return array (
+  'forgot_title' => '비밀번호',
+  'forgot_lead' => '우리와 함께 로그인하는 주소를 알려주고 우리는 링크를 보낼 것입니다.',
+  'forgot_action' => '관련 기사',
+  'forgot_link' => '비밀번호를 잊으셨나요?',
+  'back_to_sign_in' => '회원가입',
+  'sent' => '그 주소가 여기에 계정이있는 경우, 링크는 그 길에 있습니다. 그것은 1 시간 동안 좋습니다.',
+  'reset_title' => '새로운 비밀번호',
+  'reset_lead' => '이 계정의 새로운 암호를 선택하십시오.',
+  'reset_action' => '비밀번호 설정',
+  'new_password' => '새로운 비밀번호',
+  'confirm_password' => '비밀번호 확인',
+  'reset_failed' => '그 링크는 더 이상 유효하지 않습니다. 새로운 것을 요청하십시오.',
+  'reset_done' => '비밀번호가 설정되어 있습니다. 로그인하여 로그인하십시오.',
+  'mail_subject' => '을 재설정 :app 비밀번호',
+  'mail_greeting' => '안녕하세요.',
+  'mail_intro' => 'Somebody는이 계정에 대한 암호를 재설정하도록 요청했습니다.',
+  'mail_intro_support' => '어떤 사람이 실행하는 :app 귀하의 계정으로 돌아가는 데 도움이되는 것을 요청하기 때문에, 대부분의 경우이 링크에 대해 물었다.',
+  'mail_action' => '새로운 비밀번호 선택',
+  'mail_expires' => '링크가 작동 중지 :minutes 분.',
+  'mail_ignore' => '그렇지 않은 경우, 아무것도 일어나지 않고 아무것도 할 수 없습니다. 당신은 이것을 무시할 수 있습니다.',
+  'mail_ignore_support' => '지원 요청이 없다면, 링크를 열지 마십시오 - 대신, 아무도 당신을 보내야하기 때문에 아무도 알려야합니다.',
+);

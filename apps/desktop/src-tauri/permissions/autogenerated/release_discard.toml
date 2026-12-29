@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-release-discard"
+description = "Enables the release_discard command without any pre-configured scope."
+commands.allow = ["release_discard"]
+
+[[permission]]
+identifier = "deny-release-discard"
+description = "Denies the release_discard command without any pre-configured scope."
+commands.deny = ["release_discard"]

@@ -1,0 +1,21 @@
+{
+  "name": "b6-p4-drop-word",
+  "chrome": "description",
+  "seed": "",
+  "steps": [
+    {
+      "focus": true
+    },
+    {
+      "drop": {
+        "text": "dropped"
+      }
+    },
+    {
+      "wait": 150
+    },
+    {
+      "blur": true
+    }
+  ]
+}

@@ -1,0 +1,202 @@
+[
+    {
+        "balance": 0,
+        "currency": "EUR",
+        "label": "€0"
+    },
+    {
+        "balance": 25,
+        "currency": "EUR",
+        "label": "€25"
+    },
+    {
+        "balance": 1234567,
+        "currency": "EUR",
+        "label": "€1,234,567"
+    },
+    {
+        "balance": -40,
+        "currency": "EUR",
+        "label": "-€40"
+    },
+    {
+        "balance": -2500,
+        "currency": "EUR",
+        "label": "-€2,500"
+    },
+    {
+        "balance": 0,
+        "currency": "USD",
+        "label": "$0"
+    },
+    {
+        "balance": 25,
+        "currency": "USD",
+        "label": "$25"
+    },
+    {
+        "balance": 1234567,
+        "currency": "USD",
+        "label": "$1,234,567"
+    },
+    {
+        "balance": -40,
+        "currency": "USD",
+        "label": "-$40"
+    },
+    {
+        "balance": -2500,
+        "currency": "USD",
+        "label": "-$2,500"
+    },
+    {
+        "balance": 0,
+        "currency": "GBP",
+        "label": "£0"
+    },
+    {
+        "balance": 25,
+        "currency": "GBP",
+        "label": "£25"
+    },
+    {
+        "balance": 1234567,
+        "currency": "GBP",
+        "label": "£1,234,567"
+    },
+    {
+        "balance": -40,
+        "currency": "GBP",
+        "label": "-£40"
+    },
+    {
+        "balance": -2500,
+        "currency": "GBP",
+        "label": "-£2,500"
+    },
+    {
+        "balance": 0,
+        "currency": "CHF",
+        "label": "CHF 0"
+    },
+    {
+        "balance": 25,
+        "currency": "CHF",
+        "label": "CHF 25"
+    },
+    {
+        "balance": 1234567,
+        "currency": "CHF",
+        "label": "CHF 1,234,567"
+    },
+    {
+        "balance": -40,
+        "currency": "CHF",
+        "label": "-CHF 40"
+    },
+    {
+        "balance": -2500,
+        "currency": "CHF",
+        "label": "-CHF 2,500"
+    },
+    {
+        "balance": 0,
+        "currency": "JPY",
+        "label": "¥0"
+    },
+    {
+        "balance": 25,
+        "currency": "JPY",
+        "label": "¥25"
+    },
+    {
+        "balance": 1234567,
+        "currency": "JPY",
+        "label": "¥1,234,567"
+    },
+    {
+        "balance": -40,
+        "currency": "JPY",
+        "label": "-¥40"
+    },
+    {
+        "balance": -2500,
+        "currency": "JPY",
+        "label": "-¥2,500"
+    },
+    {
+        "balance": 0,
+        "currency": "CAD",
+        "label": "C$0"
+    },
+    {
+        "balance": 25,
+        "currency": "CAD",
+        "label": "C$25"
+    },
+    {
+        "balance": 1234567,
+        "currency": "CAD",
+        "label": "C$1,234,567"
+    },
+    {
+        "balance": -40,
+        "currency": "CAD",
+        "label": "-C$40"
+    },
+    {
+        "balance": -2500,
+        "currency": "CAD",
+        "label": "-C$2,500"
+    },
+    {
+        "balance": 0,
+        "currency": "AUD",
+        "label": "A$0"
+    },
+    {
+        "balance": 25,
+        "currency": "AUD",
+        "label": "A$25"
+    },
+    {
+        "balance": 1234567,
+        "currency": "AUD",
+        "label": "A$1,234,567"
+    },
+    {
+        "balance": -40,
+        "currency": "AUD",
+        "label": "-A$40"
+    },
+    {
+        "balance": -2500,
+        "currency": "AUD",
+        "label": "-A$2,500"
+    },
+    {
+        "balance": 0,
+        "currency": "XYZ",
+        "label": "€0"
+    },
+    {
+        "balance": 25,
+        "currency": "XYZ",
+        "label": "€25"
+    },
+    {
+        "balance": 1234567,
+        "currency": "XYZ",
+        "label": "€1,234,567"
+    },
+    {
+        "balance": -40,
+        "currency": "XYZ",
+        "label": "-€40"
+    },
+    {
+        "balance": -2500,
+        "currency": "XYZ",
+        "label": "-€2,500"
+    }
+]

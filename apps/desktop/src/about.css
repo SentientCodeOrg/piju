@@ -1,0 +1,21 @@
+@import './styles.css'; /* first, in this file: a JS import let the build load the shared sheet AFTER this one, and its rules won */
+/* The About window (`about.tsx`): a fixed 380x520 sheet the OS frames. */
+html, body, #root { height: 100%; margin: 0; }
+body { background: var(--surface); color: var(--ink); font: 400 14px/1.5 var(--font-sans); }
+.desktop-about { box-sizing: border-box; height: 100%; padding: 28px 24px 20px; display: flex; flex-direction: column; align-items: center; text-align: center; overflow: auto; }
+.desktop-about-mark { border-radius: 22px; flex: none; }
+.desktop-about h1 { margin: 12px 0 2px; font-size: 22px; }
+.desktop-about p { margin: 2px 0; color: var(--muted); }
+.desktop-about-version { color: var(--ink); }
+.desktop-about-actions { display: flex; flex-direction: column; align-items: stretch; gap: 8px; width: 100%; margin: 18px 0 12px; }
+.desktop-about-actions button { padding: 9px 14px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface-2); color: var(--ink); font: inherit; cursor: pointer; }
+.desktop-about-actions button:disabled { opacity: .5; cursor: default; }
+.desktop-about-actions [role="alert"] { color: var(--danger, #b42318); }
+.desktop-about-progress { display: flex; flex-direction: column; gap: 4px; margin: 0; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.desktop-about-progress progress { width: 100%; accent-color: var(--accent, currentColor); }
+.desktop-about .desktop-release-notes { width: 100%; max-height: 160px; overflow: auto; text-align: left; flex: none; }
+.desktop-about .desktop-release-notes h2 { font-size: 14px; margin: 4px 0; }
+.desktop-about-details { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; width: 100%; margin: 16px 0 8px; font-size: 12px; color: var(--muted); text-align: left; }
+.desktop-about-details dd { margin: 0; overflow-wrap: anywhere; text-align: right; }
+.desktop-about .desktop-release-notes ul { margin: 0; padding-left: 18px; color: var(--muted); }
+.desktop-about .desktop-release-notes li { margin: 4px 0; }

@@ -1,0 +1,55 @@
+/* The page around the editor — D4 of dev-docs/2026-09-23-rich-editor-on-every-client.md. */
+html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+/* ⚠️ ON THE SHEET'S OWN PAPER, so the web view is not a card on it and never flashes white. */
+body {
+    margin: 0;
+    display: flow-root;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+}
+
+/* ⚠️ THE BOX NEVER SCROLLS ITSELF: the page is as tall as its content, and the sheet scrolls. */
+.tasks-rich-input {
+    max-height: none;
+    overflow: visible;
+}
+
+/* ⚠️ THE PHONE'S READ SIZE, `text.body` (15/21, `src/ui/theme.ts`), which
+   `Prose` draws in — not the desk drawer's .84rem, or the words shrink on a
+   tap and grow back on the blur. And the reserved rows at that line. */
+.tasks-rich-input {
+    font-size: 15px;
+    line-height: 21px;
+}
+
+.tasks-rich--reserved:not(.is-readonly) .tasks-rich-input {
+    min-height: calc(var(--rich-rows, 5) * 21px + 1.1rem);
+}
+
+/* ⚠️ THE FULL-PAGE EDITOR (`bare`): native draws the bar above the keyboard,
+   so the web's is not drawn — its DOM stays, the editor's click dispatch reads
+   it. The box is the page: no frame, and at least the view's height, so a tap
+   anywhere below the words lands in it. */
+.piju-bare .tasks-rich-bar,
+.piju-nobar .tasks-rich-bar { display: none !important; }
+
+.piju-bare .tasks-rich:not(.is-readonly),
+.piju-bare .tasks-rich:not(.is-readonly):focus-within {
+    border-color: transparent;
+    background: none;
+    box-shadow: none;
+}
+
+.piju-bare .tasks-rich.tasks-rich--reserved:not(.is-readonly) .tasks-rich-input,
+.piju-bare .tasks-rich:not(.is-readonly) .tasks-rich-input {
+    /* ⚠️ BORDER-BOX, AND THE FRAME'S 2px OFF: content-box padding and the
+       transparent border made an empty page scroll by 26px. */
+    box-sizing: border-box;
+    min-height: calc(100vh - 2px);
+    padding: 12px 16px;
+}

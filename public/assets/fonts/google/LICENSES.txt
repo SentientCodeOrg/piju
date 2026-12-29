@@ -1,0 +1,39 @@
+Google Fonts mirrored locally by `php artisan fonts:sync`.
+
+These files are served from our own domain so that rendering a page never
+transmits a visitor's IP address to Google. Do not edit by hand.
+
+Every family below is distributed under the SIL Open Font License 1.1 or the
+Apache License 2.0; both permit redistribution, including self-hosting.
+Upstream licence text: https://fonts.google.com/attribution
+
+Families (27):
+  - DM Sans
+  - Fraunces
+  - Hanken Grotesk
+  - Instrument Sans
+  - Inter
+  - JetBrains Mono
+  - Lato
+  - Libre Baskerville
+  - Lora
+  - Manrope
+  - Merriweather
+  - Montserrat
+  - Noto Sans
+  - Nunito
+  - Open Sans
+  - Oswald
+  - Outfit
+  - PT Sans
+  - PT Serif
+  - Playfair Display
+  - Poppins
+  - Quicksand
+  - Raleway
+  - Roboto
+  - Source Sans Pro
+  - Ubuntu
+  - Work Sans
+
+Subsets kept: latin, latin-ext

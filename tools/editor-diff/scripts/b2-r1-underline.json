@@ -1,0 +1,22 @@
+{
+  "name": "b2-r1-underline",
+  "chrome": "description",
+  "seed": "",
+  "steps": [
+    {
+      "focus": true
+    },
+    {
+      "type": "++p++"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "type": " end"
+    },
+    {
+      "blur": true
+    }
+  ]
+}

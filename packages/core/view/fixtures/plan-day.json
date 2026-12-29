@@ -1,0 +1,546 @@
+{
+    "generated_by": "PlannerController::capacity, PlannerWeek, PlannerBacklog, TaskComposeDefaults",
+    "regenerate": "PIJU_WIRE_FIXTURES=packages/core/view/fixtures php vendor/bin/phpunit tests/Unit/Tasks/CapturePlanDayFixtureTest.php",
+    "today": "2026-09-05",
+    "cases": [
+        {
+            "name": "today merges overlapping blocks after now",
+            "day": "2026-09-05",
+            "now": 600,
+            "start": null,
+            "end": null,
+            "wanted": 90,
+            "blocks": [
+                {
+                    "day": "2026-09-05",
+                    "start": "09:00",
+                    "minutes": 60
+                },
+                {
+                    "day": "2026-09-05",
+                    "start": "09:30",
+                    "minutes": 60
+                },
+                {
+                    "day": "2026-09-05",
+                    "start": "11:00",
+                    "minutes": 30
+                },
+                {
+                    "day": "2026-09-06",
+                    "start": "13:00",
+                    "minutes": 120
+                }
+            ],
+            "expected": {
+                "window": {
+                    "start": 480,
+                    "end": 1200,
+                    "firstHour": 8,
+                    "lastHour": 19,
+                    "chosen": false
+                },
+                "capacity": {
+                    "planned": 150,
+                    "meetings": 0,
+                    "free": 540,
+                    "scope": "left",
+                    "from": "08:00",
+                    "until": "20:00",
+                    "over": false
+                },
+                "week": {
+                    "days": [
+                        {
+                            "day": "2026-08-31",
+                            "planned": 0,
+                            "meetings": 0,
+                            "total": 0,
+                            "load": 0,
+                            "over": false,
+                            "isShown": false,
+                            "isToday": false,
+                            "isPast": true
+                        },
+                        {
+                            "day": "2026-09-01",
+                            "planned": 0,
+                            "meetings": 0,
+                            "total": 0,
+                            "load": 0,
+                            "over": false,
+                            "isShown": false,
+                            "isToday": false,
+                            "isPast": true
+                        },
+                        {
+                            "day": "2026-09-02",
+                            "planned": 0,
+                            "meetings": 0,
+                            "total": 0,
+                            "load": 0,
+                            "over": false,
+                            "isShown": false,
+                            "isToday": false,
+                            "isPast": true
+                        },
+                        {
+                            "day": "2026-09-03",
+                            "planned": 0,
+                            "meetings": 0,
+                            "total": 0,
+                            "load": 0,
+                            "over": false,
+                            "isShown": false,
+                            "isToday": false,
+                            "isPast": true
+                        },
+                        {
+                            "day": "2026-09-04",
+                            "planned": 0,
+                            "meetings": 0,
+                            "total": 0,
+                            "load": 0,
+                            "over": false,
+                            "isShown": false,
+                            "isToday": false,
+                            "isPast": true
+                        },
+                        {
+                            "day": "2026-09-05",
+                            "planned": 150,
+                            "meetings": 0,
+                            "total": 150,
+                            "load": 21,
+                            "over": false,
+                            "isShown": true,
+                            "isToday": true,
+                            "isPast": false
+                        },
+                        {
+                            "day": "2026-09-06",
+                            "planned": 120,
+                            "meetings": 0,
+                            "total": 120,
+                            "load": 17,
+                            "over": false,
+                            "isShown": false,
+                            "isToday": false,
+                            "isPast": false
+                        }
+                    ],
+                    "peak": 150
+                },
+                "nextSlot": {
+                    "start": 690,
+                    "minutes": 90
+                }
+            }
+        },
+        {
+            "name": "tomorrow has a chosen window and a partial slot",
+            "day": "2026-09-06",
+            "now": 0,
+            "start": 540,
+            "end": 720,
+            "wanted": 90,
+            "blocks": [
+                {
+                    "day": "2026-09-06",
+                    "start": "09:30",
+                    "minutes": 30
+                },
+                {
+                    "day": "2026-09-06",
+                    "start": "10:30",
+                    "minutes": 30
+                }
+            ],
+            "expected": {
+                "window": {
+                    "start": 540,
+                    "end": 720,
+                    "firstHour": 9,
+                    "lastHour": 11,
+                    "chosen": true
+                },
+                "capacity": {
+                    "planned": 60,
+                    "meetings": 0,
+                    "free": 120,
+                    "scope": "window",
+                    "from": "09:00",
+                    "until": "12:00",
+                    "over": false
+                },
+                "week": {
+                    "days": [
+                        {
+                            "day": "2026-08-31",
+                            "planned": 0,
+                            "meetings": 0,
+                            "total": 0,
+                            "load": 0,
+                            "over": false,
+                            "isShown": false,
+                            "isToday": false,
+                            "isPast": true
+                        },
+                        {
+                            "day": "2026-09-01",
+                            "planned": 0,
+                            "meetings": 0,
+                            "total": 0,
+                            "load": 0,
+                            "over": false,
+                            "isShown": false,
+                            "isToday": false,
+                            "isPast": true
+                        },
+                        {
+                            "day": "2026-09-02",
+                            "planned": 0,
+                            "meetings": 0,
+                            "total": 0,
+                            "load": 0,
+                            "over": false,
+                            "isShown": false,
+                            "isToday": false,
+                            "isPast": true
+                        },
+                        {
+                            "day": "2026-09-03",
+                            "planned": 0,
+                            "meetings": 0,
+                            "total": 0,
+                            "load": 0,
+                            "over": false,
+                            "isShown": false,
+                            "isToday": false,
+                            "isPast": true
+                        },
+                        {
+                            "day": "2026-09-04",
+                            "planned": 0,
+                            "meetings": 0,
+                            "total": 0,
+                            "load": 0,
+                            "over": false,
+                            "isShown": false,
+                            "isToday": false,
+                            "isPast": true
+                        },
+                        {
+                            "day": "2026-09-05",
+                            "planned": 0,
+                            "meetings": 0,
+                            "total": 0,
+                            "load": 0,
+                            "over": false,
+                            "isShown": false,
+                            "isToday": true,
+                            "isPast": false
+                        },
+                        {
+                            "day": "2026-09-06",
+                            "planned": 60,
+                            "meetings": 0,
+                            "total": 60,
+                            "load": 33,
+                            "over": false,
+                            "isShown": true,
+                            "isToday": false,
+                            "isPast": false
+                        }
+                    ],
+                    "peak": 60
+                },
+                "nextSlot": {
+                    "start": 660,
+                    "minutes": 60
+                }
+            }
+        },
+        {
+            "name": "a past day gives no free figure",
+            "day": "2026-09-04",
+            "now": 0,
+            "start": null,
+            "end": null,
+            "wanted": 30,
+            "blocks": [],
+            "expected": {
+                "window": {
+                    "start": 480,
+                    "end": 1200,
+                    "firstHour": 8,
+                    "lastHour": 19,
+                    "chosen": false
+                },
+                "capacity": {
+                    "planned": 0,
+                    "meetings": 0,
+                    "free": null,
+                    "scope": "past",
+                    "from": "08:00",
+                    "until": "20:00",
+                    "over": false
+                },
+                "week": {
+                    "days": [
+                        {
+                            "day": "2026-08-31",
+                            "planned": 0,
+                            "meetings": 0,
+                            "total": 0,
+                            "load": 0,
+                            "over": false,
+                            "isShown": false,
+                            "isToday": false,
+                            "isPast": true
+                        },
+                        {
+                            "day": "2026-09-01",
+                            "planned": 0,
+                            "meetings": 0,
+                            "total": 0,
+                            "load": 0,
+                            "over": false,
+                            "isShown": false,
+                            "isToday": false,
+                            "isPast": true
+                        },
+                        {
+                            "day": "2026-09-02",
+                            "planned": 0,
+                            "meetings": 0,
+                            "total": 0,
+                            "load": 0,
+                            "over": false,
+                            "isShown": false,
+                            "isToday": false,
+                            "isPast": true
+                        },
+                        {
+                            "day": "2026-09-03",
+                            "planned": 0,
+                            "meetings": 0,
+                            "total": 0,
+                            "load": 0,
+                            "over": false,
+                            "isShown": false,
+                            "isToday": false,
+                            "isPast": true
+                        },
+                        {
+                            "day": "2026-09-04",
+                            "planned": 0,
+                            "meetings": 0,
+                            "total": 0,
+                            "load": 0,
+                            "over": false,
+                            "isShown": true,
+                            "isToday": false,
+                            "isPast": true
+                        },
+                        {
+                            "day": "2026-09-05",
+                            "planned": 0,
+                            "meetings": 0,
+                            "total": 0,
+                            "load": 0,
+                            "over": false,
+                            "isShown": false,
+                            "isToday": true,
+                            "isPast": false
+                        },
+                        {
+                            "day": "2026-09-06",
+                            "planned": 0,
+                            "meetings": 0,
+                            "total": 0,
+                            "load": 0,
+                            "over": false,
+                            "isShown": false,
+                            "isToday": false,
+                            "isPast": false
+                        }
+                    ],
+                    "peak": 0
+                },
+                "nextSlot": {
+                    "start": 480,
+                    "minutes": 30
+                }
+            }
+        },
+        {
+            "name": "midnight is a valid work window end",
+            "day": "2026-09-06",
+            "now": 0,
+            "start": 1320,
+            "end": 1440,
+            "wanted": 90,
+            "blocks": [
+                {
+                    "day": "2026-09-06",
+                    "start": "23:00",
+                    "minutes": 60
+                }
+            ],
+            "expected": {
+                "window": {
+                    "start": 1320,
+                    "end": 1440,
+                    "firstHour": 22,
+                    "lastHour": 23,
+                    "chosen": true
+                },
+                "capacity": {
+                    "planned": 60,
+                    "meetings": 0,
+                    "free": 60,
+                    "scope": "window",
+                    "from": "22:00",
+                    "until": "00:00",
+                    "over": false
+                },
+                "week": {
+                    "days": [
+                        {
+                            "day": "2026-08-31",
+                            "planned": 0,
+                            "meetings": 0,
+                            "total": 0,
+                            "load": 0,
+                            "over": false,
+                            "isShown": false,
+                            "isToday": false,
+                            "isPast": true
+                        },
+                        {
+                            "day": "2026-09-01",
+                            "planned": 0,
+                            "meetings": 0,
+                            "total": 0,
+                            "load": 0,
+                            "over": false,
+                            "isShown": false,
+                            "isToday": false,
+                            "isPast": true
+                        },
+                        {
+                            "day": "2026-09-02",
+                            "planned": 0,
+                            "meetings": 0,
+                            "total": 0,
+                            "load": 0,
+                            "over": false,
+                            "isShown": false,
+                            "isToday": false,
+                            "isPast": true
+                        },
+                        {
+                            "day": "2026-09-03",
+                            "planned": 0,
+                            "meetings": 0,
+                            "total": 0,
+                            "load": 0,
+                            "over": false,
+                            "isShown": false,
+                            "isToday": false,
+                            "isPast": true
+                        },
+                        {
+                            "day": "2026-09-04",
+                            "planned": 0,
+                            "meetings": 0,
+                            "total": 0,
+                            "load": 0,
+                            "over": false,
+                            "isShown": false,
+                            "isToday": false,
+                            "isPast": true
+                        },
+                        {
+                            "day": "2026-09-05",
+                            "planned": 0,
+                            "meetings": 0,
+                            "total": 0,
+                            "load": 0,
+                            "over": false,
+                            "isShown": false,
+                            "isToday": true,
+                            "isPast": false
+                        },
+                        {
+                            "day": "2026-09-06",
+                            "planned": 60,
+                            "meetings": 0,
+                            "total": 60,
+                            "load": 50,
+                            "over": false,
+                            "isShown": true,
+                            "isToday": false,
+                            "isPast": false
+                        }
+                    ],
+                    "peak": 60
+                },
+                "nextSlot": {
+                    "start": 1320,
+                    "minutes": 60
+                }
+            }
+        }
+    ],
+    "backlog": {
+        "day": "2026-09-20",
+        "tasks": [
+            {
+                "id": 1,
+                "due": "2026-09-04",
+                "done": false
+            },
+            {
+                "id": 3,
+                "due": "2026-09-05",
+                "done": false
+            },
+            {
+                "id": 6,
+                "due": "2026-09-12",
+                "done": false
+            },
+            {
+                "id": 7,
+                "due": "2026-09-13",
+                "done": false
+            },
+            {
+                "id": 12,
+                "due": "2026-09-19",
+                "done": false
+            },
+            {
+                "id": 5,
+                "due": "2026-09-05",
+                "done": true
+            }
+        ],
+        "groups": {
+            "overdue": [
+                1
+            ],
+            "today": [
+                3
+            ],
+            "week": [
+                6,
+                7,
+                12
+            ],
+            "undated": []
+        }
+    }
+}

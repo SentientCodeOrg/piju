@@ -1,0 +1,4780 @@
+{
+    "captured_from": "piju:tests/Feature/CaptureMarkdownFixtureTest.php",
+    "source": "CommonMark Spec 0.31.2 (spec.txt, CC-BY-SA 4.0, John MacFarlane) and cmark-gfm extensions.txt; the spec's own HTML is not used — each case is judged by TaskMarkdown.",
+    "cases": [
+        {
+            "id": 0,
+            "section": "cm:Tabs",
+            "md": "\tfoo\tbaz\t\tbim\n",
+            "exact": true,
+            "html": "<p>foo\tbaz\t\tbim</p>\n"
+        },
+        {
+            "id": 1,
+            "section": "cm:Tabs",
+            "md": "  \tfoo\tbaz\t\tbim\n",
+            "exact": true,
+            "html": "<p>foo\tbaz\t\tbim</p>\n"
+        },
+        {
+            "id": 2,
+            "section": "cm:Tabs",
+            "md": "    a\ta\n    ὐ\ta\n",
+            "exact": true,
+            "html": "<p>a\ta\nὐ\ta</p>\n"
+        },
+        {
+            "id": 3,
+            "section": "cm:Tabs",
+            "md": "  - foo\n\n\tbar\n",
+            "exact": true,
+            "html": "<ul>\n<li>\n<p>foo</p>\n<p>bar</p>\n</li>\n</ul>\n"
+        },
+        {
+            "id": 4,
+            "section": "cm:Tabs",
+            "md": "- foo\n\n\t\tbar\n",
+            "exact": true,
+            "html": "<ul>\n<li>\n<p>foo</p>\n<pre><code>  bar\n</code></pre>\n</li>\n</ul>\n"
+        },
+        {
+            "id": 5,
+            "section": "cm:Tabs",
+            "md": ">\t\tfoo\n",
+            "exact": true,
+            "html": "<blockquote>\n<pre><code>  foo\n</code></pre>\n</blockquote>\n"
+        },
+        {
+            "id": 6,
+            "section": "cm:Tabs",
+            "md": "-\t\tfoo\n",
+            "exact": true,
+            "html": "<ul>\n<li>\n<pre><code>  foo\n</code></pre>\n</li>\n</ul>\n"
+        },
+        {
+            "id": 7,
+            "section": "cm:Tabs",
+            "md": "    foo\n\tbar\n",
+            "exact": true,
+            "html": "<p>foo\nbar</p>\n"
+        },
+        {
+            "id": 8,
+            "section": "cm:Tabs",
+            "md": " - foo\n   - bar\n\t - baz\n",
+            "exact": true,
+            "html": "<ul>\n<li>foo\n<ul>\n<li>bar\n<ul>\n<li>baz</li>\n</ul>\n</li>\n</ul>\n</li>\n</ul>\n"
+        },
+        {
+            "id": 9,
+            "section": "cm:Tabs",
+            "md": "#\tFoo\n",
+            "exact": true,
+            "html": "<h1>Foo</h1>\n"
+        },
+        {
+            "id": 10,
+            "section": "cm:Tabs",
+            "md": "*\t*\t*\t\n",
+            "exact": true,
+            "html": "<hr />\n"
+        },
+        {
+            "id": 11,
+            "section": "cm:Backslash escapes",
+            "md": "\\!\\\"\\#\\$\\%\\&\\'\\(\\)\\*\\+\\,\\-\\.\\/\\:\\;\\<\\=\\>\\?\\@\\[\\\\\\]\\^\\_\\`\\{\\|\\}\\~\n",
+            "exact": true,
+            "html": "<p>!&quot;#$%&amp;'()*+,-./:;&lt;=&gt;?@[\\]^_`{|}~</p>\n"
+        },
+        {
+            "id": 12,
+            "section": "cm:Backslash escapes",
+            "md": "\\\t\\A\\a\\ \\3\\φ\\«\n",
+            "exact": true,
+            "html": "<p>\\\t\\A\\a\\ \\3\\φ\\«</p>\n"
+        },
+        {
+            "id": 13,
+            "section": "cm:Backslash escapes",
+            "md": "\\*not emphasized*\n\\<br/> not a tag\n\\[not a link](/foo)\n\\`not code`\n1\\. not a list\n\\* not a list\n\\# not a heading\n\\[foo]: /url \"not a reference\"\n\\&ouml; not a character entity\n",
+            "exact": true,
+            "html": "<p>*not emphasized*\n&lt;br/&gt; not a tag\n[not a link](/foo)\n`not code`\n1. not a list\n* not a list\n# not a heading\n[foo]: /url &quot;not a reference&quot;\n&amp;ouml; not a character entity</p>\n"
+        },
+        {
+            "id": 14,
+            "section": "cm:Backslash escapes",
+            "md": "\\\\*emphasis*\n",
+            "exact": true,
+            "html": "<p>\\<em>emphasis</em></p>\n"
+        },
+        {
+            "id": 15,
+            "section": "cm:Backslash escapes",
+            "md": "foo\\\nbar\n",
+            "exact": true,
+            "html": "<p>foo<br />\nbar</p>\n"
+        },
+        {
+            "id": 16,
+            "section": "cm:Backslash escapes",
+            "md": "`` \\[\\` ``\n",
+            "exact": true,
+            "html": "<p><code>\\[\\`</code></p>\n"
+        },
+        {
+            "id": 17,
+            "section": "cm:Backslash escapes",
+            "md": "    \\[\\]\n",
+            "exact": true,
+            "html": "<p>[]</p>\n"
+        },
+        {
+            "id": 18,
+            "section": "cm:Backslash escapes",
+            "md": "~~~\n\\[\\]\n~~~\n",
+            "exact": true,
+            "html": "<pre><code>\\[\\]\n</code></pre>\n"
+        },
+        {
+            "id": 19,
+            "section": "cm:Backslash escapes",
+            "md": "<https://example.com?find=\\*>\n",
+            "exact": true,
+            "html": "<p><a href=\"https://example.com?find=%5C*\">https://example.com?find=\\*</a></p>\n"
+        },
+        {
+            "id": 20,
+            "section": "cm:Backslash escapes",
+            "md": "<a href=\"/bar\\/)\">\n",
+            "exact": false,
+            "html": ""
+        },
+        {
+            "id": 21,
+            "section": "cm:Backslash escapes",
+            "md": "[foo](/bar\\* \"ti\\*tle\")\n",
+            "exact": true,
+            "html": "<p><a href=\"/bar*\" title=\"ti*tle\">foo</a></p>\n"
+        },
+        {
+            "id": 22,
+            "section": "cm:Backslash escapes",
+            "md": "[foo]\n\n[foo]: /bar\\* \"ti\\*tle\"\n",
+            "exact": true,
+            "html": "<p><a href=\"/bar*\" title=\"ti*tle\">foo</a></p>\n"
+        },
+        {
+            "id": 23,
+            "section": "cm:Backslash escapes",
+            "md": "``` foo\\+bar\nfoo\n```\n",
+            "exact": true,
+            "html": "<pre><code class=\"language-foo+bar\">foo\n</code></pre>\n"
+        },
+        {
+            "id": 24,
+            "section": "cm:Entity and numeric character references",
+            "md": "&nbsp; &amp; &copy; &AElig; &Dcaron;\n&frac34; &HilbertSpace; &DifferentialD;\n&ClockwiseContourIntegral; &ngE;\n",
+            "exact": true,
+            "html": "<p>  &amp; © Æ Ď\n¾ ℋ ⅆ\n∲ ≧̸</p>\n"
+        },
+        {
+            "id": 25,
+            "section": "cm:Entity and numeric character references",
+            "md": "&#35; &#1234; &#992; &#0;\n",
+            "exact": true,
+            "html": "<p># Ӓ Ϡ �</p>\n"
+        },
+        {
+            "id": 26,
+            "section": "cm:Entity and numeric character references",
+            "md": "&#X22; &#XD06; &#xcab;\n",
+            "exact": true,
+            "html": "<p>&quot; ആ ಫ</p>\n"
+        },
+        {
+            "id": 27,
+            "section": "cm:Entity and numeric character references",
+            "md": "&nbsp &x; &#; &#x;\n&#87654321;\n&#abcdef0;\n&ThisIsNotDefined; &hi?;\n",
+            "exact": true,
+            "html": "<p>&amp;nbsp &amp;x; &amp;#; &amp;#x;\n&amp;#87654321;\n&amp;#abcdef0;\n&amp;ThisIsNotDefined; &amp;hi?;</p>\n"
+        },
+        {
+            "id": 28,
+            "section": "cm:Entity and numeric character references",
+            "md": "&copy\n",
+            "exact": true,
+            "html": "<p>&amp;copy</p>\n"
+        },
+        {
+            "id": 29,
+            "section": "cm:Entity and numeric character references",
+            "md": "&MadeUpEntity;\n",
+            "exact": true,
+            "html": "<p>&amp;MadeUpEntity;</p>\n"
+        },
+        {
+            "id": 30,
+            "section": "cm:Entity and numeric character references",
+            "md": "<a href=\"&ouml;&ouml;.html\">\n",
+            "exact": false,
+            "html": ""
+        },
+        {
+            "id": 31,
+            "section": "cm:Entity and numeric character references",
+            "md": "[foo](/f&ouml;&ouml; \"f&ouml;&ouml;\")\n",
+            "exact": true,
+            "html": "<p><a href=\"/f%C3%B6%C3%B6\" title=\"föö\">foo</a></p>\n"
+        },
+        {
+            "id": 32,
+            "section": "cm:Entity and numeric character references",
+            "md": "[foo]\n\n[foo]: /f&ouml;&ouml; \"f&ouml;&ouml;\"\n",
+            "exact": true,
+            "html": "<p><a href=\"/f%C3%B6%C3%B6\" title=\"föö\">foo</a></p>\n"
+        },
+        {
+            "id": 33,
+            "section": "cm:Entity and numeric character references",
+            "md": "``` f&ouml;&ouml;\nfoo\n```\n",
+            "exact": true,
+            "html": "<pre><code class=\"language-föö\">foo\n</code></pre>\n"
+        },
+        {
+            "id": 34,
+            "section": "cm:Entity and numeric character references",
+            "md": "`f&ouml;&ouml;`\n",
+            "exact": true,
+            "html": "<p><code>f&amp;ouml;&amp;ouml;</code></p>\n"
+        },
+        {
+            "id": 35,
+            "section": "cm:Entity and numeric character references",
+            "md": "    f&ouml;f&ouml;\n",
+            "exact": true,
+            "html": "<p>föfö</p>\n"
+        },
+        {
+            "id": 36,
+            "section": "cm:Entity and numeric character references",
+            "md": "&#42;foo&#42;\n*foo*\n",
+            "exact": true,
+            "html": "<p>*foo*\n<em>foo</em></p>\n"
+        },
+        {
+            "id": 37,
+            "section": "cm:Entity and numeric character references",
+            "md": "&#42; foo\n\n* foo\n",
+            "exact": true,
+            "html": "<p>* foo</p>\n<ul>\n<li>foo</li>\n</ul>\n"
+        },
+        {
+            "id": 38,
+            "section": "cm:Entity and numeric character references",
+            "md": "foo&#10;&#10;bar\n",
+            "exact": true,
+            "html": "<p>foo\n\nbar</p>\n"
+        },
+        {
+            "id": 39,
+            "section": "cm:Entity and numeric character references",
+            "md": "&#9;foo\n",
+            "exact": true,
+            "html": "<p>\tfoo</p>\n"
+        },
+        {
+            "id": 40,
+            "section": "cm:Entity and numeric character references",
+            "md": "[a](url &quot;tit&quot;)\n",
+            "exact": true,
+            "html": "<p>[a](url &quot;tit&quot;)</p>\n"
+        },
+        {
+            "id": 41,
+            "section": "cm:Precedence",
+            "md": "- `one\n- two`\n",
+            "exact": true,
+            "html": "<ul>\n<li>`one</li>\n<li>two`</li>\n</ul>\n"
+        },
+        {
+            "id": 42,
+            "section": "cm:Thematic breaks",
+            "md": "***\n---\n___\n",
+            "exact": true,
+            "html": "<hr />\n<hr />\n<hr />\n"
+        },
+        {
+            "id": 43,
+            "section": "cm:Thematic breaks",
+            "md": "+++\n",
+            "exact": true,
+            "html": "<p>+++</p>\n"
+        },
+        {
+            "id": 44,
+            "section": "cm:Thematic breaks",
+            "md": "===\n",
+            "exact": true,
+            "html": "<p>===</p>\n"
+        },
+        {
+            "id": 45,
+            "section": "cm:Thematic breaks",
+            "md": "--\n**\n__\n",
+            "exact": true,
+            "html": "<p>--\n**\n__</p>\n"
+        },
+        {
+            "id": 46,
+            "section": "cm:Thematic breaks",
+            "md": " ***\n  ***\n   ***\n",
+            "exact": true,
+            "html": "<hr />\n<hr />\n<hr />\n"
+        },
+        {
+            "id": 47,
+            "section": "cm:Thematic breaks",
+            "md": "    ***\n",
+            "exact": true,
+            "html": "<hr />\n"
+        },
+        {
+            "id": 48,
+            "section": "cm:Thematic breaks",
+            "md": "Foo\n    ***\n",
+            "exact": true,
+            "html": "<p>Foo\n***</p>\n"
+        },
+        {
+            "id": 49,
+            "section": "cm:Thematic breaks",
+            "md": "_____________________________________\n",
+            "exact": true,
+            "html": "<hr />\n"
+        },
+        {
+            "id": 50,
+            "section": "cm:Thematic breaks",
+            "md": " - - -\n",
+            "exact": true,
+            "html": "<hr />\n"
+        },
+        {
+            "id": 51,
+            "section": "cm:Thematic breaks",
+            "md": " **  * ** * ** * **\n",
+            "exact": true,
+            "html": "<hr />\n"
+        },
+        {
+            "id": 52,
+            "section": "cm:Thematic breaks",
+            "md": "-     -      -      -\n",
+            "exact": true,
+            "html": "<hr />\n"
+        },
+        {
+            "id": 53,
+            "section": "cm:Thematic breaks",
+            "md": "- - - -    \n",
+            "exact": true,
+            "html": "<hr />\n"
+        },
+        {
+            "id": 54,
+            "section": "cm:Thematic breaks",
+            "md": "_ _ _ _ a\n\na------\n\n---a---\n",
+            "exact": true,
+            "html": "<p>_ _ _ _ a</p>\n<p>a------</p>\n<p>---a---</p>\n"
+        },
+        {
+            "id": 55,
+            "section": "cm:Thematic breaks",
+            "md": " *-*\n",
+            "exact": true,
+            "html": "<p><em>-</em></p>\n"
+        },
+        {
+            "id": 56,
+            "section": "cm:Thematic breaks",
+            "md": "- foo\n***\n- bar\n",
+            "exact": true,
+            "html": "<ul>\n<li>foo</li>\n</ul>\n<hr />\n<ul>\n<li>bar</li>\n</ul>\n"
+        },
+        {
+            "id": 57,
+            "section": "cm:Thematic breaks",
+            "md": "Foo\n***\nbar\n",
+            "exact": true,
+            "html": "<p>Foo</p>\n<hr />\n<p>bar</p>\n"
+        },
+        {
+            "id": 58,
+            "section": "cm:Thematic breaks",
+            "md": "Foo\n---\nbar\n",
+            "exact": true,
+            "html": "<h2>Foo</h2>\n<p>bar</p>\n"
+        },
+        {
+            "id": 59,
+            "section": "cm:Thematic breaks",
+            "md": "* Foo\n* * *\n* Bar\n",
+            "exact": true,
+            "html": "<ul>\n<li>Foo</li>\n</ul>\n<hr />\n<ul>\n<li>Bar</li>\n</ul>\n"
+        },
+        {
+            "id": 60,
+            "section": "cm:Thematic breaks",
+            "md": "- Foo\n- * * *\n",
+            "exact": true,
+            "html": "<ul>\n<li>Foo</li>\n<li>\n<hr />\n</li>\n</ul>\n"
+        },
+        {
+            "id": 61,
+            "section": "cm:ATX headings",
+            "md": "# foo\n## foo\n### foo\n#### foo\n##### foo\n###### foo\n",
+            "exact": true,
+            "html": "<h1>foo</h1>\n<h2>foo</h2>\n<h3>foo</h3>\n<h4>foo</h4>\n<h5>foo</h5>\n<h6>foo</h6>\n"
+        },
+        {
+            "id": 62,
+            "section": "cm:ATX headings",
+            "md": "####### foo\n",
+            "exact": true,
+            "html": "<p>####### foo</p>\n"
+        },
+        {
+            "id": 63,
+            "section": "cm:ATX headings",
+            "md": "#5 bolt\n\n#hashtag\n",
+            "exact": true,
+            "html": "<p>#5 bolt</p>\n<p>#hashtag</p>\n"
+        },
+        {
+            "id": 64,
+            "section": "cm:ATX headings",
+            "md": "\\## foo\n",
+            "exact": true,
+            "html": "<p>## foo</p>\n"
+        },
+        {
+            "id": 65,
+            "section": "cm:ATX headings",
+            "md": "# foo *bar* \\*baz\\*\n",
+            "exact": true,
+            "html": "<h1>foo <em>bar</em> *baz*</h1>\n"
+        },
+        {
+            "id": 66,
+            "section": "cm:ATX headings",
+            "md": "#                  foo                     \n",
+            "exact": true,
+            "html": "<h1>foo</h1>\n"
+        },
+        {
+            "id": 67,
+            "section": "cm:ATX headings",
+            "md": " ### foo\n  ## foo\n   # foo\n",
+            "exact": true,
+            "html": "<h3>foo</h3>\n<h2>foo</h2>\n<h1>foo</h1>\n"
+        },
+        {
+            "id": 68,
+            "section": "cm:ATX headings",
+            "md": "    # foo\n",
+            "exact": true,
+            "html": "<h1>foo</h1>\n"
+        },
+        {
+            "id": 69,
+            "section": "cm:ATX headings",
+            "md": "foo\n    # bar\n",
+            "exact": true,
+            "html": "<p>foo\n# bar</p>\n"
+        },
+        {
+            "id": 70,
+            "section": "cm:ATX headings",
+            "md": "## foo ##\n  ###   bar    ###\n",
+            "exact": true,
+            "html": "<h2>foo</h2>\n<h3>bar</h3>\n"
+        },
+        {
+            "id": 71,
+            "section": "cm:ATX headings",
+            "md": "# foo ##################################\n##### foo ##\n",
+            "exact": true,
+            "html": "<h1>foo</h1>\n<h5>foo</h5>\n"
+        },
+        {
+            "id": 72,
+            "section": "cm:ATX headings",
+            "md": "### foo ###     \n",
+            "exact": true,
+            "html": "<h3>foo</h3>\n"
+        },
+        {
+            "id": 73,
+            "section": "cm:ATX headings",
+            "md": "### foo ### b\n",
+            "exact": true,
+            "html": "<h3>foo ### b</h3>\n"
+        },
+        {
+            "id": 74,
+            "section": "cm:ATX headings",
+            "md": "# foo#\n",
+            "exact": true,
+            "html": "<h1>foo#</h1>\n"
+        },
+        {
+            "id": 75,
+            "section": "cm:ATX headings",
+            "md": "### foo \\###\n## foo #\\##\n# foo \\#\n",
+            "exact": true,
+            "html": "<h3>foo ###</h3>\n<h2>foo ###</h2>\n<h1>foo #</h1>\n"
+        },
+        {
+            "id": 76,
+            "section": "cm:ATX headings",
+            "md": "****\n## foo\n****\n",
+            "exact": true,
+            "html": "<hr />\n<h2>foo</h2>\n<hr />\n"
+        },
+        {
+            "id": 77,
+            "section": "cm:ATX headings",
+            "md": "Foo bar\n# baz\nBar foo\n",
+            "exact": true,
+            "html": "<p>Foo bar</p>\n<h1>baz</h1>\n<p>Bar foo</p>\n"
+        },
+        {
+            "id": 78,
+            "section": "cm:ATX headings",
+            "md": "## \n#\n### ###\n",
+            "exact": true,
+            "html": "<h2></h2>\n<h1></h1>\n<h3></h3>\n"
+        },
+        {
+            "id": 79,
+            "section": "cm:Setext headings",
+            "md": "Foo *bar*\n=========\n\nFoo *bar*\n---------\n",
+            "exact": true,
+            "html": "<h1>Foo <em>bar</em></h1>\n<h2>Foo <em>bar</em></h2>\n"
+        },
+        {
+            "id": 80,
+            "section": "cm:Setext headings",
+            "md": "Foo *bar\nbaz*\n====\n",
+            "exact": true,
+            "html": "<h1>Foo <em>bar\nbaz</em></h1>\n"
+        },
+        {
+            "id": 81,
+            "section": "cm:Setext headings",
+            "md": "  Foo *bar\nbaz*\t\n====\n",
+            "exact": true,
+            "html": "<h1>Foo <em>bar\nbaz</em></h1>\n"
+        },
+        {
+            "id": 82,
+            "section": "cm:Setext headings",
+            "md": "Foo\n-------------------------\n\nFoo\n=\n",
+            "exact": true,
+            "html": "<h2>Foo</h2>\n<h1>Foo</h1>\n"
+        },
+        {
+            "id": 83,
+            "section": "cm:Setext headings",
+            "md": "   Foo\n---\n\n  Foo\n-----\n\n  Foo\n  ===\n",
+            "exact": true,
+            "html": "<h2>Foo</h2>\n<h2>Foo</h2>\n<h1>Foo</h1>\n"
+        },
+        {
+            "id": 84,
+            "section": "cm:Setext headings",
+            "md": "    Foo\n    ---\n\n    Foo\n---\n",
+            "exact": true,
+            "html": "<p>Foo\n---</p>\n<pre><code>Foo\n</code></pre>\n<hr />\n"
+        },
+        {
+            "id": 85,
+            "section": "cm:Setext headings",
+            "md": "Foo\n   ----      \n",
+            "exact": true,
+            "html": "<h2>Foo</h2>\n"
+        },
+        {
+            "id": 86,
+            "section": "cm:Setext headings",
+            "md": "Foo\n    ---\n",
+            "exact": true,
+            "html": "<p>Foo\n---</p>\n"
+        },
+        {
+            "id": 87,
+            "section": "cm:Setext headings",
+            "md": "Foo\n= =\n\nFoo\n--- -\n",
+            "exact": true,
+            "html": "<p>Foo\n= =</p>\n<p>Foo</p>\n<hr />\n"
+        },
+        {
+            "id": 88,
+            "section": "cm:Setext headings",
+            "md": "Foo  \n-----\n",
+            "exact": true,
+            "html": "<h2>Foo</h2>\n"
+        },
+        {
+            "id": 89,
+            "section": "cm:Setext headings",
+            "md": "Foo\\\n----\n",
+            "exact": true,
+            "html": "<h2>Foo\\</h2>\n"
+        },
+        {
+            "id": 90,
+            "section": "cm:Setext headings",
+            "md": "`Foo\n----\n`\n\n<a title=\"a lot\n---\nof dashes\"/>\n",
+            "exact": true,
+            "html": "<h2>`Foo</h2>\n<p>`</p>\n<h2>&lt;a title=&quot;a lot</h2>\n<p>of dashes&quot;/&gt;</p>\n"
+        },
+        {
+            "id": 91,
+            "section": "cm:Setext headings",
+            "md": "> Foo\n---\n",
+            "exact": true,
+            "html": "<blockquote>\n<p>Foo</p>\n</blockquote>\n<hr />\n"
+        },
+        {
+            "id": 92,
+            "section": "cm:Setext headings",
+            "md": "> foo\nbar\n===\n",
+            "exact": true,
+            "html": "<blockquote>\n<p>foo\nbar\n===</p>\n</blockquote>\n"
+        },
+        {
+            "id": 93,
+            "section": "cm:Setext headings",
+            "md": "- Foo\n---\n",
+            "exact": true,
+            "html": "<ul>\n<li>Foo</li>\n</ul>\n<hr />\n"
+        },
+        {
+            "id": 94,
+            "section": "cm:Setext headings",
+            "md": "Foo\nBar\n---\n",
+            "exact": true,
+            "html": "<h2>Foo\nBar</h2>\n"
+        },
+        {
+            "id": 95,
+            "section": "cm:Setext headings",
+            "md": "---\nFoo\n---\nBar\n---\nBaz\n",
+            "exact": true,
+            "html": "<hr />\n<h2>Foo</h2>\n<h2>Bar</h2>\n<p>Baz</p>\n"
+        },
+        {
+            "id": 96,
+            "section": "cm:Setext headings",
+            "md": "\n====\n",
+            "exact": true,
+            "html": "<p>====</p>\n"
+        },
+        {
+            "id": 97,
+            "section": "cm:Setext headings",
+            "md": "---\n---\n",
+            "exact": true,
+            "html": "<hr />\n<hr />\n"
+        },
+        {
+            "id": 98,
+            "section": "cm:Setext headings",
+            "md": "- foo\n-----\n",
+            "exact": true,
+            "html": "<ul>\n<li>foo</li>\n</ul>\n<hr />\n"
+        },
+        {
+            "id": 99,
+            "section": "cm:Setext headings",
+            "md": "    foo\n---\n",
+            "exact": true,
+            "html": "<h2>foo</h2>\n"
+        },
+        {
+            "id": 100,
+            "section": "cm:Setext headings",
+            "md": "> foo\n-----\n",
+            "exact": true,
+            "html": "<blockquote>\n<p>foo</p>\n</blockquote>\n<hr />\n"
+        },
+        {
+            "id": 101,
+            "section": "cm:Setext headings",
+            "md": "\\> foo\n------\n",
+            "exact": true,
+            "html": "<h2>&gt; foo</h2>\n"
+        },
+        {
+            "id": 102,
+            "section": "cm:Setext headings",
+            "md": "Foo\n\nbar\n---\nbaz\n",
+            "exact": true,
+            "html": "<p>Foo</p>\n<h2>bar</h2>\n<p>baz</p>\n"
+        },
+        {
+            "id": 103,
+            "section": "cm:Setext headings",
+            "md": "Foo\nbar\n\n---\n\nbaz\n",
+            "exact": true,
+            "html": "<p>Foo\nbar</p>\n<hr />\n<p>baz</p>\n"
+        },
+        {
+            "id": 104,
+            "section": "cm:Setext headings",
+            "md": "Foo\nbar\n* * *\nbaz\n",
+            "exact": true,
+            "html": "<p>Foo\nbar</p>\n<hr />\n<p>baz</p>\n"
+        },
+        {
+            "id": 105,
+            "section": "cm:Setext headings",
+            "md": "Foo\nbar\n\\---\nbaz\n",
+            "exact": true,
+            "html": "<p>Foo\nbar\n---\nbaz</p>\n"
+        },
+        {
+            "id": 106,
+            "section": "cm:Indented code blocks",
+            "md": "    a simple\n      indented code block\n",
+            "exact": true,
+            "html": "<p>a simple\nindented code block</p>\n"
+        },
+        {
+            "id": 107,
+            "section": "cm:Indented code blocks",
+            "md": "  - foo\n\n    bar\n",
+            "exact": true,
+            "html": "<ul>\n<li>\n<p>foo</p>\n<p>bar</p>\n</li>\n</ul>\n"
+        },
+        {
+            "id": 108,
+            "section": "cm:Indented code blocks",
+            "md": "1.  foo\n\n    - bar\n",
+            "exact": true,
+            "html": "<ol>\n<li>\n<p>foo</p>\n<ul>\n<li>bar</li>\n</ul>\n</li>\n</ol>\n"
+        },
+        {
+            "id": 109,
+            "section": "cm:Indented code blocks",
+            "md": "    <a/>\n    *hi*\n\n    - one\n",
+            "exact": false,
+            "html": "\n<pre><code>- one\n</code></pre>\n"
+        },
+        {
+            "id": 110,
+            "section": "cm:Indented code blocks",
+            "md": "    chunk1\n\n    chunk2\n  \n \n \n    chunk3\n",
+            "exact": true,
+            "html": "<p>chunk1</p>\n<pre><code>chunk2\n\n\n\nchunk3\n</code></pre>\n"
+        },
+        {
+            "id": 111,
+            "section": "cm:Indented code blocks",
+            "md": "    chunk1\n      \n      chunk2\n",
+            "exact": true,
+            "html": "<p>chunk1</p>\n<pre><code>  chunk2\n</code></pre>\n"
+        },
+        {
+            "id": 112,
+            "section": "cm:Indented code blocks",
+            "md": "Foo\n    bar\n\n",
+            "exact": true,
+            "html": "<p>Foo\nbar</p>\n"
+        },
+        {
+            "id": 113,
+            "section": "cm:Indented code blocks",
+            "md": "    foo\nbar\n",
+            "exact": true,
+            "html": "<p>foo\nbar</p>\n"
+        },
+        {
+            "id": 114,
+            "section": "cm:Indented code blocks",
+            "md": "# Heading\n    foo\nHeading\n------\n    foo\n----\n",
+            "exact": true,
+            "html": "<h1>Heading</h1>\n<pre><code>foo\n</code></pre>\n<h2>Heading</h2>\n<pre><code>foo\n</code></pre>\n<hr />\n"
+        },
+        {
+            "id": 115,
+            "section": "cm:Indented code blocks",
+            "md": "        foo\n    bar\n",
+            "exact": true,
+            "html": "<p>foo\nbar</p>\n"
+        },
+        {
+            "id": 116,
+            "section": "cm:Indented code blocks",
+            "md": "\n    \n    foo\n    \n\n",
+            "exact": true,
+            "html": "<p>foo</p>\n"
+        },
+        {
+            "id": 117,
+            "section": "cm:Indented code blocks",
+            "md": "    foo  \n",
+            "exact": true,
+            "html": "<p>foo</p>\n"
+        },
+        {
+            "id": 118,
+            "section": "cm:Fenced code blocks",
+            "md": "```\n<\n >\n```\n",
+            "exact": true,
+            "html": "<pre><code>&lt;\n &gt;\n</code></pre>\n"
+        },
+        {
+            "id": 119,
+            "section": "cm:Fenced code blocks",
+            "md": "~~~\n<\n >\n~~~\n",
+            "exact": true,
+            "html": "<pre><code>&lt;\n &gt;\n</code></pre>\n"
+        },
+        {
+            "id": 120,
+            "section": "cm:Fenced code blocks",
+            "md": "``\nfoo\n``\n",
+            "exact": true,
+            "html": "<p><code>foo</code></p>\n"
+        },
+        {
+            "id": 121,
+            "section": "cm:Fenced code blocks",
+            "md": "```\naaa\n~~~\n```\n",
+            "exact": true,
+            "html": "<pre><code>aaa\n~~~\n</code></pre>\n"
+        },
+        {
+            "id": 122,
+            "section": "cm:Fenced code blocks",
+            "md": "~~~\naaa\n```\n~~~\n",
+            "exact": true,
+            "html": "<pre><code>aaa\n```\n</code></pre>\n"
+        },
+        {
+            "id": 123,
+            "section": "cm:Fenced code blocks",
+            "md": "````\naaa\n```\n``````\n",
+            "exact": true,
+            "html": "<pre><code>aaa\n```\n</code></pre>\n"
+        },
+        {
+            "id": 124,
+            "section": "cm:Fenced code blocks",
+            "md": "~~~~\naaa\n~~~\n~~~~\n",
+            "exact": true,
+            "html": "<pre><code>aaa\n~~~\n</code></pre>\n"
+        },
+        {
+            "id": 125,
+            "section": "cm:Fenced code blocks",
+            "md": "```\n",
+            "exact": true,
+            "html": "<pre><code></code></pre>\n"
+        },
+        {
+            "id": 126,
+            "section": "cm:Fenced code blocks",
+            "md": "`````\n\n```\naaa\n",
+            "exact": true,
+            "html": "<pre><code>\n```\naaa\n</code></pre>\n"
+        },
+        {
+            "id": 127,
+            "section": "cm:Fenced code blocks",
+            "md": "> ```\n> aaa\n\nbbb\n",
+            "exact": true,
+            "html": "<blockquote>\n<pre><code>aaa\n</code></pre>\n</blockquote>\n<p>bbb</p>\n"
+        },
+        {
+            "id": 128,
+            "section": "cm:Fenced code blocks",
+            "md": "```\n\n  \n```\n",
+            "exact": true,
+            "html": "<pre><code>\n  \n</code></pre>\n"
+        },
+        {
+            "id": 129,
+            "section": "cm:Fenced code blocks",
+            "md": "```\n```\n",
+            "exact": true,
+            "html": "<pre><code></code></pre>\n"
+        },
+        {
+            "id": 130,
+            "section": "cm:Fenced code blocks",
+            "md": " ```\n aaa\naaa\n```\n",
+            "exact": true,
+            "html": "<pre><code> aaa\naaa\n</code></pre>\n"
+        },
+        {
+            "id": 131,
+            "section": "cm:Fenced code blocks",
+            "md": "  ```\naaa\n  aaa\naaa\n  ```\n",
+            "exact": true,
+            "html": "<pre><code>aaa\n  aaa\naaa\n</code></pre>\n"
+        },
+        {
+            "id": 132,
+            "section": "cm:Fenced code blocks",
+            "md": "   ```\n   aaa\n    aaa\n  aaa\n   ```\n",
+            "exact": true,
+            "html": "<pre><code>   aaa\n    aaa\n  aaa\n</code></pre>\n"
+        },
+        {
+            "id": 133,
+            "section": "cm:Fenced code blocks",
+            "md": "    ```\n    aaa\n    ```\n",
+            "exact": true,
+            "html": "<pre><code>    aaa\n    ```\n</code></pre>\n"
+        },
+        {
+            "id": 134,
+            "section": "cm:Fenced code blocks",
+            "md": "```\naaa\n  ```\n",
+            "exact": true,
+            "html": "<pre><code>aaa\n</code></pre>\n"
+        },
+        {
+            "id": 135,
+            "section": "cm:Fenced code blocks",
+            "md": "   ```\naaa\n  ```\n",
+            "exact": true,
+            "html": "<pre><code>aaa\n</code></pre>\n"
+        },
+        {
+            "id": 136,
+            "section": "cm:Fenced code blocks",
+            "md": "```\naaa\n    ```\n",
+            "exact": true,
+            "html": "<pre><code>aaa\n    ```\n</code></pre>\n"
+        },
+        {
+            "id": 137,
+            "section": "cm:Fenced code blocks",
+            "md": "``` ```\naaa\n",
+            "exact": true,
+            "html": "<p><code> </code>\naaa</p>\n"
+        },
+        {
+            "id": 138,
+            "section": "cm:Fenced code blocks",
+            "md": "~~~~~~\naaa\n~~~ ~~\n",
+            "exact": true,
+            "html": "<pre><code>aaa\n~~~ ~~\n</code></pre>\n"
+        },
+        {
+            "id": 139,
+            "section": "cm:Fenced code blocks",
+            "md": "foo\n```\nbar\n```\nbaz\n",
+            "exact": true,
+            "html": "<p>foo</p>\n<pre><code>bar\n</code></pre>\n<p>baz</p>\n"
+        },
+        {
+            "id": 140,
+            "section": "cm:Fenced code blocks",
+            "md": "foo\n---\n~~~\nbar\n~~~\n# baz\n",
+            "exact": true,
+            "html": "<h2>foo</h2>\n<pre><code>bar\n</code></pre>\n<h1>baz</h1>\n"
+        },
+        {
+            "id": 141,
+            "section": "cm:Fenced code blocks",
+            "md": "```ruby\ndef foo(x)\n  return 3\nend\n```\n",
+            "exact": true,
+            "html": "<pre><code class=\"language-ruby\">def foo(x)\n  return 3\nend\n</code></pre>\n"
+        },
+        {
+            "id": 142,
+            "section": "cm:Fenced code blocks",
+            "md": "~~~~    ruby startline=3 $%@#$\ndef foo(x)\n  return 3\nend\n~~~~~~~\n",
+            "exact": true,
+            "html": "<pre><code class=\"language-ruby\">def foo(x)\n  return 3\nend\n</code></pre>\n"
+        },
+        {
+            "id": 143,
+            "section": "cm:Fenced code blocks",
+            "md": "````;\n````\n",
+            "exact": true,
+            "html": "<pre><code class=\"language-;\"></code></pre>\n"
+        },
+        {
+            "id": 144,
+            "section": "cm:Fenced code blocks",
+            "md": "``` aa ```\nfoo\n",
+            "exact": true,
+            "html": "<p><code>aa</code>\nfoo</p>\n"
+        },
+        {
+            "id": 145,
+            "section": "cm:Fenced code blocks",
+            "md": "~~~ aa ``` ~~~\nfoo\n~~~\n",
+            "exact": true,
+            "html": "<pre><code class=\"language-aa\">foo\n</code></pre>\n"
+        },
+        {
+            "id": 146,
+            "section": "cm:Fenced code blocks",
+            "md": "```\n``` aaa\n```\n",
+            "exact": true,
+            "html": "<pre><code>``` aaa\n</code></pre>\n"
+        },
+        {
+            "id": 147,
+            "section": "cm:HTML blocks",
+            "md": "<table><tr><td>\n<pre>\n**Hello**,\n\n_world_.\n</pre>\n</td></tr></table>\n",
+            "exact": false,
+            "html": "\n<p><em>world</em>.\n</p>\n\n"
+        },
+        {
+            "id": 148,
+            "section": "cm:HTML blocks",
+            "md": "<table>\n  <tr>\n    <td>\n           hi\n    </td>\n  </tr>\n</table>\n\nokay.\n",
+            "exact": false,
+            "html": "\n<p>okay.</p>\n"
+        },
+        {
+            "id": 149,
+            "section": "cm:HTML blocks",
+            "md": " <div>\n  *hello*\n         <foo><a>\n",
+            "exact": false,
+            "html": ""
+        },
+        {
+            "id": 150,
+            "section": "cm:HTML blocks",
+            "md": "</div>\n*foo*\n",
+            "exact": false,
+            "html": ""
+        },
+        {
+            "id": 151,
+            "section": "cm:HTML blocks",
+            "md": "<DIV CLASS=\"foo\">\n\n*Markdown*\n\n</DIV>\n",
+            "exact": false,
+            "html": "\n<p><em>Markdown</em></p>\n\n"
+        },
+        {
+            "id": 152,
+            "section": "cm:HTML blocks",
+            "md": "<div id=\"foo\"\n  class=\"bar\">\n</div>\n",
+            "exact": false,
+            "html": ""
+        },
+        {
+            "id": 153,
+            "section": "cm:HTML blocks",
+            "md": "<div id=\"foo\" class=\"bar\n  baz\">\n</div>\n",
+            "exact": false,
+            "html": ""
+        },
+        {
+            "id": 154,
+            "section": "cm:HTML blocks",
+            "md": "<div>\n*foo*\n\n*bar*\n",
+            "exact": false,
+            "html": "\n<p><em>bar</em></p>\n"
+        },
+        {
+            "id": 155,
+            "section": "cm:HTML blocks",
+            "md": "<div id=\"foo\"\n*hi*\n",
+            "exact": false,
+            "html": ""
+        },
+        {
+            "id": 156,
+            "section": "cm:HTML blocks",
+            "md": "<div class\nfoo\n",
+            "exact": false,
+            "html": ""
+        },
+        {
+            "id": 157,
+            "section": "cm:HTML blocks",
+            "md": "<div *???-&&&-<---\n*foo*\n",
+            "exact": false,
+            "html": ""
+        },
+        {
+            "id": 158,
+            "section": "cm:HTML blocks",
+            "md": "<div><a href=\"bar\">*foo*</a></div>\n",
+            "exact": false,
+            "html": ""
+        },
+        {
+            "id": 159,
+            "section": "cm:HTML blocks",
+            "md": "<table><tr><td>\nfoo\n</td></tr></table>\n",
+            "exact": false,
+            "html": ""
+        },
+        {
+            "id": 160,
+            "section": "cm:HTML blocks",
+            "md": "<div></div>\n``` c\nint x = 33;\n```\n",
+            "exact": false,
+            "html": ""
+        },
+        {
+            "id": 161,
+            "section": "cm:HTML blocks",
+            "md": "<a href=\"foo\">\n*bar*\n</a>\n",
+            "exact": false,
+            "html": ""
+        },
+        {
+            "id": 162,
+            "section": "cm:HTML blocks",
+            "md": "<Warning>\n*bar*\n</Warning>\n",
+            "exact": false,
+            "html": ""
+        },
+        {
+            "id": 163,
+            "section": "cm:HTML blocks",
+            "md": "<i class=\"foo\">\n*bar*\n</i>\n",
+            "exact": false,
+            "html": ""
+        },
+        {
+            "id": 164,
+            "section": "cm:HTML blocks",
+            "md": "</ins>\n*bar*\n",
+            "exact": false,
+            "html": ""
+        },
+        {
+            "id": 165,
+            "section": "cm:HTML blocks",
+            "md": "<del>\n*foo*\n</del>\n",
+            "exact": false,
+            "html": ""
+        },
+        {
+            "id": 166,
+            "section": "cm:HTML blocks",
+            "md": "<del>\n\n*foo*\n\n</del>\n",
+            "exact": false,
+            "html": "\n<p><em>foo</em></p>\n\n"
+        },
+        {
+            "id": 167,
+            "section": "cm:HTML blocks",
+            "md": "<del>*foo*</del>\n",
+            "exact": true,
+            "html": "<p><em>foo</em></p>\n"
+        },
+        {
+            "id": 168,
+            "section": "cm:HTML blocks",
+            "md": "<pre language=\"haskell\"><code>\nimport Text.HTML.TagSoup\n\nmain :: IO ()\nmain = print $ parseTags tags\n</code></pre>\nokay\n",
+            "exact": false,
+            "html": "\n<p>okay</p>\n"
+        },
+        {
+            "id": 169,
+            "section": "cm:HTML blocks",
+            "md": "<script type=\"text/javascript\">\n// JavaScript example\n\ndocument.getElementById(\"demo\").innerHTML = \"Hello JavaScript!\";\n</script>\nokay\n",
+            "exact": false,
+            "html": "\n<p>okay</p>\n"
+        },
+        {
+            "id": 170,
+            "section": "cm:HTML blocks",
+            "md": "<textarea>\n\n*foo*\n\n_bar_\n\n</textarea>\n",
+            "exact": false,
+            "html": ""
+        },
+        {
+            "id": 171,
+            "section": "cm:HTML blocks",
+            "md": "<style\n  type=\"text/css\">\nh1 {color:red;}\n\np {color:blue;}\n</style>\nokay\n",
+            "exact": false,
+            "html": "\n<p>okay</p>\n"
+        },
+        {
+            "id": 172,
+            "section": "cm:HTML blocks",
+            "md": "<style\n  type=\"text/css\">\n\nfoo\n",
+            "exact": false,
+            "html": ""
+        },
+        {
+            "id": 173,
+            "section": "cm:HTML blocks",
+            "md": "> <div>\n> foo\n\nbar\n",
+            "exact": false,
+            "html": "<blockquote>\n</blockquote>\n<p>bar</p>\n"
+        },
+        {
+            "id": 174,
+            "section": "cm:HTML blocks",
+            "md": "- <div>\n- foo\n",
+            "exact": false,
+            "html": "<ul>\n<li>\n\n</li>\n<li>foo</li>\n</ul>\n"
+        },
+        {
+            "id": 175,
+            "section": "cm:HTML blocks",
+            "md": "<style>p{color:red;}</style>\n*foo*\n",
+            "exact": false,
+            "html": "\n<p><em>foo</em></p>\n"
+        },
+        {
+            "id": 176,
+            "section": "cm:HTML blocks",
+            "md": "<!-- foo -->*bar*\n*baz*\n",
+            "exact": false,
+            "html": "\n<p><em>baz</em></p>\n"
+        },
+        {
+            "id": 177,
+            "section": "cm:HTML blocks",
+            "md": "<script>\nfoo\n</script>1. *bar*\n",
+            "exact": false,
+            "html": ""
+        },
+        {
+            "id": 178,
+            "section": "cm:HTML blocks",
+            "md": "<!-- Foo\n\nbar\n   baz -->\nokay\n",
+            "exact": false,
+            "html": "\n<p>okay</p>\n"
+        },
+        {
+            "id": 179,
+            "section": "cm:HTML blocks",
+            "md": "<?php\n\n  echo '>';\n\n?>\nokay\n",
+            "exact": false,
+            "html": "\n<p>okay</p>\n"
+        },
+        {
+            "id": 180,
+            "section": "cm:HTML blocks",
+            "md": "<!DOCTYPE html>\n",
+            "exact": false,
+            "html": ""
+        },
+        {
+            "id": 181,
+            "section": "cm:HTML blocks",
+            "md": "<![CDATA[\nfunction matchwo(a,b)\n{\n  if (a < b && a < 0) then {\n    return 1;\n\n  } else {\n\n    return 0;\n  }\n}\n]]>\nokay\n",
+            "exact": false,
+            "html": "\n<p>okay</p>\n"
+        },
+        {
+            "id": 182,
+            "section": "cm:HTML blocks",
+            "md": "  <!-- foo -->\n\n    <!-- foo -->\n",
+            "exact": false,
+            "html": "\n<pre><code>&lt;!-- foo --&gt;\n</code></pre>\n"
+        },
+        {
+            "id": 183,
+            "section": "cm:HTML blocks",
+            "md": "  <div>\n\n    <div>\n",
+            "exact": false,
+            "html": "\n<pre><code>&lt;div&gt;\n</code></pre>\n"
+        },
+        {
+            "id": 184,
+            "section": "cm:HTML blocks",
+            "md": "Foo\n<div>\nbar\n</div>\n",
+            "exact": false,
+            "html": "<p>Foo</p>\n\n"
+        },
+        {
+            "id": 185,
+            "section": "cm:HTML blocks",
+            "md": "<div>\nbar\n</div>\n*foo*\n",
+            "exact": false,
+            "html": ""
+        },
+        {
+            "id": 186,
+            "section": "cm:HTML blocks",
+            "md": "Foo\n<a href=\"bar\">\nbaz\n",
+            "exact": true,
+            "html": "<p>Foo\n\nbaz</p>\n"
+        },
+        {
+            "id": 187,
+            "section": "cm:HTML blocks",
+            "md": "<div>\n\n*Emphasized* text.\n\n</div>\n",
+            "exact": false,
+            "html": "\n<p><em>Emphasized</em> text.</p>\n\n"
+        },
+        {
+            "id": 188,
+            "section": "cm:HTML blocks",
+            "md": "<div>\n*Emphasized* text.\n</div>\n",
+            "exact": false,
+            "html": ""
+        },
+        {
+            "id": 189,
+            "section": "cm:HTML blocks",
+            "md": "<table>\n\n<tr>\n\n<td>\nHi\n</td>\n\n</tr>\n\n</table>\n",
+            "exact": false,
+            "html": "\n\n\n\n\n"
+        },
+        {
+            "id": 190,
+            "section": "cm:HTML blocks",
+            "md": "<table>\n\n  <tr>\n\n    <td>\n      Hi\n    </td>\n\n  </tr>\n\n</table>\n",
+            "exact": false,
+            "html": "\n\n<pre><code>&lt;td&gt;\n  Hi\n&lt;/td&gt;\n</code></pre>\n\n\n"
+        },
+        {
+            "id": 191,
+            "section": "cm:Link reference definitions",
+            "md": "[foo]: /url \"title\"\n\n[foo]\n",
+            "exact": true,
+            "html": "<p><a href=\"/url\" title=\"title\">foo</a></p>\n"
+        },
+        {
+            "id": 192,
+            "section": "cm:Link reference definitions",
+            "md": "   [foo]: \n      /url  \n           'the title'  \n\n[foo]\n",
+            "exact": true,
+            "html": "<p><a href=\"/url\" title=\"the title\">foo</a></p>\n"
+        },
+        {
+            "id": 193,
+            "section": "cm:Link reference definitions",
+            "md": "[Foo*bar\\]]:my_(url) 'title (with parens)'\n\n[Foo*bar\\]]\n",
+            "exact": true,
+            "html": "<p><a href=\"my_(url)\" title=\"title (with parens)\">Foo*bar]</a></p>\n"
+        },
+        {
+            "id": 194,
+            "section": "cm:Link reference definitions",
+            "md": "[Foo bar]:\n<my url>\n'title'\n\n[Foo bar]\n",
+            "exact": true,
+            "html": "<p><a href=\"my%20url\" title=\"title\">Foo bar</a></p>\n"
+        },
+        {
+            "id": 195,
+            "section": "cm:Link reference definitions",
+            "md": "[foo]: /url '\ntitle\nline1\nline2\n'\n\n[foo]\n",
+            "exact": true,
+            "html": "<p><a href=\"/url\" title=\"\ntitle\nline1\nline2\n\">foo</a></p>\n"
+        },
+        {
+            "id": 196,
+            "section": "cm:Link reference definitions",
+            "md": "[foo]: /url 'title\n\nwith blank line'\n\n[foo]\n",
+            "exact": true,
+            "html": "<p>[foo]: /url 'title</p>\n<p>with blank line'</p>\n<p>[foo]</p>\n"
+        },
+        {
+            "id": 197,
+            "section": "cm:Link reference definitions",
+            "md": "[foo]:\n/url\n\n[foo]\n",
+            "exact": true,
+            "html": "<p><a href=\"/url\">foo</a></p>\n"
+        },
+        {
+            "id": 198,
+            "section": "cm:Link reference definitions",
+            "md": "[foo]:\n\n[foo]\n",
+            "exact": true,
+            "html": "<p>[foo]:</p>\n<p>[foo]</p>\n"
+        },
+        {
+            "id": 199,
+            "section": "cm:Link reference definitions",
+            "md": "[foo]: <>\n\n[foo]\n",
+            "exact": true,
+            "html": "<p><a href=\"\">foo</a></p>\n"
+        },
+        {
+            "id": 200,
+            "section": "cm:Link reference definitions",
+            "md": "[foo]: <bar>(baz)\n\n[foo]\n",
+            "exact": true,
+            "html": "<p>[foo]: (baz)</p>\n<p>[foo]</p>\n"
+        },
+        {
+            "id": 201,
+            "section": "cm:Link reference definitions",
+            "md": "[foo]: /url\\bar\\*baz \"foo\\\"bar\\baz\"\n\n[foo]\n",
+            "exact": true,
+            "html": "<p><a href=\"/url%5Cbar*baz\" title=\"foo&quot;bar\\baz\">foo</a></p>\n"
+        },
+        {
+            "id": 202,
+            "section": "cm:Link reference definitions",
+            "md": "[foo]\n\n[foo]: url\n",
+            "exact": true,
+            "html": "<p><a href=\"url\">foo</a></p>\n"
+        },
+        {
+            "id": 203,
+            "section": "cm:Link reference definitions",
+            "md": "[foo]\n\n[foo]: first\n[foo]: second\n",
+            "exact": true,
+            "html": "<p><a href=\"first\">foo</a></p>\n"
+        },
+        {
+            "id": 204,
+            "section": "cm:Link reference definitions",
+            "md": "[FOO]: /url\n\n[Foo]\n",
+            "exact": true,
+            "html": "<p><a href=\"/url\">Foo</a></p>\n"
+        },
+        {
+            "id": 205,
+            "section": "cm:Link reference definitions",
+            "md": "[ΑΓΩ]: /φου\n\n[αγω]\n",
+            "exact": true,
+            "html": "<p><a href=\"/%CF%86%CE%BF%CF%85\">αγω</a></p>\n"
+        },
+        {
+            "id": 206,
+            "section": "cm:Link reference definitions",
+            "md": "[foo]: /url\n",
+            "exact": true,
+            "html": ""
+        },
+        {
+            "id": 207,
+            "section": "cm:Link reference definitions",
+            "md": "[\nfoo\n]: /url\nbar\n",
+            "exact": true,
+            "html": "<p>bar</p>\n"
+        },
+        {
+            "id": 208,
+            "section": "cm:Link reference definitions",
+            "md": "[foo]: /url \"title\" ok\n",
+            "exact": true,
+            "html": "<p>[foo]: /url &quot;title&quot; ok</p>\n"
+        },
+        {
+            "id": 209,
+            "section": "cm:Link reference definitions",
+            "md": "[foo]: /url\n\"title\" ok\n",
+            "exact": true,
+            "html": "<p>&quot;title&quot; ok</p>\n"
+        },
+        {
+            "id": 210,
+            "section": "cm:Link reference definitions",
+            "md": "    [foo]: /url \"title\"\n\n[foo]\n",
+            "exact": true,
+            "html": "<p><a href=\"/url\" title=\"title\">foo</a></p>\n"
+        },
+        {
+            "id": 211,
+            "section": "cm:Link reference definitions",
+            "md": "```\n[foo]: /url\n```\n\n[foo]\n",
+            "exact": true,
+            "html": "<pre><code>[foo]: /url\n</code></pre>\n<p>[foo]</p>\n"
+        },
+        {
+            "id": 212,
+            "section": "cm:Link reference definitions",
+            "md": "Foo\n[bar]: /baz\n\n[bar]\n",
+            "exact": true,
+            "html": "<p>Foo\n[bar]: /baz</p>\n<p>[bar]</p>\n"
+        },
+        {
+            "id": 213,
+            "section": "cm:Link reference definitions",
+            "md": "# [Foo]\n[foo]: /url\n> bar\n",
+            "exact": true,
+            "html": "<h1><a href=\"/url\">Foo</a></h1>\n<blockquote>\n<p>bar</p>\n</blockquote>\n"
+        },
+        {
+            "id": 214,
+            "section": "cm:Link reference definitions",
+            "md": "[foo]: /url\nbar\n===\n[foo]\n",
+            "exact": true,
+            "html": "<h1>bar</h1>\n<p><a href=\"/url\">foo</a></p>\n"
+        },
+        {
+            "id": 215,
+            "section": "cm:Link reference definitions",
+            "md": "[foo]: /url\n===\n[foo]\n",
+            "exact": true,
+            "html": "<p>===\n<a href=\"/url\">foo</a></p>\n"
+        },
+        {
+            "id": 216,
+            "section": "cm:Link reference definitions",
+            "md": "[foo]: /foo-url \"foo\"\n[bar]: /bar-url\n  \"bar\"\n[baz]: /baz-url\n\n[foo],\n[bar],\n[baz]\n",
+            "exact": true,
+            "html": "<p><a href=\"/foo-url\" title=\"foo\">foo</a>,\n<a href=\"/bar-url\" title=\"bar\">bar</a>,\n<a href=\"/baz-url\">baz</a></p>\n"
+        },
+        {
+            "id": 217,
+            "section": "cm:Link reference definitions",
+            "md": "[foo]\n\n> [foo]: /url\n",
+            "exact": true,
+            "html": "<p><a href=\"/url\">foo</a></p>\n<blockquote>\n</blockquote>\n"
+        },
+        {
+            "id": 218,
+            "section": "cm:Paragraphs",
+            "md": "aaa\n\nbbb\n",
+            "exact": true,
+            "html": "<p>aaa</p>\n<p>bbb</p>\n"
+        },
+        {
+            "id": 219,
+            "section": "cm:Paragraphs",
+            "md": "aaa\nbbb\n\nccc\nddd\n",
+            "exact": true,
+            "html": "<p>aaa\nbbb</p>\n<p>ccc\nddd</p>\n"
+        },
+        {
+            "id": 220,
+            "section": "cm:Paragraphs",
+            "md": "aaa\n\n\nbbb\n",
+            "exact": true,
+            "html": "<p>aaa</p>\n<p>bbb</p>\n"
+        },
+        {
+            "id": 221,
+            "section": "cm:Paragraphs",
+            "md": "  aaa\n bbb\n",
+            "exact": true,
+            "html": "<p>aaa\nbbb</p>\n"
+        },
+        {
+            "id": 222,
+            "section": "cm:Paragraphs",
+            "md": "aaa\n             bbb\n                                       ccc\n",
+            "exact": true,
+            "html": "<p>aaa\nbbb\nccc</p>\n"
+        },
+        {
+            "id": 223,
+            "section": "cm:Paragraphs",
+            "md": "   aaa\nbbb\n",
+            "exact": true,
+            "html": "<p>aaa\nbbb</p>\n"
+        },
+        {
+            "id": 224,
+            "section": "cm:Paragraphs",
+            "md": "    aaa\nbbb\n",
+            "exact": true,
+            "html": "<p>aaa\nbbb</p>\n"
+        },
+        {
+            "id": 225,
+            "section": "cm:Paragraphs",
+            "md": "aaa     \nbbb     \n",
+            "exact": true,
+            "html": "<p>aaa<br />\nbbb</p>\n"
+        },
+        {
+            "id": 226,
+            "section": "cm:Blank lines",
+            "md": "  \n\naaa\n  \n\n# aaa\n\n  \n",
+            "exact": true,
+            "html": "<p>aaa</p>\n<h1>aaa</h1>\n"
+        },
+        {
+            "id": 227,
+            "section": "cm:Block quotes",
+            "md": "> # Foo\n> bar\n> baz\n",
+            "exact": true,
+            "html": "<blockquote>\n<h1>Foo</h1>\n<p>bar\nbaz</p>\n</blockquote>\n"
+        },
+        {
+            "id": 228,
+            "section": "cm:Block quotes",
+            "md": "># Foo\n>bar\n> baz\n",
+            "exact": true,
+            "html": "<blockquote>\n<h1>Foo</h1>\n<p>bar\nbaz</p>\n</blockquote>\n"
+        },
+        {
+            "id": 229,
+            "section": "cm:Block quotes",
+            "md": "   > # Foo\n   > bar\n > baz\n",
+            "exact": true,
+            "html": "<blockquote>\n<h1>Foo</h1>\n<p>bar\nbaz</p>\n</blockquote>\n"
+        },
+        {
+            "id": 230,
+            "section": "cm:Block quotes",
+            "md": "    > # Foo\n    > bar\n    > baz\n",
+            "exact": true,
+            "html": "<blockquote>\n<h1>Foo</h1>\n</blockquote>\n<pre><code>&gt; bar\n&gt; baz\n</code></pre>\n"
+        },
+        {
+            "id": 231,
+            "section": "cm:Block quotes",
+            "md": "> # Foo\n> bar\nbaz\n",
+            "exact": true,
+            "html": "<blockquote>\n<h1>Foo</h1>\n<p>bar\nbaz</p>\n</blockquote>\n"
+        },
+        {
+            "id": 232,
+            "section": "cm:Block quotes",
+            "md": "> bar\nbaz\n> foo\n",
+            "exact": true,
+            "html": "<blockquote>\n<p>bar\nbaz\nfoo</p>\n</blockquote>\n"
+        },
+        {
+            "id": 233,
+            "section": "cm:Block quotes",
+            "md": "> foo\n---\n",
+            "exact": true,
+            "html": "<blockquote>\n<p>foo</p>\n</blockquote>\n<hr />\n"
+        },
+        {
+            "id": 234,
+            "section": "cm:Block quotes",
+            "md": "> - foo\n- bar\n",
+            "exact": true,
+            "html": "<blockquote>\n<ul>\n<li>foo</li>\n</ul>\n</blockquote>\n<ul>\n<li>bar</li>\n</ul>\n"
+        },
+        {
+            "id": 235,
+            "section": "cm:Block quotes",
+            "md": ">     foo\n    bar\n",
+            "exact": true,
+            "html": "<blockquote>\n<pre><code>foo\n</code></pre>\n</blockquote>\n<pre><code>bar\n</code></pre>\n"
+        },
+        {
+            "id": 236,
+            "section": "cm:Block quotes",
+            "md": "> ```\nfoo\n```\n",
+            "exact": true,
+            "html": "<blockquote>\n<pre><code></code></pre>\n</blockquote>\n<p>foo</p>\n<pre><code></code></pre>\n"
+        },
+        {
+            "id": 237,
+            "section": "cm:Block quotes",
+            "md": "> foo\n    - bar\n",
+            "exact": true,
+            "html": "<blockquote>\n<p>foo\n- bar</p>\n</blockquote>\n"
+        },
+        {
+            "id": 238,
+            "section": "cm:Block quotes",
+            "md": ">\n",
+            "exact": true,
+            "html": "<blockquote>\n</blockquote>\n"
+        },
+        {
+            "id": 239,
+            "section": "cm:Block quotes",
+            "md": ">\n>  \n> \n",
+            "exact": true,
+            "html": "<blockquote>\n</blockquote>\n"
+        },
+        {
+            "id": 240,
+            "section": "cm:Block quotes",
+            "md": ">\n> foo\n>  \n",
+            "exact": true,
+            "html": "<blockquote>\n<p>foo</p>\n</blockquote>\n"
+        },
+        {
+            "id": 241,
+            "section": "cm:Block quotes",
+            "md": "> foo\n\n> bar\n",
+            "exact": true,
+            "html": "<blockquote>\n<p>foo</p>\n</blockquote>\n<blockquote>\n<p>bar</p>\n</blockquote>\n"
+        },
+        {
+            "id": 242,
+            "section": "cm:Block quotes",
+            "md": "> foo\n> bar\n",
+            "exact": true,
+            "html": "<blockquote>\n<p>foo\nbar</p>\n</blockquote>\n"
+        },
+        {
+            "id": 243,
+            "section": "cm:Block quotes",
+            "md": "> foo\n>\n> bar\n",
+            "exact": true,
+            "html": "<blockquote>\n<p>foo</p>\n<p>bar</p>\n</blockquote>\n"
+        },
+        {
+            "id": 244,
+            "section": "cm:Block quotes",
+            "md": "foo\n> bar\n",
+            "exact": true,
+            "html": "<p>foo</p>\n<blockquote>\n<p>bar</p>\n</blockquote>\n"
+        },
+        {
+            "id": 245,
+            "section": "cm:Block quotes",
+            "md": "> aaa\n***\n> bbb\n",
+            "exact": true,
+            "html": "<blockquote>\n<p>aaa</p>\n</blockquote>\n<hr />\n<blockquote>\n<p>bbb</p>\n</blockquote>\n"
+        },
+        {
+            "id": 246,
+            "section": "cm:Block quotes",
+            "md": "> bar\nbaz\n",
+            "exact": true,
+            "html": "<blockquote>\n<p>bar\nbaz</p>\n</blockquote>\n"
+        },
+        {
+            "id": 247,
+            "section": "cm:Block quotes",
+            "md": "> bar\n\nbaz\n",
+            "exact": true,
+            "html": "<blockquote>\n<p>bar</p>\n</blockquote>\n<p>baz</p>\n"
+        },
+        {
+            "id": 248,
+            "section": "cm:Block quotes",
+            "md": "> bar\n>\nbaz\n",
+            "exact": true,
+            "html": "<blockquote>\n<p>bar</p>\n</blockquote>\n<p>baz</p>\n"
+        },
+        {
+            "id": 249,
+            "section": "cm:Block quotes",
+            "md": "> > > foo\nbar\n",
+            "exact": true,
+            "html": "<blockquote>\n<blockquote>\n<blockquote>\n<p>foo\nbar</p>\n</blockquote>\n</blockquote>\n</blockquote>\n"
+        },
+        {
+            "id": 250,
+            "section": "cm:Block quotes",
+            "md": ">>> foo\n> bar\n>>baz\n",
+            "exact": true,
+            "html": "<blockquote>\n<blockquote>\n<blockquote>\n<p>foo\nbar\nbaz</p>\n</blockquote>\n</blockquote>\n</blockquote>\n"
+        },
+        {
+            "id": 251,
+            "section": "cm:Block quotes",
+            "md": ">     code\n\n>    not code\n",
+            "exact": true,
+            "html": "<blockquote>\n<pre><code>code\n</code></pre>\n</blockquote>\n<blockquote>\n<p>not code</p>\n</blockquote>\n"
+        },
+        {
+            "id": 252,
+            "section": "cm:List items",
+            "md": "A paragraph\nwith two lines.\n\n    indented code\n\n> A block quote.\n",
+            "exact": true,
+            "html": "<p>A paragraph\nwith two lines.</p>\n<pre><code>indented code\n</code></pre>\n<blockquote>\n<p>A block quote.</p>\n</blockquote>\n"
+        },
+        {
+            "id": 253,
+            "section": "cm:List items",
+            "md": "1.  A paragraph\n    with two lines.\n\n        indented code\n\n    > A block quote.\n",
+            "exact": true,
+            "html": "<ol>\n<li>\n<p>A paragraph\nwith two lines.</p>\n<pre><code>indented code\n</code></pre>\n<blockquote>\n<p>A block quote.</p>\n</blockquote>\n</li>\n</ol>\n"
+        },
+        {
+            "id": 254,
+            "section": "cm:List items",
+            "md": "- one\n\n two\n",
+            "exact": true,
+            "html": "<ul>\n<li>one</li>\n</ul>\n<p>two</p>\n"
+        },
+        {
+            "id": 255,
+            "section": "cm:List items",
+            "md": "- one\n\n  two\n",
+            "exact": true,
+            "html": "<ul>\n<li>\n<p>one</p>\n<p>two</p>\n</li>\n</ul>\n"
+        },
+        {
+            "id": 256,
+            "section": "cm:List items",
+            "md": " -    one\n\n     two\n",
+            "exact": true,
+            "html": "<ul>\n<li>\n<p>one</p>\n<p>two</p>\n</li>\n</ul>\n"
+        },
+        {
+            "id": 257,
+            "section": "cm:List items",
+            "md": " -    one\n\n      two\n",
+            "exact": true,
+            "html": "<ul>\n<li>\n<p>one</p>\n<p>two</p>\n</li>\n</ul>\n"
+        },
+        {
+            "id": 258,
+            "section": "cm:List items",
+            "md": "   > > 1.  one\n>>\n>>     two\n",
+            "exact": true,
+            "html": "<blockquote>\n<blockquote>\n<ol>\n<li>\n<p>one</p>\n<p>two</p>\n</li>\n</ol>\n</blockquote>\n</blockquote>\n"
+        },
+        {
+            "id": 259,
+            "section": "cm:List items",
+            "md": ">>- one\n>>\n  >  > two\n",
+            "exact": true,
+            "html": "<blockquote>\n<blockquote>\n<ul>\n<li>one</li>\n</ul>\n<p>two</p>\n</blockquote>\n</blockquote>\n"
+        },
+        {
+            "id": 260,
+            "section": "cm:List items",
+            "md": "-one\n\n2.two\n",
+            "exact": true,
+            "html": "<p>-one</p>\n<p>2.two</p>\n"
+        },
+        {
+            "id": 261,
+            "section": "cm:List items",
+            "md": "- foo\n\n\n  bar\n",
+            "exact": true,
+            "html": "<ul>\n<li>\n<p>foo</p>\n<p>bar</p>\n</li>\n</ul>\n"
+        },
+        {
+            "id": 262,
+            "section": "cm:List items",
+            "md": "1.  foo\n\n    ```\n    bar\n    ```\n\n    baz\n\n    > bam\n",
+            "exact": true,
+            "html": "<ol>\n<li>\n<p>foo</p>\n<pre><code>bar\n</code></pre>\n<p>baz</p>\n<blockquote>\n<p>bam</p>\n</blockquote>\n</li>\n</ol>\n"
+        },
+        {
+            "id": 263,
+            "section": "cm:List items",
+            "md": "- Foo\n\n      bar\n\n\n      baz\n",
+            "exact": true,
+            "html": "<ul>\n<li>\n<p>Foo</p>\n<pre><code>bar\n\n\nbaz\n</code></pre>\n</li>\n</ul>\n"
+        },
+        {
+            "id": 264,
+            "section": "cm:List items",
+            "md": "123456789. ok\n",
+            "exact": true,
+            "html": "<ol start=\"123456789\">\n<li>ok</li>\n</ol>\n"
+        },
+        {
+            "id": 265,
+            "section": "cm:List items",
+            "md": "1234567890. not ok\n",
+            "exact": true,
+            "html": "<p>1234567890. not ok</p>\n"
+        },
+        {
+            "id": 266,
+            "section": "cm:List items",
+            "md": "0. ok\n",
+            "exact": true,
+            "html": "<ol start=\"0\">\n<li>ok</li>\n</ol>\n"
+        },
+        {
+            "id": 267,
+            "section": "cm:List items",
+            "md": "003. ok\n",
+            "exact": true,
+            "html": "<ol start=\"3\">\n<li>ok</li>\n</ol>\n"
+        },
+        {
+            "id": 268,
+            "section": "cm:List items",
+            "md": "-1. not ok\n",
+            "exact": true,
+            "html": "<p>-1. not ok</p>\n"
+        },
+        {
+            "id": 269,
+            "section": "cm:List items",
+            "md": "- foo\n\n      bar\n",
+            "exact": true,
+            "html": "<ul>\n<li>\n<p>foo</p>\n<pre><code>bar\n</code></pre>\n</li>\n</ul>\n"
+        },
+        {
+            "id": 270,
+            "section": "cm:List items",
+            "md": "  10.  foo\n\n           bar\n",
+            "exact": true,
+            "html": "<ol start=\"10\">\n<li>\n<p>foo</p>\n<pre><code>  bar\n</code></pre>\n</li>\n</ol>\n"
+        },
+        {
+            "id": 271,
+            "section": "cm:List items",
+            "md": "    indented code\n\nparagraph\n\n    more code\n",
+            "exact": true,
+            "html": "<p>indented code</p>\n<p>paragraph</p>\n<pre><code>more code\n</code></pre>\n"
+        },
+        {
+            "id": 272,
+            "section": "cm:List items",
+            "md": "1.     indented code\n\n   paragraph\n\n       more code\n",
+            "exact": true,
+            "html": "<ol>\n<li>\n<pre><code>indented code\n</code></pre>\n<p>paragraph</p>\n<pre><code>more code\n</code></pre>\n</li>\n</ol>\n"
+        },
+        {
+            "id": 273,
+            "section": "cm:List items",
+            "md": "1.      indented code\n\n   paragraph\n\n       more code\n",
+            "exact": true,
+            "html": "<ol>\n<li>\n<pre><code> indented code\n</code></pre>\n<p>paragraph</p>\n<pre><code>more code\n</code></pre>\n</li>\n</ol>\n"
+        },
+        {
+            "id": 274,
+            "section": "cm:List items",
+            "md": "   foo\n\nbar\n",
+            "exact": true,
+            "html": "<p>foo</p>\n<p>bar</p>\n"
+        },
+        {
+            "id": 275,
+            "section": "cm:List items",
+            "md": "-    foo\n\n  bar\n",
+            "exact": true,
+            "html": "<ul>\n<li>foo</li>\n</ul>\n<p>bar</p>\n"
+        },
+        {
+            "id": 276,
+            "section": "cm:List items",
+            "md": "-  foo\n\n   bar\n",
+            "exact": true,
+            "html": "<ul>\n<li>\n<p>foo</p>\n<p>bar</p>\n</li>\n</ul>\n"
+        },
+        {
+            "id": 277,
+            "section": "cm:List items",
+            "md": "-\n  foo\n-\n  ```\n  bar\n  ```\n-\n      baz\n",
+            "exact": true,
+            "html": "<ul>\n<li>foo</li>\n<li>\n<pre><code>bar\n</code></pre>\n</li>\n<li>\n<pre><code>baz\n</code></pre>\n</li>\n</ul>\n"
+        },
+        {
+            "id": 278,
+            "section": "cm:List items",
+            "md": "-   \n  foo\n",
+            "exact": true,
+            "html": "<ul>\n<li>foo</li>\n</ul>\n"
+        },
+        {
+            "id": 279,
+            "section": "cm:List items",
+            "md": "-\n\n  foo\n",
+            "exact": true,
+            "html": "<ul>\n<li></li>\n</ul>\n<p>foo</p>\n"
+        },
+        {
+            "id": 280,
+            "section": "cm:List items",
+            "md": "- foo\n-\n- bar\n",
+            "exact": true,
+            "html": "<ul>\n<li>foo</li>\n<li></li>\n<li>bar</li>\n</ul>\n"
+        },
+        {
+            "id": 281,
+            "section": "cm:List items",
+            "md": "- foo\n-   \n- bar\n",
+            "exact": true,
+            "html": "<ul>\n<li>foo</li>\n<li></li>\n<li>bar</li>\n</ul>\n"
+        },
+        {
+            "id": 282,
+            "section": "cm:List items",
+            "md": "1. foo\n2.\n3. bar\n",
+            "exact": true,
+            "html": "<ol>\n<li>foo</li>\n<li></li>\n<li>bar</li>\n</ol>\n"
+        },
+        {
+            "id": 283,
+            "section": "cm:List items",
+            "md": "*\n",
+            "exact": true,
+            "html": "<ul>\n<li></li>\n</ul>\n"
+        },
+        {
+            "id": 284,
+            "section": "cm:List items",
+            "md": "foo\n*\n\nfoo\n1.\n",
+            "exact": true,
+            "html": "<p>foo\n*</p>\n<p>foo\n1.</p>\n"
+        },
+        {
+            "id": 285,
+            "section": "cm:List items",
+            "md": " 1.  A paragraph\n     with two lines.\n\n         indented code\n\n     > A block quote.\n",
+            "exact": true,
+            "html": "<ol>\n<li>\n<p>A paragraph\nwith two lines.</p>\n<pre><code> indented code\n</code></pre>\n<blockquote>\n<p>A block quote.</p>\n</blockquote>\n</li>\n</ol>\n"
+        },
+        {
+            "id": 286,
+            "section": "cm:List items",
+            "md": "  1.  A paragraph\n      with two lines.\n\n          indented code\n\n      > A block quote.\n",
+            "exact": true,
+            "html": "<ol>\n<li>\n<p>A paragraph\nwith two lines.</p>\n<pre><code>  indented code\n</code></pre>\n<blockquote>\n<p>A block quote.</p>\n</blockquote>\n</li>\n</ol>\n"
+        },
+        {
+            "id": 287,
+            "section": "cm:List items",
+            "md": "   1.  A paragraph\n       with two lines.\n\n           indented code\n\n       > A block quote.\n",
+            "exact": true,
+            "html": "<ol>\n<li>\n<p>A paragraph\nwith two lines.</p>\n<pre><code>   indented code\n</code></pre>\n<blockquote>\n<p>A block quote.</p>\n</blockquote>\n</li>\n</ol>\n"
+        },
+        {
+            "id": 288,
+            "section": "cm:List items",
+            "md": "    1.  A paragraph\n        with two lines.\n\n            indented code\n\n        > A block quote.\n",
+            "exact": true,
+            "html": "<ol>\n<li>\n<p>A paragraph\nwith two lines.</p>\n<pre><code>    indented code\n\n&gt; A block quote.\n</code></pre>\n</li>\n</ol>\n"
+        },
+        {
+            "id": 289,
+            "section": "cm:List items",
+            "md": "  1.  A paragraph\nwith two lines.\n\n          indented code\n\n      > A block quote.\n",
+            "exact": true,
+            "html": "<ol>\n<li>\n<p>A paragraph\nwith two lines.</p>\n<pre><code>  indented code\n</code></pre>\n<blockquote>\n<p>A block quote.</p>\n</blockquote>\n</li>\n</ol>\n"
+        },
+        {
+            "id": 290,
+            "section": "cm:List items",
+            "md": "  1.  A paragraph\n    with two lines.\n",
+            "exact": true,
+            "html": "<ol>\n<li>A paragraph\nwith two lines.</li>\n</ol>\n"
+        },
+        {
+            "id": 291,
+            "section": "cm:List items",
+            "md": "> 1. > Blockquote\ncontinued here.\n",
+            "exact": true,
+            "html": "<blockquote>\n<ol>\n<li>\n<blockquote>\n<p>Blockquote\ncontinued here.</p>\n</blockquote>\n</li>\n</ol>\n</blockquote>\n"
+        },
+        {
+            "id": 292,
+            "section": "cm:List items",
+            "md": "> 1. > Blockquote\n> continued here.\n",
+            "exact": true,
+            "html": "<blockquote>\n<ol>\n<li>\n<blockquote>\n<p>Blockquote\ncontinued here.</p>\n</blockquote>\n</li>\n</ol>\n</blockquote>\n"
+        },
+        {
+            "id": 293,
+            "section": "cm:List items",
+            "md": "- foo\n  - bar\n    - baz\n      - boo\n",
+            "exact": true,
+            "html": "<ul>\n<li>foo\n<ul>\n<li>bar\n<ul>\n<li>baz\n<ul>\n<li>boo</li>\n</ul>\n</li>\n</ul>\n</li>\n</ul>\n</li>\n</ul>\n"
+        },
+        {
+            "id": 294,
+            "section": "cm:List items",
+            "md": "- foo\n - bar\n  - baz\n   - boo\n",
+            "exact": true,
+            "html": "<ul>\n<li>foo</li>\n<li>bar</li>\n<li>baz</li>\n<li>boo</li>\n</ul>\n"
+        },
+        {
+            "id": 295,
+            "section": "cm:List items",
+            "md": "10) foo\n    - bar\n",
+            "exact": true,
+            "html": "<ol start=\"10\">\n<li>foo\n<ul>\n<li>bar</li>\n</ul>\n</li>\n</ol>\n"
+        },
+        {
+            "id": 296,
+            "section": "cm:List items",
+            "md": "10) foo\n   - bar\n",
+            "exact": true,
+            "html": "<ol start=\"10\">\n<li>foo</li>\n</ol>\n<ul>\n<li>bar</li>\n</ul>\n"
+        },
+        {
+            "id": 297,
+            "section": "cm:List items",
+            "md": "- - foo\n",
+            "exact": true,
+            "html": "<ul>\n<li>\n<ul>\n<li>foo</li>\n</ul>\n</li>\n</ul>\n"
+        },
+        {
+            "id": 298,
+            "section": "cm:List items",
+            "md": "1. - 2. foo\n",
+            "exact": true,
+            "html": "<ol>\n<li>\n<ul>\n<li>\n<ol start=\"2\">\n<li>foo</li>\n</ol>\n</li>\n</ul>\n</li>\n</ol>\n"
+        },
+        {
+            "id": 299,
+            "section": "cm:List items",
+            "md": "- # Foo\n- Bar\n  ---\n  baz\n",
+            "exact": true,
+            "html": "<ul>\n<li>\n<h1>Foo</h1>\n</li>\n<li>\n<h2>Bar</h2>\nbaz</li>\n</ul>\n"
+        },
+        {
+            "id": 300,
+            "section": "cm:Lists",
+            "md": "- foo\n- bar\n+ baz\n",
+            "exact": true,
+            "html": "<ul>\n<li>foo</li>\n<li>bar</li>\n</ul>\n<ul>\n<li>baz</li>\n</ul>\n"
+        },
+        {
+            "id": 301,
+            "section": "cm:Lists",
+            "md": "1. foo\n2. bar\n3) baz\n",
+            "exact": true,
+            "html": "<ol>\n<li>foo</li>\n<li>bar</li>\n</ol>\n<ol start=\"3\">\n<li>baz</li>\n</ol>\n"
+        },
+        {
+            "id": 302,
+            "section": "cm:Lists",
+            "md": "Foo\n- bar\n- baz\n",
+            "exact": true,
+            "html": "<p>Foo</p>\n<ul>\n<li>bar</li>\n<li>baz</li>\n</ul>\n"
+        },
+        {
+            "id": 303,
+            "section": "cm:Lists",
+            "md": "The number of windows in my house is\n14.  The number of doors is 6.\n",
+            "exact": true,
+            "html": "<p>The number of windows in my house is\n14.  The number of doors is 6.</p>\n"
+        },
+        {
+            "id": 304,
+            "section": "cm:Lists",
+            "md": "The number of windows in my house is\n1.  The number of doors is 6.\n",
+            "exact": true,
+            "html": "<p>The number of windows in my house is</p>\n<ol>\n<li>The number of doors is 6.</li>\n</ol>\n"
+        },
+        {
+            "id": 305,
+            "section": "cm:Lists",
+            "md": "- foo\n\n- bar\n\n\n- baz\n",
+            "exact": true,
+            "html": "<ul>\n<li>\n<p>foo</p>\n</li>\n<li>\n<p>bar</p>\n</li>\n<li>\n<p>baz</p>\n</li>\n</ul>\n"
+        },
+        {
+            "id": 306,
+            "section": "cm:Lists",
+            "md": "- foo\n  - bar\n    - baz\n\n\n      bim\n",
+            "exact": true,
+            "html": "<ul>\n<li>foo\n<ul>\n<li>bar\n<ul>\n<li>\n<p>baz</p>\n<p>bim</p>\n</li>\n</ul>\n</li>\n</ul>\n</li>\n</ul>\n"
+        },
+        {
+            "id": 307,
+            "section": "cm:Lists",
+            "md": "- foo\n- bar\n\n<!-- -->\n\n- baz\n- bim\n",
+            "exact": false,
+            "html": "<ul>\n<li>foo</li>\n<li>bar</li>\n</ul>\n\n<ul>\n<li>baz</li>\n<li>bim</li>\n</ul>\n"
+        },
+        {
+            "id": 308,
+            "section": "cm:Lists",
+            "md": "-   foo\n\n    notcode\n\n-   foo\n\n<!-- -->\n\n    code\n",
+            "exact": false,
+            "html": "<ul>\n<li>\n<p>foo</p>\n<p>notcode</p>\n</li>\n<li>\n<p>foo</p>\n</li>\n</ul>\n\n<pre><code>code\n</code></pre>\n"
+        },
+        {
+            "id": 309,
+            "section": "cm:Lists",
+            "md": "- a\n - b\n  - c\n   - d\n  - e\n - f\n- g\n",
+            "exact": true,
+            "html": "<ul>\n<li>a</li>\n<li>b</li>\n<li>c</li>\n<li>d</li>\n<li>e</li>\n<li>f</li>\n<li>g</li>\n</ul>\n"
+        },
+        {
+            "id": 310,
+            "section": "cm:Lists",
+            "md": "1. a\n\n  2. b\n\n   3. c\n",
+            "exact": true,
+            "html": "<ol>\n<li>\n<p>a</p>\n</li>\n<li>\n<p>b</p>\n</li>\n<li>\n<p>c</p>\n</li>\n</ol>\n"
+        },
+        {
+            "id": 311,
+            "section": "cm:Lists",
+            "md": "- a\n - b\n  - c\n   - d\n    - e\n",
+            "exact": true,
+            "html": "<ul>\n<li>a</li>\n<li>b</li>\n<li>c</li>\n<li>d\n- e</li>\n</ul>\n"
+        },
+        {
+            "id": 312,
+            "section": "cm:Lists",
+            "md": "1. a\n\n  2. b\n\n    3. c\n",
+            "exact": true,
+            "html": "<ol>\n<li>\n<p>a</p>\n</li>\n<li>\n<p>b</p>\n</li>\n</ol>\n<pre><code>3. c\n</code></pre>\n"
+        },
+        {
+            "id": 313,
+            "section": "cm:Lists",
+            "md": "- a\n- b\n\n- c\n",
+            "exact": true,
+            "html": "<ul>\n<li>\n<p>a</p>\n</li>\n<li>\n<p>b</p>\n</li>\n<li>\n<p>c</p>\n</li>\n</ul>\n"
+        },
+        {
+            "id": 314,
+            "section": "cm:Lists",
+            "md": "* a\n*\n\n* c\n",
+            "exact": true,
+            "html": "<ul>\n<li>\n<p>a</p>\n</li>\n<li></li>\n<li>\n<p>c</p>\n</li>\n</ul>\n"
+        },
+        {
+            "id": 315,
+            "section": "cm:Lists",
+            "md": "- a\n- b\n\n  c\n- d\n",
+            "exact": true,
+            "html": "<ul>\n<li>\n<p>a</p>\n</li>\n<li>\n<p>b</p>\n<p>c</p>\n</li>\n<li>\n<p>d</p>\n</li>\n</ul>\n"
+        },
+        {
+            "id": 316,
+            "section": "cm:Lists",
+            "md": "- a\n- b\n\n  [ref]: /url\n- d\n",
+            "exact": true,
+            "html": "<ul>\n<li>\n<p>a</p>\n</li>\n<li>\n<p>b</p>\n</li>\n<li>\n<p>d</p>\n</li>\n</ul>\n"
+        },
+        {
+            "id": 317,
+            "section": "cm:Lists",
+            "md": "- a\n- ```\n  b\n\n\n  ```\n- c\n",
+            "exact": true,
+            "html": "<ul>\n<li>a</li>\n<li>\n<pre><code>b\n\n\n</code></pre>\n</li>\n<li>c</li>\n</ul>\n"
+        },
+        {
+            "id": 318,
+            "section": "cm:Lists",
+            "md": "- a\n  - b\n\n    c\n- d\n",
+            "exact": true,
+            "html": "<ul>\n<li>a\n<ul>\n<li>\n<p>b</p>\n<p>c</p>\n</li>\n</ul>\n</li>\n<li>d</li>\n</ul>\n"
+        },
+        {
+            "id": 319,
+            "section": "cm:Lists",
+            "md": "* a\n  > b\n  >\n* c\n",
+            "exact": true,
+            "html": "<ul>\n<li>a\n<blockquote>\n<p>b</p>\n</blockquote>\n</li>\n<li>c</li>\n</ul>\n"
+        },
+        {
+            "id": 320,
+            "section": "cm:Lists",
+            "md": "- a\n  > b\n  ```\n  c\n  ```\n- d\n",
+            "exact": true,
+            "html": "<ul>\n<li>a\n<blockquote>\n<p>b</p>\n</blockquote>\n<pre><code>c\n</code></pre>\n</li>\n<li>d</li>\n</ul>\n"
+        },
+        {
+            "id": 321,
+            "section": "cm:Lists",
+            "md": "- a\n",
+            "exact": true,
+            "html": "<ul>\n<li>a</li>\n</ul>\n"
+        },
+        {
+            "id": 322,
+            "section": "cm:Lists",
+            "md": "- a\n  - b\n",
+            "exact": true,
+            "html": "<ul>\n<li>a\n<ul>\n<li>b</li>\n</ul>\n</li>\n</ul>\n"
+        },
+        {
+            "id": 323,
+            "section": "cm:Lists",
+            "md": "1. ```\n   foo\n   ```\n\n   bar\n",
+            "exact": true,
+            "html": "<ol>\n<li>\n<pre><code>foo\n</code></pre>\n<p>bar</p>\n</li>\n</ol>\n"
+        },
+        {
+            "id": 324,
+            "section": "cm:Lists",
+            "md": "* foo\n  * bar\n\n  baz\n",
+            "exact": true,
+            "html": "<ul>\n<li>\n<p>foo</p>\n<ul>\n<li>bar</li>\n</ul>\n<p>baz</p>\n</li>\n</ul>\n"
+        },
+        {
+            "id": 325,
+            "section": "cm:Lists",
+            "md": "- a\n  - b\n  - c\n\n- d\n  - e\n  - f\n",
+            "exact": true,
+            "html": "<ul>\n<li>\n<p>a</p>\n<ul>\n<li>b</li>\n<li>c</li>\n</ul>\n</li>\n<li>\n<p>d</p>\n<ul>\n<li>e</li>\n<li>f</li>\n</ul>\n</li>\n</ul>\n"
+        },
+        {
+            "id": 326,
+            "section": "cm:Inlines",
+            "md": "`hi`lo`\n",
+            "exact": true,
+            "html": "<p><code>hi</code>lo`</p>\n"
+        },
+        {
+            "id": 327,
+            "section": "cm:Code spans",
+            "md": "`foo`\n",
+            "exact": true,
+            "html": "<p><code>foo</code></p>\n"
+        },
+        {
+            "id": 328,
+            "section": "cm:Code spans",
+            "md": "`` foo ` bar ``\n",
+            "exact": true,
+            "html": "<p><code>foo ` bar</code></p>\n"
+        },
+        {
+            "id": 329,
+            "section": "cm:Code spans",
+            "md": "` `` `\n",
+            "exact": true,
+            "html": "<p><code>``</code></p>\n"
+        },
+        {
+            "id": 330,
+            "section": "cm:Code spans",
+            "md": "`  ``  `\n",
+            "exact": true,
+            "html": "<p><code> `` </code></p>\n"
+        },
+        {
+            "id": 331,
+            "section": "cm:Code spans",
+            "md": "` a`\n",
+            "exact": true,
+            "html": "<p><code> a</code></p>\n"
+        },
+        {
+            "id": 332,
+            "section": "cm:Code spans",
+            "md": "` b `\n",
+            "exact": true,
+            "html": "<p><code> b </code></p>\n"
+        },
+        {
+            "id": 333,
+            "section": "cm:Code spans",
+            "md": "` `\n`  `\n",
+            "exact": true,
+            "html": "<p><code> </code>\n<code>  </code></p>\n"
+        },
+        {
+            "id": 334,
+            "section": "cm:Code spans",
+            "md": "``\nfoo\nbar  \nbaz\n``\n",
+            "exact": true,
+            "html": "<p><code>foo bar   baz</code></p>\n"
+        },
+        {
+            "id": 335,
+            "section": "cm:Code spans",
+            "md": "``\nfoo \n``\n",
+            "exact": true,
+            "html": "<p><code>foo </code></p>\n"
+        },
+        {
+            "id": 336,
+            "section": "cm:Code spans",
+            "md": "`foo   bar \nbaz`\n",
+            "exact": true,
+            "html": "<p><code>foo   bar  baz</code></p>\n"
+        },
+        {
+            "id": 337,
+            "section": "cm:Code spans",
+            "md": "`foo\\`bar`\n",
+            "exact": true,
+            "html": "<p><code>foo\\</code>bar`</p>\n"
+        },
+        {
+            "id": 338,
+            "section": "cm:Code spans",
+            "md": "``foo`bar``\n",
+            "exact": true,
+            "html": "<p><code>foo`bar</code></p>\n"
+        },
+        {
+            "id": 339,
+            "section": "cm:Code spans",
+            "md": "` foo `` bar `\n",
+            "exact": true,
+            "html": "<p><code>foo `` bar</code></p>\n"
+        },
+        {
+            "id": 340,
+            "section": "cm:Code spans",
+            "md": "*foo`*`\n",
+            "exact": true,
+            "html": "<p>*foo<code>*</code></p>\n"
+        },
+        {
+            "id": 341,
+            "section": "cm:Code spans",
+            "md": "[not a `link](/foo`)\n",
+            "exact": true,
+            "html": "<p>[not a <code>link](/foo</code>)</p>\n"
+        },
+        {
+            "id": 342,
+            "section": "cm:Code spans",
+            "md": "`<a href=\"`\">`\n",
+            "exact": true,
+            "html": "<p><code>&lt;a href=&quot;</code>&quot;&gt;`</p>\n"
+        },
+        {
+            "id": 343,
+            "section": "cm:Code spans",
+            "md": "<a href=\"`\">`\n",
+            "exact": true,
+            "html": "<p>`</p>\n"
+        },
+        {
+            "id": 344,
+            "section": "cm:Code spans",
+            "md": "`<https://foo.bar.`baz>`\n",
+            "exact": true,
+            "html": "<p><code>&lt;https://foo.bar.</code>baz&gt;`</p>\n"
+        },
+        {
+            "id": 345,
+            "section": "cm:Code spans",
+            "md": "<https://foo.bar.`baz>`\n",
+            "exact": true,
+            "html": "<p><a href=\"https://foo.bar.%60baz\">https://foo.bar.`baz</a>`</p>\n"
+        },
+        {
+            "id": 346,
+            "section": "cm:Code spans",
+            "md": "```foo``\n",
+            "exact": true,
+            "html": "<p>```foo``</p>\n"
+        },
+        {
+            "id": 347,
+            "section": "cm:Code spans",
+            "md": "`foo\n",
+            "exact": true,
+            "html": "<p>`foo</p>\n"
+        },
+        {
+            "id": 348,
+            "section": "cm:Code spans",
+            "md": "`foo``bar``\n",
+            "exact": true,
+            "html": "<p>`foo<code>bar</code></p>\n"
+        },
+        {
+            "id": 349,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "*foo bar*\n",
+            "exact": true,
+            "html": "<p><em>foo bar</em></p>\n"
+        },
+        {
+            "id": 350,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "a * foo bar*\n",
+            "exact": true,
+            "html": "<p>a * foo bar*</p>\n"
+        },
+        {
+            "id": 351,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "a*\"foo\"*\n",
+            "exact": true,
+            "html": "<p>a*&quot;foo&quot;*</p>\n"
+        },
+        {
+            "id": 352,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "* a *\n",
+            "exact": true,
+            "html": "<p>* a *</p>\n"
+        },
+        {
+            "id": 353,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "*$*alpha.\n\n*£*bravo.\n\n*€*charlie.\n",
+            "exact": true,
+            "html": "<p>*$*alpha.</p>\n<p>*£*bravo.</p>\n<p>*€*charlie.</p>\n"
+        },
+        {
+            "id": 354,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "foo*bar*\n",
+            "exact": true,
+            "html": "<p>foo<em>bar</em></p>\n"
+        },
+        {
+            "id": 355,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "5*6*78\n",
+            "exact": true,
+            "html": "<p>5<em>6</em>78</p>\n"
+        },
+        {
+            "id": 356,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "_foo bar_\n",
+            "exact": true,
+            "html": "<p><em>foo bar</em></p>\n"
+        },
+        {
+            "id": 357,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "_ foo bar_\n",
+            "exact": true,
+            "html": "<p>_ foo bar_</p>\n"
+        },
+        {
+            "id": 358,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "a_\"foo\"_\n",
+            "exact": true,
+            "html": "<p>a_&quot;foo&quot;_</p>\n"
+        },
+        {
+            "id": 359,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "foo_bar_\n",
+            "exact": true,
+            "html": "<p>foo_bar_</p>\n"
+        },
+        {
+            "id": 360,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "5_6_78\n",
+            "exact": true,
+            "html": "<p>5_6_78</p>\n"
+        },
+        {
+            "id": 361,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "пристаням_стремятся_\n",
+            "exact": true,
+            "html": "<p>пристаням_стремятся_</p>\n"
+        },
+        {
+            "id": 362,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "aa_\"bb\"_cc\n",
+            "exact": true,
+            "html": "<p>aa_&quot;bb&quot;_cc</p>\n"
+        },
+        {
+            "id": 363,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "foo-_(bar)_\n",
+            "exact": true,
+            "html": "<p>foo-<em>(bar)</em></p>\n"
+        },
+        {
+            "id": 364,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "_foo*\n",
+            "exact": true,
+            "html": "<p>_foo*</p>\n"
+        },
+        {
+            "id": 365,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "*foo bar *\n",
+            "exact": true,
+            "html": "<p>*foo bar *</p>\n"
+        },
+        {
+            "id": 366,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "*foo bar\n*\n",
+            "exact": true,
+            "html": "<p>*foo bar\n*</p>\n"
+        },
+        {
+            "id": 367,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "*(*foo)\n",
+            "exact": true,
+            "html": "<p>*(*foo)</p>\n"
+        },
+        {
+            "id": 368,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "*(*foo*)*\n",
+            "exact": true,
+            "html": "<p><em>(<em>foo</em>)</em></p>\n"
+        },
+        {
+            "id": 369,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "*foo*bar\n",
+            "exact": true,
+            "html": "<p><em>foo</em>bar</p>\n"
+        },
+        {
+            "id": 370,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "_foo bar _\n",
+            "exact": true,
+            "html": "<p>_foo bar _</p>\n"
+        },
+        {
+            "id": 371,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "_(_foo)\n",
+            "exact": true,
+            "html": "<p>_(_foo)</p>\n"
+        },
+        {
+            "id": 372,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "_(_foo_)_\n",
+            "exact": true,
+            "html": "<p><em>(<em>foo</em>)</em></p>\n"
+        },
+        {
+            "id": 373,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "_foo_bar\n",
+            "exact": true,
+            "html": "<p>_foo_bar</p>\n"
+        },
+        {
+            "id": 374,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "_пристаням_стремятся\n",
+            "exact": true,
+            "html": "<p>_пристаням_стремятся</p>\n"
+        },
+        {
+            "id": 375,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "_foo_bar_baz_\n",
+            "exact": true,
+            "html": "<p><em>foo_bar_baz</em></p>\n"
+        },
+        {
+            "id": 376,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "_(bar)_.\n",
+            "exact": true,
+            "html": "<p><em>(bar)</em>.</p>\n"
+        },
+        {
+            "id": 377,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "**foo bar**\n",
+            "exact": true,
+            "html": "<p><strong>foo bar</strong></p>\n"
+        },
+        {
+            "id": 378,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "** foo bar**\n",
+            "exact": true,
+            "html": "<p>** foo bar**</p>\n"
+        },
+        {
+            "id": 379,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "a**\"foo\"**\n",
+            "exact": true,
+            "html": "<p>a**&quot;foo&quot;**</p>\n"
+        },
+        {
+            "id": 380,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "foo**bar**\n",
+            "exact": true,
+            "html": "<p>foo<strong>bar</strong></p>\n"
+        },
+        {
+            "id": 381,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "__foo bar__\n",
+            "exact": true,
+            "html": "<p><strong>foo bar</strong></p>\n"
+        },
+        {
+            "id": 382,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "__ foo bar__\n",
+            "exact": true,
+            "html": "<p>__ foo bar__</p>\n"
+        },
+        {
+            "id": 383,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "__\nfoo bar__\n",
+            "exact": true,
+            "html": "<p>__\nfoo bar__</p>\n"
+        },
+        {
+            "id": 384,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "a__\"foo\"__\n",
+            "exact": true,
+            "html": "<p>a__&quot;foo&quot;__</p>\n"
+        },
+        {
+            "id": 385,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "foo__bar__\n",
+            "exact": true,
+            "html": "<p>foo__bar__</p>\n"
+        },
+        {
+            "id": 386,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "5__6__78\n",
+            "exact": true,
+            "html": "<p>5__6__78</p>\n"
+        },
+        {
+            "id": 387,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "пристаням__стремятся__\n",
+            "exact": true,
+            "html": "<p>пристаням__стремятся__</p>\n"
+        },
+        {
+            "id": 388,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "__foo, __bar__, baz__\n",
+            "exact": true,
+            "html": "<p><strong>foo, <strong>bar</strong>, baz</strong></p>\n"
+        },
+        {
+            "id": 389,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "foo-__(bar)__\n",
+            "exact": true,
+            "html": "<p>foo-<strong>(bar)</strong></p>\n"
+        },
+        {
+            "id": 390,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "**foo bar **\n",
+            "exact": true,
+            "html": "<p>**foo bar **</p>\n"
+        },
+        {
+            "id": 391,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "**(**foo)\n",
+            "exact": true,
+            "html": "<p>**(**foo)</p>\n"
+        },
+        {
+            "id": 392,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "*(**foo**)*\n",
+            "exact": true,
+            "html": "<p><em>(<strong>foo</strong>)</em></p>\n"
+        },
+        {
+            "id": 393,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "**Gomphocarpus (*Gomphocarpus physocarpus*, syn.\n*Asclepias physocarpa*)**\n",
+            "exact": true,
+            "html": "<p><strong>Gomphocarpus (<em>Gomphocarpus physocarpus</em>, syn.\n<em>Asclepias physocarpa</em>)</strong></p>\n"
+        },
+        {
+            "id": 394,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "**foo \"*bar*\" foo**\n",
+            "exact": true,
+            "html": "<p><strong>foo &quot;<em>bar</em>&quot; foo</strong></p>\n"
+        },
+        {
+            "id": 395,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "**foo**bar\n",
+            "exact": true,
+            "html": "<p><strong>foo</strong>bar</p>\n"
+        },
+        {
+            "id": 396,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "__foo bar __\n",
+            "exact": true,
+            "html": "<p>__foo bar __</p>\n"
+        },
+        {
+            "id": 397,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "__(__foo)\n",
+            "exact": true,
+            "html": "<p>__(__foo)</p>\n"
+        },
+        {
+            "id": 398,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "_(__foo__)_\n",
+            "exact": true,
+            "html": "<p><em>(<strong>foo</strong>)</em></p>\n"
+        },
+        {
+            "id": 399,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "__foo__bar\n",
+            "exact": true,
+            "html": "<p>__foo__bar</p>\n"
+        },
+        {
+            "id": 400,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "__пристаням__стремятся\n",
+            "exact": true,
+            "html": "<p>__пристаням__стремятся</p>\n"
+        },
+        {
+            "id": 401,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "__foo__bar__baz__\n",
+            "exact": true,
+            "html": "<p><strong>foo__bar__baz</strong></p>\n"
+        },
+        {
+            "id": 402,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "__(bar)__.\n",
+            "exact": true,
+            "html": "<p><strong>(bar)</strong>.</p>\n"
+        },
+        {
+            "id": 403,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "*foo [bar](/url)*\n",
+            "exact": true,
+            "html": "<p><em>foo <a href=\"/url\">bar</a></em></p>\n"
+        },
+        {
+            "id": 404,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "*foo\nbar*\n",
+            "exact": true,
+            "html": "<p><em>foo\nbar</em></p>\n"
+        },
+        {
+            "id": 405,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "_foo __bar__ baz_\n",
+            "exact": true,
+            "html": "<p><em>foo <strong>bar</strong> baz</em></p>\n"
+        },
+        {
+            "id": 406,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "_foo _bar_ baz_\n",
+            "exact": true,
+            "html": "<p><em>foo <em>bar</em> baz</em></p>\n"
+        },
+        {
+            "id": 407,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "__foo_ bar_\n",
+            "exact": true,
+            "html": "<p><em><em>foo</em> bar</em></p>\n"
+        },
+        {
+            "id": 408,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "*foo *bar**\n",
+            "exact": true,
+            "html": "<p><em>foo <em>bar</em></em></p>\n"
+        },
+        {
+            "id": 409,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "*foo **bar** baz*\n",
+            "exact": true,
+            "html": "<p><em>foo <strong>bar</strong> baz</em></p>\n"
+        },
+        {
+            "id": 410,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "*foo**bar**baz*\n",
+            "exact": true,
+            "html": "<p><em>foo<strong>bar</strong>baz</em></p>\n"
+        },
+        {
+            "id": 411,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "*foo**bar*\n",
+            "exact": true,
+            "html": "<p><em>foo**bar</em></p>\n"
+        },
+        {
+            "id": 412,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "***foo** bar*\n",
+            "exact": true,
+            "html": "<p><em><strong>foo</strong> bar</em></p>\n"
+        },
+        {
+            "id": 413,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "*foo **bar***\n",
+            "exact": true,
+            "html": "<p><em>foo <strong>bar</strong></em></p>\n"
+        },
+        {
+            "id": 414,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "*foo**bar***\n",
+            "exact": true,
+            "html": "<p><em>foo<strong>bar</strong></em></p>\n"
+        },
+        {
+            "id": 415,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "foo***bar***baz\n",
+            "exact": true,
+            "html": "<p>foo<em><strong>bar</strong></em>baz</p>\n"
+        },
+        {
+            "id": 416,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "foo******bar*********baz\n",
+            "exact": true,
+            "html": "<p>foo<strong><strong><strong>bar</strong></strong></strong>***baz</p>\n"
+        },
+        {
+            "id": 417,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "*foo **bar *baz* bim** bop*\n",
+            "exact": true,
+            "html": "<p><em>foo <strong>bar <em>baz</em> bim</strong> bop</em></p>\n"
+        },
+        {
+            "id": 418,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "*foo [*bar*](/url)*\n",
+            "exact": true,
+            "html": "<p><em>foo <a href=\"/url\"><em>bar</em></a></em></p>\n"
+        },
+        {
+            "id": 419,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "** is not an empty emphasis\n",
+            "exact": true,
+            "html": "<p>** is not an empty emphasis</p>\n"
+        },
+        {
+            "id": 420,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "**** is not an empty strong emphasis\n",
+            "exact": true,
+            "html": "<p>**** is not an empty strong emphasis</p>\n"
+        },
+        {
+            "id": 421,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "**foo [bar](/url)**\n",
+            "exact": true,
+            "html": "<p><strong>foo <a href=\"/url\">bar</a></strong></p>\n"
+        },
+        {
+            "id": 422,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "**foo\nbar**\n",
+            "exact": true,
+            "html": "<p><strong>foo\nbar</strong></p>\n"
+        },
+        {
+            "id": 423,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "__foo _bar_ baz__\n",
+            "exact": true,
+            "html": "<p><strong>foo <em>bar</em> baz</strong></p>\n"
+        },
+        {
+            "id": 424,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "__foo __bar__ baz__\n",
+            "exact": true,
+            "html": "<p><strong>foo <strong>bar</strong> baz</strong></p>\n"
+        },
+        {
+            "id": 425,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "____foo__ bar__\n",
+            "exact": true,
+            "html": "<p><strong><strong>foo</strong> bar</strong></p>\n"
+        },
+        {
+            "id": 426,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "**foo **bar****\n",
+            "exact": true,
+            "html": "<p><strong>foo <strong>bar</strong></strong></p>\n"
+        },
+        {
+            "id": 427,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "**foo *bar* baz**\n",
+            "exact": true,
+            "html": "<p><strong>foo <em>bar</em> baz</strong></p>\n"
+        },
+        {
+            "id": 428,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "**foo*bar*baz**\n",
+            "exact": true,
+            "html": "<p><strong>foo<em>bar</em>baz</strong></p>\n"
+        },
+        {
+            "id": 429,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "***foo* bar**\n",
+            "exact": true,
+            "html": "<p><strong><em>foo</em> bar</strong></p>\n"
+        },
+        {
+            "id": 430,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "**foo *bar***\n",
+            "exact": true,
+            "html": "<p><strong>foo <em>bar</em></strong></p>\n"
+        },
+        {
+            "id": 431,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "**foo *bar **baz**\nbim* bop**\n",
+            "exact": true,
+            "html": "<p><strong>foo <em>bar <strong>baz</strong>\nbim</em> bop</strong></p>\n"
+        },
+        {
+            "id": 432,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "**foo [*bar*](/url)**\n",
+            "exact": true,
+            "html": "<p><strong>foo <a href=\"/url\"><em>bar</em></a></strong></p>\n"
+        },
+        {
+            "id": 433,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "__ is not an empty emphasis\n",
+            "exact": true,
+            "html": "<p>__ is not an empty emphasis</p>\n"
+        },
+        {
+            "id": 434,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "____ is not an empty strong emphasis\n",
+            "exact": true,
+            "html": "<p>____ is not an empty strong emphasis</p>\n"
+        },
+        {
+            "id": 435,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "foo ***\n",
+            "exact": true,
+            "html": "<p>foo ***</p>\n"
+        },
+        {
+            "id": 436,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "foo *\\**\n",
+            "exact": true,
+            "html": "<p>foo <em>*</em></p>\n"
+        },
+        {
+            "id": 437,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "foo *_*\n",
+            "exact": true,
+            "html": "<p>foo <em>_</em></p>\n"
+        },
+        {
+            "id": 438,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "foo *****\n",
+            "exact": true,
+            "html": "<p>foo *****</p>\n"
+        },
+        {
+            "id": 439,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "foo **\\***\n",
+            "exact": true,
+            "html": "<p>foo <strong>*</strong></p>\n"
+        },
+        {
+            "id": 440,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "foo **_**\n",
+            "exact": true,
+            "html": "<p>foo <strong>_</strong></p>\n"
+        },
+        {
+            "id": 441,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "**foo*\n",
+            "exact": true,
+            "html": "<p>*<em>foo</em></p>\n"
+        },
+        {
+            "id": 442,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "*foo**\n",
+            "exact": true,
+            "html": "<p><em>foo</em>*</p>\n"
+        },
+        {
+            "id": 443,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "***foo**\n",
+            "exact": true,
+            "html": "<p>*<strong>foo</strong></p>\n"
+        },
+        {
+            "id": 444,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "****foo*\n",
+            "exact": true,
+            "html": "<p>***<em>foo</em></p>\n"
+        },
+        {
+            "id": 445,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "**foo***\n",
+            "exact": true,
+            "html": "<p><strong>foo</strong>*</p>\n"
+        },
+        {
+            "id": 446,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "*foo****\n",
+            "exact": true,
+            "html": "<p><em>foo</em>***</p>\n"
+        },
+        {
+            "id": 447,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "foo ___\n",
+            "exact": true,
+            "html": "<p>foo ___</p>\n"
+        },
+        {
+            "id": 448,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "foo _\\__\n",
+            "exact": true,
+            "html": "<p>foo <em>_</em></p>\n"
+        },
+        {
+            "id": 449,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "foo _*_\n",
+            "exact": true,
+            "html": "<p>foo <em>*</em></p>\n"
+        },
+        {
+            "id": 450,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "foo _____\n",
+            "exact": true,
+            "html": "<p>foo _____</p>\n"
+        },
+        {
+            "id": 451,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "foo __\\___\n",
+            "exact": true,
+            "html": "<p>foo <strong>_</strong></p>\n"
+        },
+        {
+            "id": 452,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "foo __*__\n",
+            "exact": true,
+            "html": "<p>foo <strong>*</strong></p>\n"
+        },
+        {
+            "id": 453,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "__foo_\n",
+            "exact": true,
+            "html": "<p>_<em>foo</em></p>\n"
+        },
+        {
+            "id": 454,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "_foo__\n",
+            "exact": true,
+            "html": "<p><em>foo</em>_</p>\n"
+        },
+        {
+            "id": 455,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "___foo__\n",
+            "exact": true,
+            "html": "<p>_<strong>foo</strong></p>\n"
+        },
+        {
+            "id": 456,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "____foo_\n",
+            "exact": true,
+            "html": "<p>___<em>foo</em></p>\n"
+        },
+        {
+            "id": 457,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "__foo___\n",
+            "exact": true,
+            "html": "<p><strong>foo</strong>_</p>\n"
+        },
+        {
+            "id": 458,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "_foo____\n",
+            "exact": true,
+            "html": "<p><em>foo</em>___</p>\n"
+        },
+        {
+            "id": 459,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "**foo**\n",
+            "exact": true,
+            "html": "<p><strong>foo</strong></p>\n"
+        },
+        {
+            "id": 460,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "*_foo_*\n",
+            "exact": true,
+            "html": "<p><em><em>foo</em></em></p>\n"
+        },
+        {
+            "id": 461,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "__foo__\n",
+            "exact": true,
+            "html": "<p><strong>foo</strong></p>\n"
+        },
+        {
+            "id": 462,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "_*foo*_\n",
+            "exact": true,
+            "html": "<p><em><em>foo</em></em></p>\n"
+        },
+        {
+            "id": 463,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "****foo****\n",
+            "exact": true,
+            "html": "<p><strong><strong>foo</strong></strong></p>\n"
+        },
+        {
+            "id": 464,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "____foo____\n",
+            "exact": true,
+            "html": "<p><strong><strong>foo</strong></strong></p>\n"
+        },
+        {
+            "id": 465,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "******foo******\n",
+            "exact": true,
+            "html": "<p><strong><strong><strong>foo</strong></strong></strong></p>\n"
+        },
+        {
+            "id": 466,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "***foo***\n",
+            "exact": true,
+            "html": "<p><em><strong>foo</strong></em></p>\n"
+        },
+        {
+            "id": 467,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "_____foo_____\n",
+            "exact": true,
+            "html": "<p><em><strong><strong>foo</strong></strong></em></p>\n"
+        },
+        {
+            "id": 468,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "*foo _bar* baz_\n",
+            "exact": true,
+            "html": "<p><em>foo _bar</em> baz_</p>\n"
+        },
+        {
+            "id": 469,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "*foo __bar *baz bim__ bam*\n",
+            "exact": true,
+            "html": "<p><em>foo <strong>bar *baz bim</strong> bam</em></p>\n"
+        },
+        {
+            "id": 470,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "**foo **bar baz**\n",
+            "exact": true,
+            "html": "<p>**foo <strong>bar baz</strong></p>\n"
+        },
+        {
+            "id": 471,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "*foo *bar baz*\n",
+            "exact": true,
+            "html": "<p>*foo <em>bar baz</em></p>\n"
+        },
+        {
+            "id": 472,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "*[bar*](/url)\n",
+            "exact": true,
+            "html": "<p>*<a href=\"/url\">bar*</a></p>\n"
+        },
+        {
+            "id": 473,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "_foo [bar_](/url)\n",
+            "exact": true,
+            "html": "<p>_foo <a href=\"/url\">bar_</a></p>\n"
+        },
+        {
+            "id": 474,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "*<img src=\"foo\" title=\"*\"/>\n",
+            "exact": true,
+            "html": "<p>*</p>\n"
+        },
+        {
+            "id": 475,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "**<a href=\"**\">\n",
+            "exact": true,
+            "html": "<p>**</p>\n"
+        },
+        {
+            "id": 476,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "__<a href=\"__\">\n",
+            "exact": true,
+            "html": "<p>__</p>\n"
+        },
+        {
+            "id": 477,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "*a `*`*\n",
+            "exact": true,
+            "html": "<p><em>a <code>*</code></em></p>\n"
+        },
+        {
+            "id": 478,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "_a `_`_\n",
+            "exact": true,
+            "html": "<p><em>a <code>_</code></em></p>\n"
+        },
+        {
+            "id": 479,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "**a<https://foo.bar/?q=**>\n",
+            "exact": true,
+            "html": "<p>**a<a href=\"https://foo.bar/?q=**\">https://foo.bar/?q=**</a></p>\n"
+        },
+        {
+            "id": 480,
+            "section": "cm:Emphasis and strong emphasis",
+            "md": "__a<https://foo.bar/?q=__>\n",
+            "exact": true,
+            "html": "<p>__a<a href=\"https://foo.bar/?q=__\">https://foo.bar/?q=__</a></p>\n"
+        },
+        {
+            "id": 481,
+            "section": "cm:Links",
+            "md": "[link](/uri \"title\")\n",
+            "exact": true,
+            "html": "<p><a href=\"/uri\" title=\"title\">link</a></p>\n"
+        },
+        {
+            "id": 482,
+            "section": "cm:Links",
+            "md": "[link](/uri)\n",
+            "exact": true,
+            "html": "<p><a href=\"/uri\">link</a></p>\n"
+        },
+        {
+            "id": 483,
+            "section": "cm:Links",
+            "md": "[](./target.md)\n",
+            "exact": true,
+            "html": "<p><a href=\"./target.md\"></a></p>\n"
+        },
+        {
+            "id": 484,
+            "section": "cm:Links",
+            "md": "[link]()\n",
+            "exact": true,
+            "html": "<p><a href=\"\">link</a></p>\n"
+        },
+        {
+            "id": 485,
+            "section": "cm:Links",
+            "md": "[link](<>)\n",
+            "exact": true,
+            "html": "<p><a href=\"\">link</a></p>\n"
+        },
+        {
+            "id": 486,
+            "section": "cm:Links",
+            "md": "[]()\n",
+            "exact": true,
+            "html": "<p><a href=\"\"></a></p>\n"
+        },
+        {
+            "id": 487,
+            "section": "cm:Links",
+            "md": "[link](/my uri)\n",
+            "exact": true,
+            "html": "<p>[link](/my uri)</p>\n"
+        },
+        {
+            "id": 488,
+            "section": "cm:Links",
+            "md": "[link](</my uri>)\n",
+            "exact": true,
+            "html": "<p><a href=\"/my%20uri\">link</a></p>\n"
+        },
+        {
+            "id": 489,
+            "section": "cm:Links",
+            "md": "[link](foo\nbar)\n",
+            "exact": true,
+            "html": "<p>[link](foo\nbar)</p>\n"
+        },
+        {
+            "id": 490,
+            "section": "cm:Links",
+            "md": "[link](<foo\nbar>)\n",
+            "exact": true,
+            "html": "<p>[link]()</p>\n"
+        },
+        {
+            "id": 491,
+            "section": "cm:Links",
+            "md": "[a](<b)c>)\n",
+            "exact": true,
+            "html": "<p><a href=\"b)c\">a</a></p>\n"
+        },
+        {
+            "id": 492,
+            "section": "cm:Links",
+            "md": "[link](<foo\\>)\n",
+            "exact": false,
+            "html": "<p>[link](&lt;foo&gt;)</p>\n"
+        },
+        {
+            "id": 493,
+            "section": "cm:Links",
+            "md": "[a](<b)c\n[a](<b)c>\n[a](<b>c)\n",
+            "exact": true,
+            "html": "<p>[a](&lt;b)c\n[a](&lt;b)c&gt;\n[a](c)</p>\n"
+        },
+        {
+            "id": 494,
+            "section": "cm:Links",
+            "md": "[link](\\(foo\\))\n",
+            "exact": true,
+            "html": "<p><a href=\"(foo)\">link</a></p>\n"
+        },
+        {
+            "id": 495,
+            "section": "cm:Links",
+            "md": "[link](foo(and(bar)))\n",
+            "exact": true,
+            "html": "<p><a href=\"foo(and(bar))\">link</a></p>\n"
+        },
+        {
+            "id": 496,
+            "section": "cm:Links",
+            "md": "[link](foo(and(bar))\n",
+            "exact": true,
+            "html": "<p>[link](foo(and(bar))</p>\n"
+        },
+        {
+            "id": 497,
+            "section": "cm:Links",
+            "md": "[link](foo\\(and\\(bar\\))\n",
+            "exact": true,
+            "html": "<p><a href=\"foo(and(bar)\">link</a></p>\n"
+        },
+        {
+            "id": 498,
+            "section": "cm:Links",
+            "md": "[link](<foo(and(bar)>)\n",
+            "exact": true,
+            "html": "<p><a href=\"foo(and(bar)\">link</a></p>\n"
+        },
+        {
+            "id": 499,
+            "section": "cm:Links",
+            "md": "[link](foo\\)\\:)\n",
+            "exact": true,
+            "html": "<p><a href=\"foo):\">link</a></p>\n"
+        },
+        {
+            "id": 500,
+            "section": "cm:Links",
+            "md": "[link](#fragment)\n\n[link](https://example.com#fragment)\n\n[link](https://example.com?foo=3#frag)\n",
+            "exact": true,
+            "html": "<p><a href=\"#fragment\">link</a></p>\n<p><a href=\"https://example.com#fragment\">link</a></p>\n<p><a href=\"https://example.com?foo=3#frag\">link</a></p>\n"
+        },
+        {
+            "id": 501,
+            "section": "cm:Links",
+            "md": "[link](foo\\bar)\n",
+            "exact": true,
+            "html": "<p><a href=\"foo%5Cbar\">link</a></p>\n"
+        },
+        {
+            "id": 502,
+            "section": "cm:Links",
+            "md": "[link](foo%20b&auml;)\n",
+            "exact": true,
+            "html": "<p><a href=\"foo%20b%C3%A4\">link</a></p>\n"
+        },
+        {
+            "id": 503,
+            "section": "cm:Links",
+            "md": "[link](\"title\")\n",
+            "exact": true,
+            "html": "<p><a href=\"%22title%22\">link</a></p>\n"
+        },
+        {
+            "id": 504,
+            "section": "cm:Links",
+            "md": "[link](/url \"title\")\n[link](/url 'title')\n[link](/url (title))\n",
+            "exact": true,
+            "html": "<p><a href=\"/url\" title=\"title\">link</a>\n<a href=\"/url\" title=\"title\">link</a>\n<a href=\"/url\" title=\"title\">link</a></p>\n"
+        },
+        {
+            "id": 505,
+            "section": "cm:Links",
+            "md": "[link](/url \"title \\\"&quot;\")\n",
+            "exact": true,
+            "html": "<p><a href=\"/url\" title=\"title &quot;&quot;\">link</a></p>\n"
+        },
+        {
+            "id": 506,
+            "section": "cm:Links",
+            "md": "[link](/url \"title\")\n",
+            "exact": true,
+            "html": "<p><a href=\"/url%C2%A0%22title%22\">link</a></p>\n"
+        },
+        {
+            "id": 507,
+            "section": "cm:Links",
+            "md": "[link](/url \"title \"and\" title\")\n",
+            "exact": true,
+            "html": "<p>[link](/url &quot;title &quot;and&quot; title&quot;)</p>\n"
+        },
+        {
+            "id": 508,
+            "section": "cm:Links",
+            "md": "[link](/url 'title \"and\" title')\n",
+            "exact": true,
+            "html": "<p><a href=\"/url\" title=\"title &quot;and&quot; title\">link</a></p>\n"
+        },
+        {
+            "id": 509,
+            "section": "cm:Links",
+            "md": "[link](   /uri\n  \"title\"  )\n",
+            "exact": true,
+            "html": "<p><a href=\"/uri\" title=\"title\">link</a></p>\n"
+        },
+        {
+            "id": 510,
+            "section": "cm:Links",
+            "md": "[link] (/uri)\n",
+            "exact": true,
+            "html": "<p>[link] (/uri)</p>\n"
+        },
+        {
+            "id": 511,
+            "section": "cm:Links",
+            "md": "[link [foo [bar]]](/uri)\n",
+            "exact": true,
+            "html": "<p><a href=\"/uri\">link [foo [bar]]</a></p>\n"
+        },
+        {
+            "id": 512,
+            "section": "cm:Links",
+            "md": "[link] bar](/uri)\n",
+            "exact": true,
+            "html": "<p>[link] bar](/uri)</p>\n"
+        },
+        {
+            "id": 513,
+            "section": "cm:Links",
+            "md": "[link [bar](/uri)\n",
+            "exact": true,
+            "html": "<p>[link <a href=\"/uri\">bar</a></p>\n"
+        },
+        {
+            "id": 514,
+            "section": "cm:Links",
+            "md": "[link \\[bar](/uri)\n",
+            "exact": true,
+            "html": "<p><a href=\"/uri\">link [bar</a></p>\n"
+        },
+        {
+            "id": 515,
+            "section": "cm:Links",
+            "md": "[link *foo **bar** `#`*](/uri)\n",
+            "exact": true,
+            "html": "<p><a href=\"/uri\">link <em>foo <strong>bar</strong> <code>#</code></em></a></p>\n"
+        },
+        {
+            "id": 516,
+            "section": "cm:Links",
+            "md": "[![moon](moon.jpg)](/uri)\n",
+            "exact": true,
+            "html": "<p><a href=\"/uri\"><img src=\"moon.jpg\" alt=\"moon\" /></a></p>\n"
+        },
+        {
+            "id": 517,
+            "section": "cm:Links",
+            "md": "[foo [bar](/uri)](/uri)\n",
+            "exact": true,
+            "html": "<p>[foo <a href=\"/uri\">bar</a>](/uri)</p>\n"
+        },
+        {
+            "id": 518,
+            "section": "cm:Links",
+            "md": "[foo *[bar [baz](/uri)](/uri)*](/uri)\n",
+            "exact": true,
+            "html": "<p>[foo <em>[bar <a href=\"/uri\">baz</a>](/uri)</em>](/uri)</p>\n"
+        },
+        {
+            "id": 519,
+            "section": "cm:Links",
+            "md": "![[[foo](uri1)](uri2)](uri3)\n",
+            "exact": true,
+            "html": "<p><img src=\"uri3\" alt=\"[foo](uri2)\" /></p>\n"
+        },
+        {
+            "id": 520,
+            "section": "cm:Links",
+            "md": "*[foo*](/uri)\n",
+            "exact": true,
+            "html": "<p>*<a href=\"/uri\">foo*</a></p>\n"
+        },
+        {
+            "id": 521,
+            "section": "cm:Links",
+            "md": "[foo *bar](baz*)\n",
+            "exact": true,
+            "html": "<p><a href=\"baz*\">foo *bar</a></p>\n"
+        },
+        {
+            "id": 522,
+            "section": "cm:Links",
+            "md": "*foo [bar* baz]\n",
+            "exact": true,
+            "html": "<p><em>foo [bar</em> baz]</p>\n"
+        },
+        {
+            "id": 523,
+            "section": "cm:Links",
+            "md": "[foo <bar attr=\"](baz)\">\n",
+            "exact": true,
+            "html": "<p>[foo </p>\n"
+        },
+        {
+            "id": 524,
+            "section": "cm:Links",
+            "md": "[foo`](/uri)`\n",
+            "exact": true,
+            "html": "<p>[foo<code>](/uri)</code></p>\n"
+        },
+        {
+            "id": 525,
+            "section": "cm:Links",
+            "md": "[foo<https://example.com/?search=](uri)>\n",
+            "exact": true,
+            "html": "<p>[foo<a href=\"https://example.com/?search=%5D(uri)\">https://example.com/?search=](uri)</a></p>\n"
+        },
+        {
+            "id": 526,
+            "section": "cm:Links",
+            "md": "[foo][bar]\n\n[bar]: /url \"title\"\n",
+            "exact": true,
+            "html": "<p><a href=\"/url\" title=\"title\">foo</a></p>\n"
+        },
+        {
+            "id": 527,
+            "section": "cm:Links",
+            "md": "[link [foo [bar]]][ref]\n\n[ref]: /uri\n",
+            "exact": true,
+            "html": "<p><a href=\"/uri\">link [foo [bar]]</a></p>\n"
+        },
+        {
+            "id": 528,
+            "section": "cm:Links",
+            "md": "[link \\[bar][ref]\n\n[ref]: /uri\n",
+            "exact": true,
+            "html": "<p><a href=\"/uri\">link [bar</a></p>\n"
+        },
+        {
+            "id": 529,
+            "section": "cm:Links",
+            "md": "[link *foo **bar** `#`*][ref]\n\n[ref]: /uri\n",
+            "exact": true,
+            "html": "<p><a href=\"/uri\">link <em>foo <strong>bar</strong> <code>#</code></em></a></p>\n"
+        },
+        {
+            "id": 530,
+            "section": "cm:Links",
+            "md": "[![moon](moon.jpg)][ref]\n\n[ref]: /uri\n",
+            "exact": true,
+            "html": "<p><a href=\"/uri\"><img src=\"moon.jpg\" alt=\"moon\" /></a></p>\n"
+        },
+        {
+            "id": 531,
+            "section": "cm:Links",
+            "md": "[foo [bar](/uri)][ref]\n\n[ref]: /uri\n",
+            "exact": true,
+            "html": "<p>[foo <a href=\"/uri\">bar</a>]<a href=\"/uri\">ref</a></p>\n"
+        },
+        {
+            "id": 532,
+            "section": "cm:Links",
+            "md": "[foo *bar [baz][ref]*][ref]\n\n[ref]: /uri\n",
+            "exact": true,
+            "html": "<p>[foo <em>bar <a href=\"/uri\">baz</a></em>]<a href=\"/uri\">ref</a></p>\n"
+        },
+        {
+            "id": 533,
+            "section": "cm:Links",
+            "md": "*[foo*][ref]\n\n[ref]: /uri\n",
+            "exact": true,
+            "html": "<p>*<a href=\"/uri\">foo*</a></p>\n"
+        },
+        {
+            "id": 534,
+            "section": "cm:Links",
+            "md": "[foo *bar][ref]*\n\n[ref]: /uri\n",
+            "exact": true,
+            "html": "<p><a href=\"/uri\">foo *bar</a>*</p>\n"
+        },
+        {
+            "id": 535,
+            "section": "cm:Links",
+            "md": "[foo <bar attr=\"][ref]\">\n\n[ref]: /uri\n",
+            "exact": true,
+            "html": "<p>[foo </p>\n"
+        },
+        {
+            "id": 536,
+            "section": "cm:Links",
+            "md": "[foo`][ref]`\n\n[ref]: /uri\n",
+            "exact": true,
+            "html": "<p>[foo<code>][ref]</code></p>\n"
+        },
+        {
+            "id": 537,
+            "section": "cm:Links",
+            "md": "[foo<https://example.com/?search=][ref]>\n\n[ref]: /uri\n",
+            "exact": true,
+            "html": "<p>[foo<a href=\"https://example.com/?search=%5D%5Bref%5D\">https://example.com/?search=][ref]</a></p>\n"
+        },
+        {
+            "id": 538,
+            "section": "cm:Links",
+            "md": "[foo][BaR]\n\n[bar]: /url \"title\"\n",
+            "exact": true,
+            "html": "<p><a href=\"/url\" title=\"title\">foo</a></p>\n"
+        },
+        {
+            "id": 539,
+            "section": "cm:Links",
+            "md": "[ẞ]\n\n[SS]: /url\n",
+            "exact": true,
+            "html": "<p><a href=\"/url\">ẞ</a></p>\n"
+        },
+        {
+            "id": 540,
+            "section": "cm:Links",
+            "md": "[Foo\n  bar]: /url\n\n[Baz][Foo bar]\n",
+            "exact": true,
+            "html": "<p><a href=\"/url\">Baz</a></p>\n"
+        },
+        {
+            "id": 541,
+            "section": "cm:Links",
+            "md": "[foo] [bar]\n\n[bar]: /url \"title\"\n",
+            "exact": true,
+            "html": "<p>[foo] <a href=\"/url\" title=\"title\">bar</a></p>\n"
+        },
+        {
+            "id": 542,
+            "section": "cm:Links",
+            "md": "[foo]\n[bar]\n\n[bar]: /url \"title\"\n",
+            "exact": true,
+            "html": "<p>[foo]\n<a href=\"/url\" title=\"title\">bar</a></p>\n"
+        },
+        {
+            "id": 543,
+            "section": "cm:Links",
+            "md": "[foo]: /url1\n\n[foo]: /url2\n\n[bar][foo]\n",
+            "exact": true,
+            "html": "<p><a href=\"/url1\">bar</a></p>\n"
+        },
+        {
+            "id": 544,
+            "section": "cm:Links",
+            "md": "[bar][foo\\!]\n\n[foo!]: /url\n",
+            "exact": true,
+            "html": "<p>[bar][foo!]</p>\n"
+        },
+        {
+            "id": 545,
+            "section": "cm:Links",
+            "md": "[foo][ref[]\n\n[ref[]: /uri\n",
+            "exact": true,
+            "html": "<p>[foo][ref[]</p>\n<p>[ref[]: /uri</p>\n"
+        },
+        {
+            "id": 546,
+            "section": "cm:Links",
+            "md": "[foo][ref[bar]]\n\n[ref[bar]]: /uri\n",
+            "exact": true,
+            "html": "<p>[foo][ref[bar]]</p>\n<p>[ref[bar]]: /uri</p>\n"
+        },
+        {
+            "id": 547,
+            "section": "cm:Links",
+            "md": "[[[foo]]]\n\n[[[foo]]]: /url\n",
+            "exact": true,
+            "html": "<p>[[[foo]]]</p>\n<p>[[[foo]]]: /url</p>\n"
+        },
+        {
+            "id": 548,
+            "section": "cm:Links",
+            "md": "[foo][ref\\[]\n\n[ref\\[]: /uri\n",
+            "exact": true,
+            "html": "<p><a href=\"/uri\">foo</a></p>\n"
+        },
+        {
+            "id": 549,
+            "section": "cm:Links",
+            "md": "[bar\\\\]: /uri\n\n[bar\\\\]\n",
+            "exact": true,
+            "html": "<p><a href=\"/uri\">bar\\</a></p>\n"
+        },
+        {
+            "id": 550,
+            "section": "cm:Links",
+            "md": "[]\n\n[]: /uri\n",
+            "exact": true,
+            "html": "<p>[]</p>\n<p>[]: /uri</p>\n"
+        },
+        {
+            "id": 551,
+            "section": "cm:Links",
+            "md": "[\n ]\n\n[\n ]: /uri\n",
+            "exact": true,
+            "html": "<p>[\n]</p>\n<p>[\n]: /uri</p>\n"
+        },
+        {
+            "id": 552,
+            "section": "cm:Links",
+            "md": "[foo][]\n\n[foo]: /url \"title\"\n",
+            "exact": true,
+            "html": "<p><a href=\"/url\" title=\"title\">foo</a></p>\n"
+        },
+        {
+            "id": 553,
+            "section": "cm:Links",
+            "md": "[*foo* bar][]\n\n[*foo* bar]: /url \"title\"\n",
+            "exact": true,
+            "html": "<p><a href=\"/url\" title=\"title\"><em>foo</em> bar</a></p>\n"
+        },
+        {
+            "id": 554,
+            "section": "cm:Links",
+            "md": "[Foo][]\n\n[foo]: /url \"title\"\n",
+            "exact": true,
+            "html": "<p><a href=\"/url\" title=\"title\">Foo</a></p>\n"
+        },
+        {
+            "id": 555,
+            "section": "cm:Links",
+            "md": "[foo] \n[]\n\n[foo]: /url \"title\"\n",
+            "exact": true,
+            "html": "<p><a href=\"/url\" title=\"title\">foo</a>\n[]</p>\n"
+        },
+        {
+            "id": 556,
+            "section": "cm:Links",
+            "md": "[foo]\n\n[foo]: /url \"title\"\n",
+            "exact": true,
+            "html": "<p><a href=\"/url\" title=\"title\">foo</a></p>\n"
+        },
+        {
+            "id": 557,
+            "section": "cm:Links",
+            "md": "[*foo* bar]\n\n[*foo* bar]: /url \"title\"\n",
+            "exact": true,
+            "html": "<p><a href=\"/url\" title=\"title\"><em>foo</em> bar</a></p>\n"
+        },
+        {
+            "id": 558,
+            "section": "cm:Links",
+            "md": "[[*foo* bar]]\n\n[*foo* bar]: /url \"title\"\n",
+            "exact": true,
+            "html": "<p>[<a href=\"/url\" title=\"title\"><em>foo</em> bar</a>]</p>\n"
+        },
+        {
+            "id": 559,
+            "section": "cm:Links",
+            "md": "[[bar [foo]\n\n[foo]: /url\n",
+            "exact": true,
+            "html": "<p>[[bar <a href=\"/url\">foo</a></p>\n"
+        },
+        {
+            "id": 560,
+            "section": "cm:Links",
+            "md": "[Foo]\n\n[foo]: /url \"title\"\n",
+            "exact": true,
+            "html": "<p><a href=\"/url\" title=\"title\">Foo</a></p>\n"
+        },
+        {
+            "id": 561,
+            "section": "cm:Links",
+            "md": "[foo] bar\n\n[foo]: /url\n",
+            "exact": true,
+            "html": "<p><a href=\"/url\">foo</a> bar</p>\n"
+        },
+        {
+            "id": 562,
+            "section": "cm:Links",
+            "md": "\\[foo]\n\n[foo]: /url \"title\"\n",
+            "exact": true,
+            "html": "<p>[foo]</p>\n"
+        },
+        {
+            "id": 563,
+            "section": "cm:Links",
+            "md": "[foo*]: /url\n\n*[foo*]\n",
+            "exact": true,
+            "html": "<p>*<a href=\"/url\">foo*</a></p>\n"
+        },
+        {
+            "id": 564,
+            "section": "cm:Links",
+            "md": "[foo][bar]\n\n[foo]: /url1\n[bar]: /url2\n",
+            "exact": true,
+            "html": "<p><a href=\"/url2\">foo</a></p>\n"
+        },
+        {
+            "id": 565,
+            "section": "cm:Links",
+            "md": "[foo][]\n\n[foo]: /url1\n",
+            "exact": true,
+            "html": "<p><a href=\"/url1\">foo</a></p>\n"
+        },
+        {
+            "id": 566,
+            "section": "cm:Links",
+            "md": "[foo]()\n\n[foo]: /url1\n",
+            "exact": true,
+            "html": "<p><a href=\"\">foo</a></p>\n"
+        },
+        {
+            "id": 567,
+            "section": "cm:Links",
+            "md": "[foo](not a link)\n\n[foo]: /url1\n",
+            "exact": true,
+            "html": "<p><a href=\"/url1\">foo</a>(not a link)</p>\n"
+        },
+        {
+            "id": 568,
+            "section": "cm:Links",
+            "md": "[foo][bar][baz]\n\n[baz]: /url\n",
+            "exact": true,
+            "html": "<p>[foo]<a href=\"/url\">bar</a></p>\n"
+        },
+        {
+            "id": 569,
+            "section": "cm:Links",
+            "md": "[foo][bar][baz]\n\n[baz]: /url1\n[bar]: /url2\n",
+            "exact": true,
+            "html": "<p><a href=\"/url2\">foo</a><a href=\"/url1\">baz</a></p>\n"
+        },
+        {
+            "id": 570,
+            "section": "cm:Links",
+            "md": "[foo][bar][baz]\n\n[baz]: /url1\n[foo]: /url2\n",
+            "exact": true,
+            "html": "<p>[foo]<a href=\"/url1\">bar</a></p>\n"
+        },
+        {
+            "id": 571,
+            "section": "cm:Images",
+            "md": "![foo](/url \"title\")\n",
+            "exact": true,
+            "html": "<p><img src=\"/url\" alt=\"foo\" title=\"title\" /></p>\n"
+        },
+        {
+            "id": 572,
+            "section": "cm:Images",
+            "md": "![foo *bar*]\n\n[foo *bar*]: train.jpg \"train & tracks\"\n",
+            "exact": true,
+            "html": "<p><img src=\"train.jpg\" alt=\"foo bar\" title=\"train &amp; tracks\" /></p>\n"
+        },
+        {
+            "id": 573,
+            "section": "cm:Images",
+            "md": "![foo ![bar](/url)](/url2)\n",
+            "exact": true,
+            "html": "<p><img src=\"/url2\" alt=\"foo bar\" /></p>\n"
+        },
+        {
+            "id": 574,
+            "section": "cm:Images",
+            "md": "![foo [bar](/url)](/url2)\n",
+            "exact": true,
+            "html": "<p><img src=\"/url2\" alt=\"foo bar\" /></p>\n"
+        },
+        {
+            "id": 575,
+            "section": "cm:Images",
+            "md": "![foo *bar*][]\n\n[foo *bar*]: train.jpg \"train & tracks\"\n",
+            "exact": true,
+            "html": "<p><img src=\"train.jpg\" alt=\"foo bar\" title=\"train &amp; tracks\" /></p>\n"
+        },
+        {
+            "id": 576,
+            "section": "cm:Images",
+            "md": "![foo *bar*][foobar]\n\n[FOOBAR]: train.jpg \"train & tracks\"\n",
+            "exact": true,
+            "html": "<p><img src=\"train.jpg\" alt=\"foo bar\" title=\"train &amp; tracks\" /></p>\n"
+        },
+        {
+            "id": 577,
+            "section": "cm:Images",
+            "md": "![foo](train.jpg)\n",
+            "exact": true,
+            "html": "<p><img src=\"train.jpg\" alt=\"foo\" /></p>\n"
+        },
+        {
+            "id": 578,
+            "section": "cm:Images",
+            "md": "My ![foo bar](/path/to/train.jpg  \"title\"   )\n",
+            "exact": true,
+            "html": "<p>My <img src=\"/path/to/train.jpg\" alt=\"foo bar\" title=\"title\" /></p>\n"
+        },
+        {
+            "id": 579,
+            "section": "cm:Images",
+            "md": "![foo](<url>)\n",
+            "exact": true,
+            "html": "<p><img src=\"url\" alt=\"foo\" /></p>\n"
+        },
+        {
+            "id": 580,
+            "section": "cm:Images",
+            "md": "![](/url)\n",
+            "exact": true,
+            "html": "<p><img src=\"/url\" alt=\"\" /></p>\n"
+        },
+        {
+            "id": 581,
+            "section": "cm:Images",
+            "md": "![foo][bar]\n\n[bar]: /url\n",
+            "exact": true,
+            "html": "<p><img src=\"/url\" alt=\"foo\" /></p>\n"
+        },
+        {
+            "id": 582,
+            "section": "cm:Images",
+            "md": "![foo][bar]\n\n[BAR]: /url\n",
+            "exact": true,
+            "html": "<p><img src=\"/url\" alt=\"foo\" /></p>\n"
+        },
+        {
+            "id": 583,
+            "section": "cm:Images",
+            "md": "![foo][]\n\n[foo]: /url \"title\"\n",
+            "exact": true,
+            "html": "<p><img src=\"/url\" alt=\"foo\" title=\"title\" /></p>\n"
+        },
+        {
+            "id": 584,
+            "section": "cm:Images",
+            "md": "![*foo* bar][]\n\n[*foo* bar]: /url \"title\"\n",
+            "exact": true,
+            "html": "<p><img src=\"/url\" alt=\"foo bar\" title=\"title\" /></p>\n"
+        },
+        {
+            "id": 585,
+            "section": "cm:Images",
+            "md": "![Foo][]\n\n[foo]: /url \"title\"\n",
+            "exact": true,
+            "html": "<p><img src=\"/url\" alt=\"Foo\" title=\"title\" /></p>\n"
+        },
+        {
+            "id": 586,
+            "section": "cm:Images",
+            "md": "![foo] \n[]\n\n[foo]: /url \"title\"\n",
+            "exact": true,
+            "html": "<p><img src=\"/url\" alt=\"foo\" title=\"title\" />\n[]</p>\n"
+        },
+        {
+            "id": 587,
+            "section": "cm:Images",
+            "md": "![foo]\n\n[foo]: /url \"title\"\n",
+            "exact": true,
+            "html": "<p><img src=\"/url\" alt=\"foo\" title=\"title\" /></p>\n"
+        },
+        {
+            "id": 588,
+            "section": "cm:Images",
+            "md": "![*foo* bar]\n\n[*foo* bar]: /url \"title\"\n",
+            "exact": true,
+            "html": "<p><img src=\"/url\" alt=\"foo bar\" title=\"title\" /></p>\n"
+        },
+        {
+            "id": 589,
+            "section": "cm:Images",
+            "md": "![[foo]]\n\n[[foo]]: /url \"title\"\n",
+            "exact": true,
+            "html": "<p>![[foo]]</p>\n<p>[[foo]]: /url &quot;title&quot;</p>\n"
+        },
+        {
+            "id": 590,
+            "section": "cm:Images",
+            "md": "![Foo]\n\n[foo]: /url \"title\"\n",
+            "exact": true,
+            "html": "<p><img src=\"/url\" alt=\"Foo\" title=\"title\" /></p>\n"
+        },
+        {
+            "id": 591,
+            "section": "cm:Images",
+            "md": "!\\[foo]\n\n[foo]: /url \"title\"\n",
+            "exact": true,
+            "html": "<p>![foo]</p>\n"
+        },
+        {
+            "id": 592,
+            "section": "cm:Images",
+            "md": "\\![foo]\n\n[foo]: /url \"title\"\n",
+            "exact": true,
+            "html": "<p>!<a href=\"/url\" title=\"title\">foo</a></p>\n"
+        },
+        {
+            "id": 593,
+            "section": "cm:Autolinks",
+            "md": "<http://foo.bar.baz>\n",
+            "exact": true,
+            "html": "<p><a href=\"http://foo.bar.baz\">http://foo.bar.baz</a></p>\n"
+        },
+        {
+            "id": 594,
+            "section": "cm:Autolinks",
+            "md": "<https://foo.bar.baz/test?q=hello&id=22&boolean>\n",
+            "exact": true,
+            "html": "<p><a href=\"https://foo.bar.baz/test?q=hello&amp;id=22&amp;boolean\">https://foo.bar.baz/test?q=hello&amp;id=22&amp;boolean</a></p>\n"
+        },
+        {
+            "id": 595,
+            "section": "cm:Autolinks",
+            "md": "<irc://foo.bar:2233/baz>\n",
+            "exact": true,
+            "html": "<p><a href=\"irc://foo.bar:2233/baz\">irc://foo.bar:2233/baz</a></p>\n"
+        },
+        {
+            "id": 596,
+            "section": "cm:Autolinks",
+            "md": "<MAILTO:FOO@BAR.BAZ>\n",
+            "exact": true,
+            "html": "<p><a href=\"MAILTO:FOO@BAR.BAZ\">MAILTO:FOO@BAR.BAZ</a></p>\n"
+        },
+        {
+            "id": 597,
+            "section": "cm:Autolinks",
+            "md": "<a+b+c:d>\n",
+            "exact": true,
+            "html": "<p><a href=\"a+b+c:d\">a+b+c:d</a></p>\n"
+        },
+        {
+            "id": 598,
+            "section": "cm:Autolinks",
+            "md": "<made-up-scheme://foo,bar>\n",
+            "exact": true,
+            "html": "<p><a href=\"made-up-scheme://foo,bar\">made-up-scheme://foo,bar</a></p>\n"
+        },
+        {
+            "id": 599,
+            "section": "cm:Autolinks",
+            "md": "<https://../>\n",
+            "exact": true,
+            "html": "<p><a href=\"https://../\">https://../</a></p>\n"
+        },
+        {
+            "id": 600,
+            "section": "cm:Autolinks",
+            "md": "<localhost:5001/foo>\n",
+            "exact": true,
+            "html": "<p><a href=\"localhost:5001/foo\">localhost:5001/foo</a></p>\n"
+        },
+        {
+            "id": 601,
+            "section": "cm:Autolinks",
+            "md": "<https://foo.bar/baz bim>\n",
+            "exact": true,
+            "html": "<p>&lt;https://foo.bar/baz bim&gt;</p>\n"
+        },
+        {
+            "id": 602,
+            "section": "cm:Autolinks",
+            "md": "<https://example.com/\\[\\>\n",
+            "exact": true,
+            "html": "<p><a href=\"https://example.com/%5C%5B%5C\">https://example.com/\\[\\</a></p>\n"
+        },
+        {
+            "id": 603,
+            "section": "cm:Autolinks",
+            "md": "<foo@bar.example.com>\n",
+            "exact": true,
+            "html": "<p><a href=\"mailto:foo@bar.example.com\">foo@bar.example.com</a></p>\n"
+        },
+        {
+            "id": 604,
+            "section": "cm:Autolinks",
+            "md": "<foo+special@Bar.baz-bar0.com>\n",
+            "exact": true,
+            "html": "<p><a href=\"mailto:foo+special@Bar.baz-bar0.com\">foo+special@Bar.baz-bar0.com</a></p>\n"
+        },
+        {
+            "id": 605,
+            "section": "cm:Autolinks",
+            "md": "<foo\\+@bar.example.com>\n",
+            "exact": true,
+            "html": "<p>&lt;foo+@bar.example.com&gt;</p>\n"
+        },
+        {
+            "id": 606,
+            "section": "cm:Autolinks",
+            "md": "<>\n",
+            "exact": true,
+            "html": "<p>&lt;&gt;</p>\n"
+        },
+        {
+            "id": 607,
+            "section": "cm:Autolinks",
+            "md": "< https://foo.bar >\n",
+            "exact": true,
+            "html": "<p>&lt; <a href=\"https://foo.bar\">https://foo.bar</a> &gt;</p>\n"
+        },
+        {
+            "id": 608,
+            "section": "cm:Autolinks",
+            "md": "<m:abc>\n",
+            "exact": true,
+            "html": "<p>&lt;m:abc&gt;</p>\n"
+        },
+        {
+            "id": 609,
+            "section": "cm:Autolinks",
+            "md": "<foo.bar.baz>\n",
+            "exact": true,
+            "html": "<p>&lt;foo.bar.baz&gt;</p>\n"
+        },
+        {
+            "id": 610,
+            "section": "cm:Autolinks",
+            "md": "https://example.com\n",
+            "exact": true,
+            "html": "<p><a href=\"https://example.com\">https://example.com</a></p>\n"
+        },
+        {
+            "id": 611,
+            "section": "cm:Autolinks",
+            "md": "foo@bar.example.com\n",
+            "exact": true,
+            "html": "<p><a href=\"mailto:foo@bar.example.com\">foo@bar.example.com</a></p>\n"
+        },
+        {
+            "id": 612,
+            "section": "cm:Raw HTML",
+            "md": "<a><bab><c2c>\n",
+            "exact": true,
+            "html": "<p></p>\n"
+        },
+        {
+            "id": 613,
+            "section": "cm:Raw HTML",
+            "md": "<a/><b2/>\n",
+            "exact": true,
+            "html": "<p></p>\n"
+        },
+        {
+            "id": 614,
+            "section": "cm:Raw HTML",
+            "md": "<a  /><b2\ndata=\"foo\" >\n",
+            "exact": true,
+            "html": "<p></p>\n"
+        },
+        {
+            "id": 615,
+            "section": "cm:Raw HTML",
+            "md": "<a foo=\"bar\" bam = 'baz <em>\"</em>'\n_boolean zoop:33=zoop:33 />\n",
+            "exact": true,
+            "html": "<p></p>\n"
+        },
+        {
+            "id": 616,
+            "section": "cm:Raw HTML",
+            "md": "Foo <responsive-image src=\"foo.jpg\" />\n",
+            "exact": true,
+            "html": "<p>Foo </p>\n"
+        },
+        {
+            "id": 617,
+            "section": "cm:Raw HTML",
+            "md": "<33> <__>\n",
+            "exact": true,
+            "html": "<p>&lt;33&gt; &lt;__&gt;</p>\n"
+        },
+        {
+            "id": 618,
+            "section": "cm:Raw HTML",
+            "md": "<a h*#ref=\"hi\">\n",
+            "exact": true,
+            "html": "<p>&lt;a h*#ref=&quot;hi&quot;&gt;</p>\n"
+        },
+        {
+            "id": 619,
+            "section": "cm:Raw HTML",
+            "md": "<a href=\"hi'> <a href=hi'>\n",
+            "exact": true,
+            "html": "<p>&lt;a href=&quot;hi'&gt; &lt;a href=hi'&gt;</p>\n"
+        },
+        {
+            "id": 620,
+            "section": "cm:Raw HTML",
+            "md": "< a><\nfoo><bar/ >\n<foo bar=baz\nbim!bop />\n",
+            "exact": true,
+            "html": "<p>&lt; a&gt;&lt;\nfoo&gt;&lt;bar/ &gt;\n&lt;foo bar=baz\nbim!bop /&gt;</p>\n"
+        },
+        {
+            "id": 621,
+            "section": "cm:Raw HTML",
+            "md": "<a href='bar'title=title>\n",
+            "exact": true,
+            "html": "<p>&lt;a href='bar'title=title&gt;</p>\n"
+        },
+        {
+            "id": 622,
+            "section": "cm:Raw HTML",
+            "md": "</a></foo >\n",
+            "exact": true,
+            "html": "<p></p>\n"
+        },
+        {
+            "id": 623,
+            "section": "cm:Raw HTML",
+            "md": "</a href=\"foo\">\n",
+            "exact": true,
+            "html": "<p>&lt;/a href=&quot;foo&quot;&gt;</p>\n"
+        },
+        {
+            "id": 624,
+            "section": "cm:Raw HTML",
+            "md": "foo <!-- this is a --\ncomment - with hyphens -->\n",
+            "exact": true,
+            "html": "<p>foo </p>\n"
+        },
+        {
+            "id": 625,
+            "section": "cm:Raw HTML",
+            "md": "foo <!--> foo -->\n\nfoo <!---> foo -->\n",
+            "exact": true,
+            "html": "<p>foo  foo --&gt;</p>\n<p>foo  foo --&gt;</p>\n"
+        },
+        {
+            "id": 626,
+            "section": "cm:Raw HTML",
+            "md": "foo <?php echo $a; ?>\n",
+            "exact": true,
+            "html": "<p>foo </p>\n"
+        },
+        {
+            "id": 627,
+            "section": "cm:Raw HTML",
+            "md": "foo <!ELEMENT br EMPTY>\n",
+            "exact": true,
+            "html": "<p>foo </p>\n"
+        },
+        {
+            "id": 628,
+            "section": "cm:Raw HTML",
+            "md": "foo <![CDATA[>&<]]>\n",
+            "exact": true,
+            "html": "<p>foo </p>\n"
+        },
+        {
+            "id": 629,
+            "section": "cm:Raw HTML",
+            "md": "foo <a href=\"&ouml;\">\n",
+            "exact": true,
+            "html": "<p>foo </p>\n"
+        },
+        {
+            "id": 630,
+            "section": "cm:Raw HTML",
+            "md": "foo <a href=\"\\*\">\n",
+            "exact": true,
+            "html": "<p>foo </p>\n"
+        },
+        {
+            "id": 631,
+            "section": "cm:Raw HTML",
+            "md": "<a href=\"\\\"\">\n",
+            "exact": true,
+            "html": "<p>&lt;a href=&quot;&quot;&quot;&gt;</p>\n"
+        },
+        {
+            "id": 632,
+            "section": "cm:Hard line breaks",
+            "md": "foo  \nbaz\n",
+            "exact": true,
+            "html": "<p>foo<br />\nbaz</p>\n"
+        },
+        {
+            "id": 633,
+            "section": "cm:Hard line breaks",
+            "md": "foo\\\nbaz\n",
+            "exact": true,
+            "html": "<p>foo<br />\nbaz</p>\n"
+        },
+        {
+            "id": 634,
+            "section": "cm:Hard line breaks",
+            "md": "foo       \nbaz\n",
+            "exact": true,
+            "html": "<p>foo<br />\nbaz</p>\n"
+        },
+        {
+            "id": 635,
+            "section": "cm:Hard line breaks",
+            "md": "foo  \n     bar\n",
+            "exact": true,
+            "html": "<p>foo<br />\nbar</p>\n"
+        },
+        {
+            "id": 636,
+            "section": "cm:Hard line breaks",
+            "md": "foo\\\n     bar\n",
+            "exact": true,
+            "html": "<p>foo<br />\nbar</p>\n"
+        },
+        {
+            "id": 637,
+            "section": "cm:Hard line breaks",
+            "md": "*foo  \nbar*\n",
+            "exact": true,
+            "html": "<p><em>foo<br />\nbar</em></p>\n"
+        },
+        {
+            "id": 638,
+            "section": "cm:Hard line breaks",
+            "md": "*foo\\\nbar*\n",
+            "exact": true,
+            "html": "<p><em>foo<br />\nbar</em></p>\n"
+        },
+        {
+            "id": 639,
+            "section": "cm:Hard line breaks",
+            "md": "`code  \nspan`\n",
+            "exact": true,
+            "html": "<p><code>code   span</code></p>\n"
+        },
+        {
+            "id": 640,
+            "section": "cm:Hard line breaks",
+            "md": "`code\\\nspan`\n",
+            "exact": true,
+            "html": "<p><code>code\\ span</code></p>\n"
+        },
+        {
+            "id": 641,
+            "section": "cm:Hard line breaks",
+            "md": "<a href=\"foo  \nbar\">\n",
+            "exact": true,
+            "html": "<p></p>\n"
+        },
+        {
+            "id": 642,
+            "section": "cm:Hard line breaks",
+            "md": "<a href=\"foo\\\nbar\">\n",
+            "exact": true,
+            "html": "<p></p>\n"
+        },
+        {
+            "id": 643,
+            "section": "cm:Hard line breaks",
+            "md": "foo\\\n",
+            "exact": true,
+            "html": "<p>foo\\</p>\n"
+        },
+        {
+            "id": 644,
+            "section": "cm:Hard line breaks",
+            "md": "foo  \n",
+            "exact": true,
+            "html": "<p>foo</p>\n"
+        },
+        {
+            "id": 645,
+            "section": "cm:Hard line breaks",
+            "md": "### foo\\\n",
+            "exact": true,
+            "html": "<h3>foo\\</h3>\n"
+        },
+        {
+            "id": 646,
+            "section": "cm:Hard line breaks",
+            "md": "### foo  \n",
+            "exact": true,
+            "html": "<h3>foo</h3>\n"
+        },
+        {
+            "id": 647,
+            "section": "cm:Soft line breaks",
+            "md": "foo\nbaz\n",
+            "exact": true,
+            "html": "<p>foo\nbaz</p>\n"
+        },
+        {
+            "id": 648,
+            "section": "cm:Soft line breaks",
+            "md": "foo \n baz\n",
+            "exact": true,
+            "html": "<p>foo\nbaz</p>\n"
+        },
+        {
+            "id": 649,
+            "section": "cm:Textual content",
+            "md": "hello $.;'there\n",
+            "exact": true,
+            "html": "<p>hello $.;'there</p>\n"
+        },
+        {
+            "id": 650,
+            "section": "cm:Textual content",
+            "md": "Foo χρῆν\n",
+            "exact": true,
+            "html": "<p>Foo χρῆν</p>\n"
+        },
+        {
+            "id": 651,
+            "section": "cm:Textual content",
+            "md": "Multiple     spaces\n",
+            "exact": true,
+            "html": "<p>Multiple     spaces</p>\n"
+        },
+        {
+            "id": 652,
+            "section": "ext:Tables",
+            "md": "| abc | def |\n| --- | --- |\n| ghi | jkl |\n| mno | pqr |\n",
+            "exact": true,
+            "html": "<table>\n<thead>\n<tr>\n<th>abc</th>\n<th>def</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>ghi</td>\n<td>jkl</td>\n</tr>\n<tr>\n<td>mno</td>\n<td>pqr</td>\n</tr>\n</tbody>\n</table>\n"
+        },
+        {
+            "id": 653,
+            "section": "ext:Tables",
+            "md": "Hello!\n\n| _abc_ | セン |\n| ----- | ---- |\n| 1. Block elements inside cells don't work. | |\n| But _**inline elements do**_. | x |\n\nHi!\n",
+            "exact": true,
+            "html": "<p>Hello!</p>\n<table>\n<thead>\n<tr>\n<th><em>abc</em></th>\n<th>セン</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>1. Block elements inside cells don't work.</td>\n<td></td>\n</tr>\n<tr>\n<td>But <em><strong>inline elements do</strong></em>.</td>\n<td>x</td>\n</tr>\n</tbody>\n</table>\n<p>Hi!</p>\n"
+        },
+        {
+            "id": 654,
+            "section": "ext:Tables",
+            "md": "| Not enough table | to be considered table |\n\n| Not enough table | to be considered table |\n| Not enough table | to be considered table |\n\n| Just enough table | to be considered table |\n| ----------------- | ---------------------- |\n\n| ---- | --- |\n\n|x|\n|-|\n\n| xyz |\n| --- |\n",
+            "exact": true,
+            "html": "<p>| Not enough table | to be considered table |</p>\n<p>| Not enough table | to be considered table |\n| Not enough table | to be considered table |</p>\n<table>\n<thead>\n<tr>\n<th>Just enough table</th>\n<th>to be considered table</th>\n</tr>\n</thead>\n</table>\n<p>| ---- | --- |</p>\n<table>\n<thead>\n<tr>\n<th>x</th>\n</tr>\n</thead>\n</table>\n<table>\n<thead>\n<tr>\n<th>xyz</th>\n</tr>\n</thead>\n</table>\n"
+        },
+        {
+            "id": 655,
+            "section": "ext:Tables",
+            "md": "abc | def\n--- | ---\nxyz | ghi\n",
+            "exact": true,
+            "html": "<table>\n<thead>\n<tr>\n<th>abc</th>\n<th>def</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>xyz</td>\n<td>ghi</td>\n</tr>\n</tbody>\n</table>\n"
+        },
+        {
+            "id": 656,
+            "section": "ext:Tables",
+            "md": "Hello!\n\n| _abc_ | セン |\n| ----- | ---- |\n| this row has a space at the end | | \n| But _**inline elements do**_. | x |\n\nHi!\n",
+            "exact": true,
+            "html": "<p>Hello!</p>\n<table>\n<thead>\n<tr>\n<th><em>abc</em></th>\n<th>セン</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>this row has a space at the end</td>\n<td></td>\n</tr>\n<tr>\n<td>But <em><strong>inline elements do</strong></em>.</td>\n<td>x</td>\n</tr>\n</tbody>\n</table>\n<p>Hi!</p>\n"
+        },
+        {
+            "id": 657,
+            "section": "ext:Tables",
+            "md": "aaa | bbb | ccc | ddd | eee\n:-- | --- | :-: | --- | --:\nfff | ggg | hhh | iii | jjj\n",
+            "exact": true,
+            "html": "<table>\n<thead>\n<tr>\n<th align=\"left\">aaa</th>\n<th>bbb</th>\n<th align=\"center\">ccc</th>\n<th>ddd</th>\n<th align=\"right\">eee</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td align=\"left\">fff</td>\n<td>ggg</td>\n<td align=\"center\">hhh</td>\n<td>iii</td>\n<td align=\"right\">jjj</td>\n</tr>\n</tbody>\n</table>\n"
+        },
+        {
+            "id": 658,
+            "section": "ext:Table cell count mismatches",
+            "md": "| a | b | c |\n| --- | --- |\n| this | isn't | okay |\n",
+            "exact": true,
+            "html": "<p>| a | b | c |\n| --- | --- |\n| this | isn't | okay |</p>\n"
+        },
+        {
+            "id": 659,
+            "section": "ext:Table cell count mismatches",
+            "md": "| a | b | c |\n| --- | --- | ---\n| x\n| a | b\n| 1 | 2 | 3 | 4 | 5 |\n",
+            "exact": true,
+            "html": "<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n<th>c</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>x</td>\n<td></td>\n<td></td>\n</tr>\n<tr>\n<td>a</td>\n<td>b</td>\n<td></td>\n</tr>\n<tr>\n<td>1</td>\n<td>2</td>\n<td>3</td>\n</tr>\n</tbody>\n</table>\n"
+        },
+        {
+            "id": 660,
+            "section": "ext:Embedded pipes",
+            "md": "| a | b |\n| --- | --- |\n| Escaped pipes are \\|okay\\|. | Like \\| this. |\n| Within `\\|code\\| is okay` too. |\n| _**`c\\|`**_ \\| complex\n| don't **\\_reparse\\_**\n",
+            "exact": true,
+            "html": "<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Escaped pipes are |okay|.</td>\n<td>Like | this.</td>\n</tr>\n<tr>\n<td>Within <code>|code| is okay</code> too.</td>\n<td></td>\n</tr>\n<tr>\n<td><em><strong><code>c|</code></strong></em> | complex</td>\n<td></td>\n</tr>\n<tr>\n<td>don't <strong>_reparse_</strong></td>\n<td></td>\n</tr>\n</tbody>\n</table>\n"
+        },
+        {
+            "id": 661,
+            "section": "ext:Oddly-formatted markers",
+            "md": "| a |\n--- |\n",
+            "exact": true,
+            "html": "<table>\n<thead>\n<tr>\n<th>a</th>\n</tr>\n</thead>\n</table>\n"
+        },
+        {
+            "id": 662,
+            "section": "ext:Escaping",
+            "md": "| a | b |\n| --- | --- |\n| \\\\ | `\\\\` |\n| \\\\\\\\ | `\\\\\\\\` |\n| \\_ | `\\_` |\n| \\| | `\\|` |\n| \\a | `\\a` |\n\n\\\\ `\\\\`\n\n\\\\\\\\ `\\\\\\\\`\n\n\\_ `\\_`\n\n\\| `\\|`\n\n\\a `\\a`\n",
+            "exact": true,
+            "html": "<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>\\</td>\n<td><code>\\\\</code></td>\n</tr>\n<tr>\n<td>\\\\</td>\n<td><code>\\\\\\\\</code></td>\n</tr>\n<tr>\n<td>_</td>\n<td><code>\\_</code></td>\n</tr>\n<tr>\n<td>|</td>\n<td><code>|</code></td>\n</tr>\n<tr>\n<td>\\a</td>\n<td><code>\\a</code></td>\n</tr>\n</tbody>\n</table>\n<p>\\ <code>\\\\</code></p>\n<p>\\\\ <code>\\\\\\\\</code></p>\n<p>_ <code>\\_</code></p>\n<p>| <code>\\|</code></p>\n<p>\\a <code>\\a</code></p>\n"
+        },
+        {
+            "id": 663,
+            "section": "ext:Embedded HTML",
+            "md": "| a |\n| --- |\n| <strong>hello</strong> |\n| ok <br> sure |\n",
+            "exact": true,
+            "html": "<table>\n<thead>\n<tr>\n<th>a</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>hello</td>\n</tr>\n<tr>\n<td>ok  sure</td>\n</tr>\n</tbody>\n</table>\n"
+        },
+        {
+            "id": 664,
+            "section": "ext:Reference-style links",
+            "md": "Here's a link to [Freedom Planet 2][].\n\n| Here's a link to [Freedom Planet 2][] in a table header. |\n| --- |\n| Here's a link to [Freedom Planet 2][] in a table row. |\n\n[Freedom Planet 2]: http://www.freedomplanet2.com/\n",
+            "exact": true,
+            "html": "<p>Here's a link to <a href=\"http://www.freedomplanet2.com/\">Freedom Planet 2</a>.</p>\n<table>\n<thead>\n<tr>\n<th>Here's a link to <a href=\"http://www.freedomplanet2.com/\">Freedom Planet 2</a> in a table header.</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Here's a link to <a href=\"http://www.freedomplanet2.com/\">Freedom Planet 2</a> in a table row.</td>\n</tr>\n</tbody>\n</table>\n"
+        },
+        {
+            "id": 665,
+            "section": "ext:Sequential cells",
+            "md": "| a | b | c |\n| --- | --- | --- |\n| d || e |\n",
+            "exact": true,
+            "html": "<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n<th>c</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>d</td>\n<td></td>\n<td>e</td>\n</tr>\n</tbody>\n</table>\n"
+        },
+        {
+            "id": 666,
+            "section": "ext:Interaction with emphasis",
+            "md": "| a | b |\n| --- | --- |\n|***(a)***|\n",
+            "exact": true,
+            "html": "<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><em><strong>(a)</strong></em></td>\n<td></td>\n</tr>\n</tbody>\n</table>\n"
+        },
+        {
+            "id": 667,
+            "section": "ext:a table can be recognised when separated from a paragraph of text without an empty line",
+            "md": "123\n456\n| a | b |\n| ---| --- |\nd | e\n",
+            "exact": true,
+            "html": "<p>123\n456</p>\n<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>d</td>\n<td>e</td>\n</tr>\n</tbody>\n</table>\n"
+        },
+        {
+            "id": 668,
+            "section": "ext:Strikethroughs",
+            "md": "A proper ~strikethrough~.\n",
+            "exact": true,
+            "html": "<p>A proper <del>strikethrough</del>.</p>\n"
+        },
+        {
+            "id": 669,
+            "section": "ext:Strikethroughs",
+            "md": "These are ~not strikethroughs.\n\nNo, they are not~\n\nThis ~is ~ legit~ isn't ~ legit.\n\nThis is not ~~~~~one~~~~~ huge strikethrough.\n\n~one~ ~~two~~ ~~~three~~~\n\nNo ~mismatch~~\n",
+            "exact": true,
+            "html": "<p>These are ~not strikethroughs.</p>\n<p>No, they are not~</p>\n<p>This <del>is ~ legit</del> isn't ~ legit.</p>\n<p>This is not ~~~~~one~~~~~ huge strikethrough.</p>\n<p><del>one</del> <del>two</del> ~~~three~~~</p>\n<p>No ~mismatch~~</p>\n"
+        },
+        {
+            "id": 670,
+            "section": "ext:Autolinks",
+            "md": ": http://google.com https://google.com\n\n<http://google.com/å> http://google.com/å\n\nscyther@pokemon.com\n\nscy.the_rbe-edr+ill@pokemon.com\n\nscyther@pokemon.com.\n\nscyther@pokemon.com/\n\nscyther@pokemon.com/beedrill@pokemon.com\n\nmailto:scyther@pokemon.com\n\nThis is a mailto:scyther@pokemon.com\n\nmailto:scyther@pokemon.com.\n\nmmmmailto:scyther@pokemon.com\n\nmailto:scyther@pokemon.com/\n\nmailto:scyther@pokemon.com/message\n\nmailto:scyther@pokemon.com/mailto:beedrill@pokemon.com\n\nxmpp:scyther@pokemon.com\n\nxmpp:scyther@pokemon.com.\n\nxmpp:scyther@pokemon.com/message\n\nxmpp:scyther@pokemon.com/message.\n\nEmail me at:scyther@pokemon.com\n\nwww.github.com www.github.com/á\n\nwww.google.com/a_b\n\nUnderscores not allowed in host name www.xxx.yyy._zzz\n\nUnderscores not allowed in host name www.xxx._yyy.zzz\n\nUnderscores allowed in domain name www._xxx.yyy.zzz\n\n**Autolink and http://inlines**\n\n![http://inline.com/image](http://inline.com/image)\n\na.w@b.c\n\nFull stop outside parens shouldn't be included http://google.com/ok.\n\n(Full stop inside parens shouldn't be included http://google.com/ok.)\n\n\"http://google.com\"\n\n'http://google.com'\n\nhttp://🍄.ga/ http://x🍄.ga/\n",
+            "exact": true,
+            "html": "<p>: <a href=\"http://google.com\">http://google.com</a> <a href=\"https://google.com\">https://google.com</a></p>\n<p><a href=\"http://google.com/%C3%A5\">http://google.com/å</a> <a href=\"http://google.com/å\">http://google.com/å</a></p>\n<p><a href=\"mailto:scyther@pokemon.com\">scyther@pokemon.com</a></p>\n<p><a href=\"mailto:scy.the_rbe-edr+ill@pokemon.com\">scy.the_rbe-edr+ill@pokemon.com</a></p>\n<p><a href=\"mailto:scyther@pokemon.com\">scyther@pokemon.com</a>.</p>\n<p><a href=\"mailto:scyther@pokemon.com\">scyther@pokemon.com</a>/</p>\n<p><a href=\"mailto:scyther@pokemon.com\">scyther@pokemon.com</a>/<a href=\"mailto:beedrill@pokemon.com\">beedrill@pokemon.com</a></p>\n<p>mailto:<a href=\"mailto:scyther@pokemon.com\">scyther@pokemon.com</a></p>\n<p>This is a mailto:<a href=\"mailto:scyther@pokemon.com\">scyther@pokemon.com</a></p>\n<p>mailto:<a href=\"mailto:scyther@pokemon.com\">scyther@pokemon.com</a>.</p>\n<p>mmmmailto:<a href=\"mailto:scyther@pokemon.com\">scyther@pokemon.com</a></p>\n<p>mailto:<a href=\"mailto:scyther@pokemon.com\">scyther@pokemon.com</a>/</p>\n<p>mailto:<a href=\"mailto:scyther@pokemon.com\">scyther@pokemon.com</a>/message</p>\n<p>mailto:<a href=\"mailto:scyther@pokemon.com\">scyther@pokemon.com</a>/mailto:<a href=\"mailto:beedrill@pokemon.com\">beedrill@pokemon.com</a></p>\n<p>xmpp:<a href=\"mailto:scyther@pokemon.com\">scyther@pokemon.com</a></p>\n<p>xmpp:<a href=\"mailto:scyther@pokemon.com\">scyther@pokemon.com</a>.</p>\n<p>xmpp:<a href=\"mailto:scyther@pokemon.com\">scyther@pokemon.com</a>/message</p>\n<p>xmpp:<a href=\"mailto:scyther@pokemon.com\">scyther@pokemon.com</a>/message.</p>\n<p>Email me at:<a href=\"mailto:scyther@pokemon.com\">scyther@pokemon.com</a></p>\n<p><a href=\"http://www.github.com\">www.github.com</a> <a href=\"http://www.github.com/á\">www.github.com/á</a></p>\n<p><a href=\"http://www.google.com/a_b\">www.google.com/a_b</a></p>\n<p>Underscores not allowed in host name <a href=\"http://www.xxx.yyy\">www.xxx.yyy</a>._zzz</p>\n<p>Underscores not allowed in host name <a href=\"http://www.xxx._yyy.zzz\">www.xxx._yyy.zzz</a></p>\n<p>Underscores allowed in domain name <a href=\"http://www._xxx.yyy.zzz\">www._xxx.yyy.zzz</a></p>\n<p><strong>Autolink and <a href=\"http://inlines\">http://inlines</a></strong></p>\n<p><img src=\"http://inline.com/image\" alt=\"http://inline.com/image\" /></p>\n<p><a href=\"mailto:a.w@b.c\">a.w@b.c</a></p>\n<p>Full stop outside parens shouldn't be included <a href=\"http://google.com/ok\">http://google.com/ok</a>.</p>\n<p>(Full stop inside parens shouldn't be included <a href=\"http://google.com/ok.\">http://google.com/ok.</a>)</p>\n<p>&quot;http://google.com&quot;</p>\n<p>'http://google.com'</p>\n<p><a href=\"http://🍄.ga/\">http://🍄.ga/</a> <a href=\"http://x🍄.ga/\">http://x🍄.ga/</a></p>\n"
+        },
+        {
+            "id": 671,
+            "section": "ext:Autolinks",
+            "md": "This shouldn't crash everything: (_A_@_.A\n",
+            "exact": false,
+            "html": "<p>This shouldn't crash everything: (<a href=\"mailto:_A_@_.A\">_A_@_.A</a></p>\n"
+        },
+        {
+            "id": 672,
+            "section": "ext:Autolinks",
+            "md": "These should not link:\n\n* @a.b.c@. x\n* n@.  b\n",
+            "exact": true,
+            "html": "<p>These should not link:</p>\n<ul>\n<li>@a.b.c@. x</li>\n<li>n@.  b</li>\n</ul>\n"
+        },
+        {
+            "id": 673,
+            "section": "ext:HTML tag filter",
+            "md": "This is <xmp> not okay, but **this** <strong>is</strong>.\n\n<p>This is <xmp> not okay, but **this** <strong>is</strong>.</p>\n\nNope, I won't have <textarea>.\n\n<p>No <textarea> here either.</p>\n\n<p>This <random /> <thing> is okay</thing> though.</p>\n\nYep, <totally>okay</totally>.\n\n<!-- HTML comments are okay, though. -->\n<!- But we're strict. ->\n<! No nonsense. >\n<!-- Leave multiline comments the heck alone, though, okay?\nEven with {\"x\":\"y\"} or 1 > 2 or whatever. Even **markdown**.\n-->\n<!--- Support everything CommonMark's parser does. -->\n<!---->\n<!--thistoo-->\n",
+            "exact": false,
+            "html": "<p>This is  not okay, but <strong>this</strong> is.</p>\n\n<p>Nope, I won't have .</p>\n\n\n<p>Yep, okay.</p>\n\n<p>&lt;!- But we're strict. -&gt;\n&lt;! No nonsense. &gt;</p>\n\n\n\n\n"
+        },
+        {
+            "id": 674,
+            "section": "ext:Footnotes",
+            "md": "This is some text![^1]. Other text.[^footnote].\n\nHere's a thing[^other-note].\n\nAnd another thing[^codeblock-note].\n\nThis doesn't have a referent[^nope].\n\n\n[^other-note]:       no code block here (spaces are stripped away)\n\n[^codeblock-note]:\n        this is now a code block (8 spaces indentation)\n\n[^1]: Some *bolded* footnote definition.\n\nHi!\n\n[^footnote]:\n    > Blockquotes can be in a footnote.\n\n        as well as code blocks\n\n    or, naturally, simple paragraphs.\n\n[^unused]: This is unused.\n",
+            "exact": true,
+            "html": "<p>This is some text![^1]. Other text.[^footnote].</p>\n<p>Here's a thing[^other-note].</p>\n<p>And another thing[^codeblock-note].</p>\n<p>This doesn't have a referent[^nope].</p>\n<p>[^other-note]:       no code block here (spaces are stripped away)</p>\n<p>[^codeblock-note]:\nthis is now a code block (8 spaces indentation)</p>\n<p>[^1]: Some <em>bolded</em> footnote definition.</p>\n<p>Hi!</p>\n<p>[^footnote]:\n&gt; Blockquotes can be in a footnote.</p>\n<pre><code>    as well as code blocks\n\nor, naturally, simple paragraphs.\n</code></pre>\n<p>[^unused]: This is unused.</p>\n"
+        },
+        {
+            "id": 675,
+            "section": "ext:When a footnote is used multiple times, we insert multiple backrefs.",
+            "md": "This is some text. It has a footnote[^a-footnote].\n\nThis footnote is referenced[^a-footnote] multiple times, in lots of different places.[^a-footnote]\n\n[^a-footnote]: This footnote definition should have three backrefs.\n",
+            "exact": true,
+            "html": "<p>This is some text. It has a footnote[^a-footnote].</p>\n<p>This footnote is referenced[^a-footnote] multiple times, in lots of different places.[^a-footnote]</p>\n<p>[^a-footnote]: This footnote definition should have three backrefs.</p>\n"
+        },
+        {
+            "id": 676,
+            "section": "ext:Footnote reference labels are href escaped",
+            "md": "Hello[^\"><script>alert(1)</script>]\n\n[^\"><script>alert(1)</script>]: pwned\n",
+            "exact": true,
+            "html": "<p>Hello<a href=\"pwned\">^&quot;&gt;alert(1)</a></p>\n"
+        },
+        {
+            "id": 677,
+            "section": "ext:Interop",
+            "md": "~~www.google.com~~\n\n~~http://google.com~~\n",
+            "exact": true,
+            "html": "<p><del><a href=\"http://www.google.com\">www.google.com</a></del></p>\n<p><del><a href=\"http://google.com\">http://google.com</a></del></p>\n"
+        },
+        {
+            "id": 678,
+            "section": "ext:Interop",
+            "md": "| a | b |\n| --- | --- |\n| https://github.com www.github.com | http://pokemon.com |\n",
+            "exact": true,
+            "html": "<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><a href=\"https://github.com\">https://github.com</a> <a href=\"http://www.github.com\">www.github.com</a></td>\n<td><a href=\"http://pokemon.com\">http://pokemon.com</a></td>\n</tr>\n</tbody>\n</table>\n"
+        },
+        {
+            "id": 679,
+            "section": "ext:Task lists",
+            "md": "- [ ] foo\n- [x] bar\n",
+            "exact": true,
+            "html": "<ul>\n<li><input disabled=\"\" type=\"checkbox\"> foo</li>\n<li><input checked=\"\" disabled=\"\" type=\"checkbox\"> bar</li>\n</ul>\n"
+        },
+        {
+            "id": 680,
+            "section": "ext:Task lists",
+            "md": "- [x] foo\n  - [ ] bar\n  - [x] baz\n- [ ] bim\n\nShow a regular (non task) list to show that it has the same structure\n- [@] foo\n  - [@] bar\n  - [@] baz\n- [@] bim\n",
+            "exact": true,
+            "html": "<ul>\n<li><input checked=\"\" disabled=\"\" type=\"checkbox\"> foo\n<ul>\n<li><input disabled=\"\" type=\"checkbox\"> bar</li>\n<li><input checked=\"\" disabled=\"\" type=\"checkbox\"> baz</li>\n</ul>\n</li>\n<li><input disabled=\"\" type=\"checkbox\"> bim</li>\n</ul>\n<p>Show a regular (non task) list to show that it has the same structure</p>\n<ul>\n<li>[@] foo\n<ul>\n<li>[@] bar</li>\n<li>[@] baz</li>\n</ul>\n</li>\n<li>[@] bim</li>\n</ul>\n"
+        },
+        {
+            "id": 681,
+            "section": "ext:Task lists",
+            "md": "- [x] foo\n    - [ ] bar\n    - [x] baz\n- [ ] bim\n\nShow a regular (non task) list to show that it has the same structure\n- [@] foo\n    - [@] bar\n    - [@] baz\n- [@] bim\n",
+            "exact": true,
+            "html": "<ul>\n<li><input checked=\"\" disabled=\"\" type=\"checkbox\"> foo\n<ul>\n<li><input disabled=\"\" type=\"checkbox\"> bar</li>\n<li><input checked=\"\" disabled=\"\" type=\"checkbox\"> baz</li>\n</ul>\n</li>\n<li><input disabled=\"\" type=\"checkbox\"> bim</li>\n</ul>\n<p>Show a regular (non task) list to show that it has the same structure</p>\n<ul>\n<li>[@] foo\n<ul>\n<li>[@] bar</li>\n<li>[@] baz</li>\n</ul>\n</li>\n<li>[@] bim</li>\n</ul>\n"
+        }
+    ]
+}

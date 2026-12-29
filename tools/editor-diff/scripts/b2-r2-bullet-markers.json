@@ -1,0 +1,37 @@
+{
+  "name": "b2-r2-bullet-markers",
+  "chrome": "description",
+  "seed": "",
+  "steps": [
+    {
+      "focus": true
+    },
+    {
+      "type": "* "
+    },
+    {
+      "wait": 60
+    },
+    {
+      "type": "a"
+    },
+    {
+      "key": "Enter"
+    },
+    {
+      "key": "Enter"
+    },
+    {
+      "type": "+ "
+    },
+    {
+      "wait": 60
+    },
+    {
+      "type": "b"
+    },
+    {
+      "blur": true
+    }
+  ]
+}

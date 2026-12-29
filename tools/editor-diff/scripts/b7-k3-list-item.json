@@ -1,0 +1,11 @@
+{
+  "name": "b7-k3-list-item",
+  "seed": "- a\n- b\n- c\n\nafter",
+  "chrome": "note",
+  "steps": [
+    { "select": { "text": "a" } },
+    { "key": "ControlOrMeta+Shift+ArrowDown" },
+    { "key": "ControlOrMeta+Shift+ArrowDown" },
+    { "blur": true }
+  ]
+}

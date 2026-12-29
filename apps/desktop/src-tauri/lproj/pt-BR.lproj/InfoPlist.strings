@@ -1,0 +1,4 @@
+"NSCalendarsFullAccessUsageDescription" = "PiJu mostra eventos dos calendários escolhidos junto com suas tarefas. Eles permanecem neste Mac: PiJu nunca os armazena ou carrega.";
+"NSCalendarsUsageDescription" = "PiJu mostra eventos dos calendários escolhidos junto com suas tarefas. Eles permanecem neste Mac: PiJu nunca os armazena ou carrega.";
+"NSRemindersFullAccessUsageDescription" = "PiJu lê lembretes da lista escolhida para importá-los como tarefas. Ele nunca marca um lembrete como concluído ou altera o aplicativo Lembretes.";
+"NSRemindersUsageDescription" = "PiJu lê lembretes da lista escolhida para importá-los como tarefas. Ele nunca marca um lembrete como concluído ou altera o aplicativo Lembretes.";

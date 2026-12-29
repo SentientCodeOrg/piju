@@ -1,0 +1,21 @@
+{
+  "chrome": "description",
+  "seed": "```\nx = 1\n```",
+  "steps": [
+    {
+      "select": "end"
+    },
+    {
+      "paste": {
+        "text": "\n# double it\ny = x*2*3\nprint(y_z)"
+      }
+    },
+    {
+      "wait": 300
+    },
+    {
+      "blur": true
+    }
+  ],
+  "name": "p8-paste-code-python"
+}

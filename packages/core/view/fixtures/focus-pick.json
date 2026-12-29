@@ -1,0 +1,462 @@
+{
+    "generated_by": "App\\Services\\FocusPick, piju",
+    "regenerate": "PIJU_WIRE_FIXTURES=packages/core/view/fixtures php vendor/bin/phpunit tests/Unit/Tasks/CaptureFocusPickFixtureTest.php",
+    "clamps": {
+        "min_minutes": 5,
+        "max_minutes": 90,
+        "min_break": 0,
+        "max_break": 60
+    },
+    "max_skipped": 20,
+    "cases": [
+        {
+            "name": "overdue beats today beats soon beats later beats undated",
+            "tasks": [
+                {
+                    "id": 1,
+                    "due_date": "2026-09-30",
+                    "priority": null
+                },
+                {
+                    "id": 2,
+                    "due_date": null,
+                    "priority": "urgent"
+                },
+                {
+                    "id": 3,
+                    "due_date": "2026-09-24",
+                    "priority": null
+                },
+                {
+                    "id": 4,
+                    "due_date": "2026-09-22",
+                    "priority": null
+                },
+                {
+                    "id": 5,
+                    "due_date": "2026-09-20",
+                    "priority": null
+                }
+            ],
+            "today": "2026-09-23",
+            "skipped": [],
+            "order": [
+                5,
+                4,
+                3,
+                1,
+                2
+            ],
+            "chosen": 5,
+            "wrapped": false
+        },
+        {
+            "name": "today+7 is soon, today+8 is later",
+            "tasks": [
+                {
+                    "id": 1,
+                    "due_date": "2026-09-30",
+                    "priority": null
+                },
+                {
+                    "id": 2,
+                    "due_date": "2026-10-01",
+                    "priority": null
+                }
+            ],
+            "today": "2026-09-23",
+            "skipped": [],
+            "order": [
+                1,
+                2
+            ],
+            "chosen": 1,
+            "wrapped": false
+        },
+        {
+            "name": "a bad date is undated",
+            "tasks": [
+                {
+                    "id": 1,
+                    "due_date": "2026-13-45",
+                    "priority": "urgent"
+                },
+                {
+                    "id": 2,
+                    "due_date": "2026-09-23",
+                    "priority": null
+                }
+            ],
+            "today": "2026-09-23",
+            "skipped": [],
+            "order": [
+                2,
+                1
+            ],
+            "chosen": 2,
+            "wrapped": false
+        },
+        {
+            "name": "no date at all is undated too",
+            "tasks": [
+                {
+                    "id": 1,
+                    "due_date": null,
+                    "priority": "urgent"
+                },
+                {
+                    "id": 2,
+                    "due_date": "2026-09-23",
+                    "priority": null
+                }
+            ],
+            "today": "2026-09-23",
+            "skipped": [],
+            "order": [
+                2,
+                1
+            ],
+            "chosen": 2,
+            "wrapped": false
+        },
+        {
+            "name": "priority breaks a tie inside the same due bucket",
+            "tasks": [
+                {
+                    "id": 1,
+                    "due_date": "2026-09-25",
+                    "priority": "low"
+                },
+                {
+                    "id": 2,
+                    "due_date": "2026-09-25",
+                    "priority": "urgent"
+                },
+                {
+                    "id": 3,
+                    "due_date": "2026-09-25",
+                    "priority": "medium"
+                },
+                {
+                    "id": 4,
+                    "due_date": "2026-09-25",
+                    "priority": "high"
+                }
+            ],
+            "today": "2026-09-23",
+            "skipped": [],
+            "order": [
+                2,
+                4,
+                3,
+                1
+            ],
+            "chosen": 2,
+            "wrapped": false
+        },
+        {
+            "name": "a null priority ranks below low, not as medium",
+            "tasks": [
+                {
+                    "id": 1,
+                    "due_date": "2026-09-25",
+                    "priority": "low"
+                },
+                {
+                    "id": 2,
+                    "due_date": "2026-09-25",
+                    "priority": null
+                }
+            ],
+            "today": "2026-09-23",
+            "skipped": [],
+            "order": [
+                1,
+                2
+            ],
+            "chosen": 1,
+            "wrapped": false
+        },
+        {
+            "name": "an unknown priority string ranks below low too",
+            "tasks": [
+                {
+                    "id": 1,
+                    "due_date": "2026-09-25",
+                    "priority": "low"
+                },
+                {
+                    "id": 2,
+                    "due_date": "2026-09-25",
+                    "priority": "bogus"
+                }
+            ],
+            "today": "2026-09-23",
+            "skipped": [],
+            "order": [
+                1,
+                2
+            ],
+            "chosen": 1,
+            "wrapped": false
+        },
+        {
+            "name": "a tie on everything but id sorts by id ascending",
+            "tasks": [
+                {
+                    "id": 9,
+                    "due_date": "2026-09-25",
+                    "priority": "high"
+                },
+                {
+                    "id": 2,
+                    "due_date": "2026-09-25",
+                    "priority": "high"
+                },
+                {
+                    "id": 5,
+                    "due_date": "2026-09-25",
+                    "priority": "high"
+                }
+            ],
+            "today": "2026-09-23",
+            "skipped": [],
+            "order": [
+                2,
+                5,
+                9
+            ],
+            "chosen": 2,
+            "wrapped": false
+        },
+        {
+            "name": "skip past everything wraps to the top-ranked task again",
+            "tasks": [
+                {
+                    "id": 1,
+                    "due_date": "2026-09-20",
+                    "priority": null
+                },
+                {
+                    "id": 2,
+                    "due_date": "2026-09-21",
+                    "priority": null
+                },
+                {
+                    "id": 3,
+                    "due_date": "2026-09-22",
+                    "priority": null
+                }
+            ],
+            "today": "2026-09-23",
+            "skipped": [
+                1,
+                2,
+                3
+            ],
+            "order": [
+                1,
+                2,
+                3
+            ],
+            "chosen": 1,
+            "wrapped": true
+        },
+        {
+            "name": "a skip list past twenty candidates still wraps correctly",
+            "tasks": [
+                {
+                    "id": 1,
+                    "due_date": "2026-09-02",
+                    "priority": null
+                },
+                {
+                    "id": 2,
+                    "due_date": "2026-09-03",
+                    "priority": null
+                },
+                {
+                    "id": 3,
+                    "due_date": "2026-09-04",
+                    "priority": null
+                },
+                {
+                    "id": 4,
+                    "due_date": "2026-09-05",
+                    "priority": null
+                },
+                {
+                    "id": 5,
+                    "due_date": "2026-09-06",
+                    "priority": null
+                },
+                {
+                    "id": 6,
+                    "due_date": "2026-09-07",
+                    "priority": null
+                },
+                {
+                    "id": 7,
+                    "due_date": "2026-09-08",
+                    "priority": null
+                },
+                {
+                    "id": 8,
+                    "due_date": "2026-09-09",
+                    "priority": null
+                },
+                {
+                    "id": 9,
+                    "due_date": "2026-09-10",
+                    "priority": null
+                },
+                {
+                    "id": 10,
+                    "due_date": "2026-09-11",
+                    "priority": null
+                },
+                {
+                    "id": 11,
+                    "due_date": "2026-09-12",
+                    "priority": null
+                },
+                {
+                    "id": 12,
+                    "due_date": "2026-09-13",
+                    "priority": null
+                },
+                {
+                    "id": 13,
+                    "due_date": "2026-09-14",
+                    "priority": null
+                },
+                {
+                    "id": 14,
+                    "due_date": "2026-09-15",
+                    "priority": null
+                },
+                {
+                    "id": 15,
+                    "due_date": "2026-09-16",
+                    "priority": null
+                },
+                {
+                    "id": 16,
+                    "due_date": "2026-09-17",
+                    "priority": null
+                },
+                {
+                    "id": 17,
+                    "due_date": "2026-09-18",
+                    "priority": null
+                },
+                {
+                    "id": 18,
+                    "due_date": "2026-09-19",
+                    "priority": null
+                },
+                {
+                    "id": 19,
+                    "due_date": "2026-09-20",
+                    "priority": null
+                },
+                {
+                    "id": 20,
+                    "due_date": "2026-09-21",
+                    "priority": null
+                },
+                {
+                    "id": 21,
+                    "due_date": "2026-09-22",
+                    "priority": null
+                },
+                {
+                    "id": 22,
+                    "due_date": "2026-09-23",
+                    "priority": null
+                },
+                {
+                    "id": 23,
+                    "due_date": "2026-09-24",
+                    "priority": null
+                },
+                {
+                    "id": 24,
+                    "due_date": "2026-09-25",
+                    "priority": null
+                },
+                {
+                    "id": 25,
+                    "due_date": "2026-09-26",
+                    "priority": null
+                }
+            ],
+            "today": "2026-09-23",
+            "skipped": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25
+            ],
+            "order": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25
+            ],
+            "chosen": 1,
+            "wrapped": true
+        },
+        {
+            "name": "no candidates at all answers null and unwrapped",
+            "tasks": [],
+            "today": "2026-09-23",
+            "skipped": [],
+            "order": [],
+            "chosen": null,
+            "wrapped": false
+        }
+    ]
+}

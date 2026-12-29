@@ -1,0 +1,11 @@
+{
+  "name": "b7-k3-description-ignores",
+  "seed": "one\n\ntwo",
+  "chrome": "description",
+  "steps": [
+    { "select": "start" },
+    { "key": "ControlOrMeta+Shift+ArrowDown" },
+    { "type": "x" },
+    { "blur": true }
+  ]
+}

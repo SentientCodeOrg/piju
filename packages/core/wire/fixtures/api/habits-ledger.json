@@ -1,0 +1,113 @@
+{
+    "captured_from": "piju:tests/Feature/CaptureWireFixturesTest.php",
+    "status": 200,
+    "headers": {
+        "X-Tenant-Id": "1"
+    },
+    "body": {
+        "ledger": [
+            {
+                "habitId": 1,
+                "habitTitle": "Stretch well",
+                "day": "2026-09-24",
+                "reason": "note",
+                "kind": "credit",
+                "amount": 1,
+                "signedAmount": 1,
+                "label": "\u20ac1"
+            },
+            {
+                "habitId": 1,
+                "habitTitle": "Stretch well",
+                "day": "2026-09-24",
+                "reason": "kept",
+                "kind": "credit",
+                "amount": 10,
+                "signedAmount": 10,
+                "label": "\u20ac10"
+            }
+        ],
+        "quoteCatalogue": [
+            {
+                "key": "persist",
+                "body": "Keep going \u2014 persistence adds up."
+            },
+            {
+                "key": "small_steps",
+                "body": "Small steps still count."
+            },
+            {
+                "key": "show_up",
+                "body": "Showing up is the work."
+            },
+            {
+                "key": "one_day",
+                "body": "One day at a time."
+            },
+            {
+                "key": "quiet_progress",
+                "body": "Progress can be quiet."
+            },
+            {
+                "key": "keep_going",
+                "body": "Keep going."
+            },
+            {
+                "key": "start_small",
+                "body": "Start small."
+            },
+            {
+                "key": "done_is_better",
+                "body": "Done beats perfect."
+            },
+            {
+                "key": "habit_compound",
+                "body": "Habits compound."
+            },
+            {
+                "key": "be_kind",
+                "body": "Be kind to yourself."
+            },
+            {
+                "key": "consistency",
+                "body": "Consistency over intensity."
+            },
+            {
+                "key": "momentum",
+                "body": "Momentum starts with one."
+            },
+            {
+                "key": "present",
+                "body": "Stay present."
+            },
+            {
+                "key": "finish_line",
+                "body": "The finish line moves with you."
+            },
+            {
+                "key": "drip",
+                "body": "Steady drops fill the bucket."
+            },
+            {
+                "key": "practice",
+                "body": "Practice, not performance."
+            },
+            {
+                "key": "return_tomorrow",
+                "body": "You can return tomorrow."
+            },
+            {
+                "key": "soft_win",
+                "body": "A soft win still counts."
+            },
+            {
+                "key": "no_zero",
+                "body": "Don't let today be zero."
+            },
+            {
+                "key": "breathe",
+                "body": "Pause and breathe."
+            }
+        ]
+    }
+}

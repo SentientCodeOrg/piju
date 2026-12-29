@@ -1,0 +1,28 @@
+{
+  "name": "b4-t6-row-p",
+  "chrome": "description",
+  "seed": "# head",
+  "steps": [
+    {
+      "select": "start"
+    },
+    {
+      "type": "/"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "click": "[data-insert-pick=\"p\"]"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "type": "x"
+    },
+    {
+      "blur": true
+    }
+  ]
+}

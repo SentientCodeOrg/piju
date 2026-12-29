@@ -1,0 +1,104 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "PiJu",
+  "version": "0.1.36",
+  "identifier": "com.piju.desktop",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "beforeBuildCommand": "npm run build",
+    "devUrl": "http://localhost:1420",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "macOSPrivateApi": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "PiJu",
+        "width": 1240,
+        "height": 820,
+        "minWidth": 960,
+        "minHeight": 640,
+        "resizable": true,
+        "backgroundThrottling": "disabled",
+        "dragDropEnabled": false
+      }
+    ],
+    "security": {
+      "assetProtocol": {
+        "enable": true,
+        "scope": ["$APPCACHE/attachments/*"]
+      },
+      "capabilities": ["about", "default", "note", "pane", "postit", "quick", "task", "tray"],
+      "csp": "default-src 'self'; base-uri 'none'; connect-src asset: http://asset.localhost ipc: http://ipc.localhost https://web.piju.app https://piju.app wss://web.piju.app blob:; font-src 'self'; form-action 'none'; frame-ancestors 'none'; frame-src blob: asset: http://asset.localhost; img-src 'self' asset: http://asset.localhost data: blob:; media-src asset: http://asset.localhost blob:; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'",
+      "devCsp": "default-src 'self'; base-uri 'none'; connect-src asset: http://asset.localhost ipc: http://ipc.localhost https://web.piju.app https://piju.app http://localhost:1420 ws://localhost:1420 ws://localhost:8080 ws://localhost:13720 ws://127.0.0.1:13720 wss://web.piju.app blob:; font-src 'self'; form-action 'none'; frame-ancestors 'none'; frame-src blob: asset: http://asset.localhost; img-src 'self' asset: http://asset.localhost data: blob:; media-src asset: http://asset.localhost blob:; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "createUpdaterArtifacts": false,
+    "icon": ["../../../public/icon-512.png"],
+    "targets": ["dmg", "nsis"],
+    "macOS": {
+      "minimumSystemVersion": "12.0",
+      "entitlements": "entitlements.plist",
+      "signingIdentity": "-",
+      "hardenedRuntime": true,
+      "files": {
+        "Resources/it.lproj/ServicesMenu.strings": "lproj/it.lproj/ServicesMenu.strings",
+        "Resources/es.lproj/ServicesMenu.strings": "lproj/es.lproj/ServicesMenu.strings",
+        "Resources/fr.lproj/ServicesMenu.strings": "lproj/fr.lproj/ServicesMenu.strings",
+        "Resources/de.lproj/ServicesMenu.strings": "lproj/de.lproj/ServicesMenu.strings",
+        "Resources/fr.lproj/InfoPlist.strings": "lproj/fr.lproj/InfoPlist.strings",
+        "Resources/de.lproj/InfoPlist.strings": "lproj/de.lproj/InfoPlist.strings",
+        "Resources/pl.lproj/ServicesMenu.strings": "lproj/pl.lproj/ServicesMenu.strings",
+        "Resources/pl.lproj/InfoPlist.strings": "lproj/pl.lproj/InfoPlist.strings",
+        "Resources/ro.lproj/ServicesMenu.strings": "lproj/ro.lproj/ServicesMenu.strings",
+        "Resources/ro.lproj/InfoPlist.strings": "lproj/ro.lproj/InfoPlist.strings",
+        "Resources/nl.lproj/ServicesMenu.strings": "lproj/nl.lproj/ServicesMenu.strings",
+        "Resources/nl.lproj/InfoPlist.strings": "lproj/nl.lproj/InfoPlist.strings",
+        "Resources/da.lproj/ServicesMenu.strings": "lproj/da.lproj/ServicesMenu.strings",
+        "Resources/da.lproj/InfoPlist.strings": "lproj/da.lproj/InfoPlist.strings",
+        "Resources/el.lproj/ServicesMenu.strings": "lproj/el.lproj/ServicesMenu.strings",
+        "Resources/el.lproj/InfoPlist.strings": "lproj/el.lproj/InfoPlist.strings",
+        "Resources/bg.lproj/ServicesMenu.strings": "lproj/bg.lproj/ServicesMenu.strings",
+        "Resources/bg.lproj/InfoPlist.strings": "lproj/bg.lproj/InfoPlist.strings",
+        "Resources/sv.lproj/ServicesMenu.strings": "lproj/sv.lproj/ServicesMenu.strings",
+        "Resources/sv.lproj/InfoPlist.strings": "lproj/sv.lproj/InfoPlist.strings",
+        "Resources/nb.lproj/ServicesMenu.strings": "lproj/nb.lproj/ServicesMenu.strings",
+        "Resources/nb.lproj/InfoPlist.strings": "lproj/nb.lproj/InfoPlist.strings",
+        "Resources/fi.lproj/ServicesMenu.strings": "lproj/fi.lproj/ServicesMenu.strings",
+        "Resources/fi.lproj/InfoPlist.strings": "lproj/fi.lproj/InfoPlist.strings",
+        "Resources/cs.lproj/ServicesMenu.strings": "lproj/cs.lproj/ServicesMenu.strings",
+        "Resources/cs.lproj/InfoPlist.strings": "lproj/cs.lproj/InfoPlist.strings",
+        "Resources/sk.lproj/ServicesMenu.strings": "lproj/sk.lproj/ServicesMenu.strings",
+        "Resources/sk.lproj/InfoPlist.strings": "lproj/sk.lproj/InfoPlist.strings",
+        "Resources/hu.lproj/ServicesMenu.strings": "lproj/hu.lproj/ServicesMenu.strings",
+        "Resources/hu.lproj/InfoPlist.strings": "lproj/hu.lproj/InfoPlist.strings",
+        "Resources/uk.lproj/ServicesMenu.strings": "lproj/uk.lproj/ServicesMenu.strings",
+        "Resources/uk.lproj/InfoPlist.strings": "lproj/uk.lproj/InfoPlist.strings",
+        "Resources/tr.lproj/ServicesMenu.strings": "lproj/tr.lproj/ServicesMenu.strings",
+        "Resources/tr.lproj/InfoPlist.strings": "lproj/tr.lproj/InfoPlist.strings",
+        "Resources/id.lproj/ServicesMenu.strings": "lproj/id.lproj/ServicesMenu.strings",
+        "Resources/id.lproj/InfoPlist.strings": "lproj/id.lproj/InfoPlist.strings",
+        "Resources/ja.lproj/ServicesMenu.strings": "lproj/ja.lproj/ServicesMenu.strings",
+        "Resources/ja.lproj/InfoPlist.strings": "lproj/ja.lproj/InfoPlist.strings",
+        "Resources/ko.lproj/ServicesMenu.strings": "lproj/ko.lproj/ServicesMenu.strings",
+        "Resources/ko.lproj/InfoPlist.strings": "lproj/ko.lproj/InfoPlist.strings",
+        "Resources/zh-Hans.lproj/ServicesMenu.strings": "lproj/zh-Hans.lproj/ServicesMenu.strings",
+        "Resources/zh-Hans.lproj/InfoPlist.strings": "lproj/zh-Hans.lproj/InfoPlist.strings",
+        "Resources/pt-BR.lproj/ServicesMenu.strings": "lproj/pt-BR.lproj/ServicesMenu.strings",
+        "Resources/pt-BR.lproj/InfoPlist.strings": "lproj/pt-BR.lproj/InfoPlist.strings",
+        "Resources/pt-PT.lproj/ServicesMenu.strings": "lproj/pt-PT.lproj/ServicesMenu.strings",
+        "Resources/pt-PT.lproj/InfoPlist.strings": "lproj/pt-PT.lproj/InfoPlist.strings"
+      }
+    }
+  },
+  "plugins": {
+    "deep-link": {
+      "desktop": {
+        "schemes": ["piju"]
+      }
+    }
+  }
+}

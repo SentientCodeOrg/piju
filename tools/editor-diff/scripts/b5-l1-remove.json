@@ -1,0 +1,24 @@
+{
+  "name": "b5-l1-remove",
+  "chrome": "description",
+  "seed": "go [there](https://example.org/a) now",
+  "steps": [
+    {
+      "select": {
+        "text": "there"
+      }
+    },
+    {
+      "click": "[data-rich-do=\"link\"]"
+    },
+    {
+      "click": "[data-rich-link-remove]"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "blur": true
+    }
+  ]
+}

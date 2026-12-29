@@ -1,0 +1,409 @@
+[
+  {
+    "script": "b2-r5-bullet-off",
+    "browser": "chrome",
+    "prose": {
+      "field": "a\n\nb",
+      "input": 1,
+      "change": 1
+    },
+    "reason": "D14: turning a list off gives one paragraph per item (rich joins them with a hard break)",
+    "settled": "owner-approved D14, 2026-10-05"
+  },
+  {
+    "script": "b2-r5-checklist-off",
+    "browser": "chrome",
+    "prose": {
+      "field": "a\n\nb",
+      "input": 1,
+      "change": 1
+    },
+    "reason": "D14: turning a list off gives one paragraph per item (rich joins them with a hard break)",
+    "settled": "owner-approved D14, 2026-10-05"
+  },
+  {
+    "script": "b3-k6-enter-end",
+    "browser": "chrome",
+    "prose": {
+      "field": "- [x] one\n- [ ] two",
+      "input": 4,
+      "change": 1
+    },
+    "reason": "D14: Enter at the end of a checklist item keeps the box (rich drops it)",
+    "settled": "owner-approved D14, 2026-10-05"
+  },
+  {
+    "script": "b2-r5-bullet-off",
+    "browser": "webkit",
+    "prose": {
+      "field": "a\n\nb",
+      "input": 1,
+      "change": 1
+    },
+    "reason": "D14: turning a list off gives one paragraph per item (rich joins them with a hard break)",
+    "settled": "owner-approved D14, 2026-10-05"
+  },
+  {
+    "script": "b2-r5-checklist-off",
+    "browser": "webkit",
+    "prose": {
+      "field": "a\n\nb",
+      "input": 1,
+      "change": 1
+    },
+    "reason": "D14: turning a list off gives one paragraph per item (rich joins them with a hard break)",
+    "settled": "owner-approved D14, 2026-10-05"
+  },
+  {
+    "script": "b3-k6-enter-end",
+    "browser": "webkit",
+    "prose": {
+      "field": "- [x] one\n- [ ] two",
+      "input": 4,
+      "change": 1
+    },
+    "reason": "D14: Enter at the end of a checklist item keeps the box (rich drops it)",
+    "settled": "owner-approved D14, 2026-10-05"
+  },
+  {
+    "script": "b3-button-key",
+    "browser": "webkit",
+    "prose": {
+      "field": "- [ ] ba",
+      "input": 3,
+      "change": 1
+    },
+    "reason": "D14: the checklist button on a plain line behaves in WebKit as in Chrome (rich splits the line)",
+    "settled": "owner-approved D14, 2026-10-05"
+  },
+  {
+    "script": "b3-button-line",
+    "browser": "webkit",
+    "prose": {
+      "field": "- [ ] ba",
+      "input": 3,
+      "change": 1
+    },
+    "reason": "D14: the checklist button on a plain line behaves in WebKit as in Chrome (rich splits the line)",
+    "settled": "owner-approved D14, 2026-10-05"
+  },
+  {
+    "script": "p8-k1-shift7",
+    "browser": "chrome",
+    "prose": {
+      "field": "1. alphax",
+      "input": 2,
+      "change": 1
+    },
+    "reason": "D14: ⌘⇧7 in Chrome no longer moves the caret to the line start (rich typed before the words; WebKit already agreed)",
+    "settled": "owner default, P8 review fixes, 2026-10-05"
+  },
+  {
+    "script": "p8-k1-shift8",
+    "browser": "chrome",
+    "prose": {
+      "field": "- alphax",
+      "input": 2,
+      "change": 1
+    },
+    "reason": "D14: ⌘⇧8 in Chrome no longer moves the caret to the line start (rich typed before the words; WebKit already agreed)",
+    "settled": "owner default, P8 review fixes, 2026-10-05"
+  },
+  {
+    "script": "p8-k2-y",
+    "browser": "chrome",
+    "prose": {
+      "field": "alpha **beta**",
+      "input": 3,
+      "change": 1
+    },
+    "reason": "D14: ⌘Y redoes on a Mac (rich did nothing)",
+    "settled": "owner default, P8 review fixes, 2026-10-05"
+  },
+  {
+    "script": "p8-t3-mention-button",
+    "browser": "chrome",
+    "prose": {
+      "field": "<@18>",
+      "input": 4,
+      "change": 1
+    },
+    "reason": "§11 P8: the bar's mention button opens the people menu (the old run() had no `mention` action, so the old button was dead)",
+    "settled": "owner default, P8 review fixes, 2026-10-05"
+  },
+  {
+    "script": "b4-t6-row-mention",
+    "browser": "chrome",
+    "prose": {
+      "field": "<@21>ok",
+      "input": 8,
+      "change": 1
+    },
+    "reason": "D14: the insert menu's mention row is one edit, one `input` (rich's row typed the `@` and dispatched a second)",
+    "settled": "owner default, P8 review fixes, 2026-10-05"
+  },
+  {
+    "script": "p8-paste-code-python",
+    "browser": "chrome",
+    "prose": {
+      "field": "```\nx = 1\n# double it\ny = x*2*3\nprint(y_z)\n```",
+      "input": 1,
+      "change": 1
+    },
+    "reason": "D14: a paste into code is plain text (rich rendered it as Markdown after the block)",
+    "settled": "D14 (owner, 2026-10-05); added in the P8 fix round, for the owner to confirm"
+  },
+  {
+    "script": "p8-paste-code-lines",
+    "browser": "chrome",
+    "prose": {
+      "field": "```\nconst a = 1;- one\n- **two**\n```",
+      "input": 1,
+      "change": 1
+    },
+    "reason": "D14: a paste into code is plain text (rich rendered it as Markdown after the block)",
+    "settled": "D14 (owner, 2026-10-05); added in the P8 fix round, for the owner to confirm"
+  },
+  {
+    "script": "p8-paste-code-html",
+    "browser": "chrome",
+    "prose": {
+      "field": "```\nconst a = 1;x bold\ny\n```",
+      "input": 1,
+      "change": 1
+    },
+    "reason": "D14: a paste into code is plain text (rich put the second paragraph after the block)",
+    "settled": "D14 (owner, 2026-10-05); added in the P8 fix round, for the owner to confirm"
+  },
+  {
+    "script": "p8-se-code",
+    "browser": "chrome",
+    "prose": {
+      "field": "```\nconst a = 1;\nb\n```",
+      "input": 2,
+      "change": 1
+    },
+    "reason": "D14: Shift+Enter in code is a newline (rich lost it in Chrome and split the block in WebKit)",
+    "settled": "D14 (owner, 2026-10-05); added in the P8 fix round, for the owner to confirm"
+  },
+  {
+    "script": "p8-se-end",
+    "browser": "chrome",
+    "prose": {
+      "field": "alpha  \n\nnext",
+      "input": 1,
+      "change": 1
+    },
+    "reason": "D14: Shift+Enter at a paragraph's end is one hard break, the same in both browsers (rich wrote `alpha  \\n  ` in Chrome, nothing in WebKit)",
+    "settled": "D14 (owner, 2026-10-05); added in the P8 fix round, for the owner to confirm"
+  },
+  {
+    "script": "p8-k6-middle",
+    "browser": "chrome",
+    "prose": {
+      "field": "- [x] one\n- [ ] Xtwo",
+      "input": 2,
+      "change": 1
+    },
+    "reason": "D14: the checklist split is one edit, one `input` (rich's putCheck dispatched a second); the text is equal",
+    "settled": "D14 (owner, 2026-10-05); added in the P8 fix round, for the owner to confirm"
+  },
+  {
+    "script": "p8-arrow-enter-check",
+    "browser": "chrome",
+    "prose": {
+      "field": "- [x] one\n- [ ] Xtwo",
+      "input": 2,
+      "change": 1
+    },
+    "reason": "D14: the checklist split is one edit, one `input` (rich's putCheck dispatched a second); the text is equal",
+    "settled": "D14 (owner, 2026-10-05); added in the P8 fix round, for the owner to confirm"
+  },
+  {
+    "script": "p8-k2-y",
+    "browser": "webkit",
+    "prose": {
+      "field": "alpha **beta**",
+      "input": 3,
+      "change": 1
+    },
+    "reason": "D14: ⌘Y redoes on a Mac (rich did nothing)",
+    "settled": "owner default, P8 review fixes, 2026-10-05"
+  },
+  {
+    "script": "p8-t3-mention-button",
+    "browser": "webkit",
+    "prose": {
+      "field": "<@18>",
+      "input": 4,
+      "change": 1
+    },
+    "reason": "§11 P8: the bar's mention button opens the people menu (the old run() had no `mention` action, so the old button was dead)",
+    "settled": "owner default, P8 review fixes, 2026-10-05"
+  },
+  {
+    "script": "b4-t6-row-mention",
+    "browser": "webkit",
+    "prose": {
+      "field": "<@21>ok",
+      "input": 8,
+      "change": 1
+    },
+    "reason": "D14: the insert menu's mention row is one edit, one `input` (rich's row typed the `@` and dispatched a second)",
+    "settled": "owner default, P8 review fixes, 2026-10-05"
+  },
+  {
+    "script": "p8-paste-code-python",
+    "browser": "webkit",
+    "prose": {
+      "field": "```\nx = 1\n# double it\ny = x*2*3\nprint(y_z)\n```",
+      "input": 1,
+      "change": 1
+    },
+    "reason": "D14: a paste into code is plain text (rich rendered it as Markdown after the block)",
+    "settled": "D14 (owner, 2026-10-05); added in the P8 fix round, for the owner to confirm"
+  },
+  {
+    "script": "p8-paste-code-lines",
+    "browser": "webkit",
+    "prose": {
+      "field": "```\nconst a = 1;- one\n- **two**\n```",
+      "input": 1,
+      "change": 1
+    },
+    "reason": "D14: a paste into code is plain text (rich rendered it as Markdown after the block)",
+    "settled": "D14 (owner, 2026-10-05); added in the P8 fix round, for the owner to confirm"
+  },
+  {
+    "script": "p8-paste-code-html",
+    "browser": "webkit",
+    "prose": {
+      "field": "```\nconst a = 1;x bold\ny\n```",
+      "input": 1,
+      "change": 1
+    },
+    "reason": "D14: a paste into code is plain text (rich put the second paragraph after the block)",
+    "settled": "D14 (owner, 2026-10-05); added in the P8 fix round, for the owner to confirm"
+  },
+  {
+    "script": "p8-se-code",
+    "browser": "webkit",
+    "prose": {
+      "field": "```\nconst a = 1;\nb\n```",
+      "input": 2,
+      "change": 1
+    },
+    "reason": "D14: Shift+Enter in code is a newline (rich lost it in Chrome and split the block in WebKit)",
+    "settled": "D14 (owner, 2026-10-05); added in the P8 fix round, for the owner to confirm"
+  },
+  {
+    "script": "p8-se-end",
+    "browser": "webkit",
+    "prose": {
+      "field": "alpha  \n\nnext",
+      "input": 1,
+      "change": 1
+    },
+    "reason": "D14: Shift+Enter at a paragraph's end is one hard break, the same in both browsers (rich wrote `alpha  \\n  ` in Chrome, nothing in WebKit)",
+    "settled": "D14 (owner, 2026-10-05); added in the P8 fix round, for the owner to confirm"
+  },
+  {
+    "script": "p8-k6-middle",
+    "browser": "webkit",
+    "prose": {
+      "field": "- [x] one\n- [ ] Xtwo",
+      "input": 2,
+      "change": 1
+    },
+    "reason": "D14: the checklist split is one edit, one `input` (rich's putCheck dispatched a second); the text is equal",
+    "settled": "D14 (owner, 2026-10-05); added in the P8 fix round, for the owner to confirm"
+  },
+  {
+    "script": "p8-arrow-enter-check",
+    "browser": "webkit",
+    "prose": {
+      "field": "- [x] one\n- [ ] Xtwo",
+      "input": 2,
+      "change": 1
+    },
+    "reason": "D14: the checklist split is one edit, one `input` (rich's putCheck dispatched a second); the text is equal",
+    "settled": "D14 (owner, 2026-10-05); added in the P8 fix round, for the owner to confirm"
+  },
+  {
+    "script": "p8-se-para",
+    "browser": "webkit",
+    "prose": {
+      "field": "alpha  \nbeta",
+      "input": 5,
+      "change": 1
+    },
+    "reason": "D14: Shift+Enter is a line inside the block in WebKit as in Chrome (the old K6 docblock's `insertLineBreak`; WebKit's rich split the block)",
+    "settled": "D14 (owner, 2026-10-05); added in the P8 fix round, for the owner to confirm"
+  },
+  {
+    "script": "p8-se-mid",
+    "browser": "webkit",
+    "prose": {
+      "field": "alpha  \nX beta",
+      "input": 2,
+      "change": 1
+    },
+    "reason": "D14: Shift+Enter is a line inside the block in WebKit as in Chrome (the old K6 docblock's `insertLineBreak`; WebKit's rich split the block)",
+    "settled": "D14 (owner, 2026-10-05); added in the P8 fix round, for the owner to confirm"
+  },
+  {
+    "script": "p8-se-check",
+    "browser": "webkit",
+    "prose": {
+      "field": "- [ ] one  \n  two\n- [ ] three",
+      "input": 4,
+      "change": 1
+    },
+    "reason": "D14: Shift+Enter is a line inside the block in WebKit as in Chrome (the old K6 docblock's `insertLineBreak`; WebKit's rich split the block)",
+    "settled": "D14 (owner, 2026-10-05); added in the P8 fix round, for the owner to confirm"
+  },
+  {
+    "script": "p8-se-list",
+    "browser": "webkit",
+    "prose": {
+      "field": "- one  \n  two\n- three",
+      "input": 4,
+      "change": 1
+    },
+    "reason": "D14: Shift+Enter is a line inside the block in WebKit as in Chrome (the old K6 docblock's `insertLineBreak`; WebKit's rich split the block)",
+    "settled": "D14 (owner, 2026-10-05); added in the P8 fix round, for the owner to confirm"
+  },
+  {
+    "script": "p8-se-quote",
+    "browser": "webkit",
+    "prose": {
+      "field": "> one  \n> two",
+      "input": 4,
+      "change": 1
+    },
+    "reason": "D14: Shift+Enter is a line inside the block in WebKit as in Chrome (the old K6 docblock's `insertLineBreak`; WebKit's rich split the block)",
+    "settled": "D14 (owner, 2026-10-05); added in the P8 fix round, for the owner to confirm"
+  },
+  {
+    "script": "p8-se-heading",
+    "browser": "webkit",
+    "prose": {
+      "field": "# one two",
+      "input": 4,
+      "change": 1
+    },
+    "reason": "D14: Shift+Enter is a line inside the block in WebKit as in Chrome (the old K6 docblock's `insertLineBreak`; WebKit's rich split the block)",
+    "settled": "D14 (owner, 2026-10-05); added in the P8 fix round, for the owner to confirm"
+  },
+  {
+    "script": "p8-space-double",
+    "browser": "webkit",
+    "prose": {
+      "field": "a  b",
+      "input": 4,
+      "change": 1
+    },
+    "reason": "D14: a typed run of spaces is spelled as Chrome typed it, no-break first (WebKit's rich wrote ` \\u00a0`)",
+    "settled": "D14 (owner, 2026-10-05); added in the P8 fix round, for the owner to confirm"
+  }
+]

@@ -1,0 +1,25 @@
+{
+  "name": "b5-l1-edit-existing",
+  "chrome": "description",
+  "seed": "[there](https://example.org/a)",
+  "steps": [
+    {
+      "select": "all"
+    },
+    {
+      "click": "[data-rich-do=\"link\"]"
+    },
+    {
+      "type": "https://example.org/b"
+    },
+    {
+      "key": "Enter"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "blur": true
+    }
+  ]
+}

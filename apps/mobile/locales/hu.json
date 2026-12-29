@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSCalendarsFullAccessUsageDescription": "A PiJu a naptári eseményeket a feladatok mellett jeleníti meg. Ezen a telefonon maradnak: a PiJu soha nem küldi el és nem módosítja őket.",
+    "NSCalendarsUsageDescription": "A PiJu a naptári eseményeket a feladatok mellett jeleníti meg. Ezen a telefonon maradnak: a PiJu soha nem küldi el és nem módosítja őket.",
+    "NSCameraUsageDescription": "A PiJu a fényképezőgép segítségével beolvassa a párosítási kódot a böngészőben, és lefényképez egy oldalt a mesterséges intelligencia tervezéséhez.",
+    "NSPhotoLibraryUsageDescription": "A PiJu csak akkor kér fényképet vagy videót, ha egy feladathoz csatol egyet."
+  }
+}

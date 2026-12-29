@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSCalendarsFullAccessUsageDescription": "PiJu zeigt die Ereignisse Ihres Kalenders neben Ihren Aufgaben an. Sie bleiben auf diesem Telefon: PiJu überträgt oder verändert sie niemals.",
+    "NSCalendarsUsageDescription": "PiJu zeigt die Ereignisse Ihres Kalenders neben Ihren Aufgaben an. Sie bleiben auf diesem Telefon: PiJu überträgt oder verändert sie niemals.",
+    "NSCameraUsageDescription": "PiJu verwendet die Kamera, um den Kopplungscode in Ihrem Browser zu lesen und eine Seite für die Planung mit KI zu fotografieren.",
+    "NSPhotoLibraryUsageDescription": "PiJu fragt nur nach einem Foto oder Video, wenn Sie es an eine Aufgabe anhängen."
+  }
+}

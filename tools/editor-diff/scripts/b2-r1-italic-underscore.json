@@ -1,0 +1,22 @@
+{
+  "name": "b2-r1-italic-underscore",
+  "chrome": "description",
+  "seed": "",
+  "steps": [
+    {
+      "focus": true
+    },
+    {
+      "type": "_u_"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "type": " end"
+    },
+    {
+      "blur": true
+    }
+  ]
+}

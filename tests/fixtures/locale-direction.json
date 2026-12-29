@@ -1,0 +1,7 @@
+[
+  [null, "ltr"], ["", "ltr"], ["en", "ltr"], ["en-US", "ltr"],
+  ["pt-BR", "ltr"], ["zh-Hans", "ltr"], ["oc-provenc", "ltr"],
+  ["ar", "rtl"], ["ar-EG", "rtl"], ["AR_sa", "rtl"],
+  ["he", "rtl"], ["he-IL", "rtl"], ["fa", "rtl"], ["fa-IR", "rtl"],
+  ["fr", "ltr"], ["arabic", "ltr"], ["hebrew", "ltr"], ["far", "ltr"], ["unknown", "ltr"]
+]

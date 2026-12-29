@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-quick-service-files"
+description = "Enables the quick_service_files command without any pre-configured scope."
+commands.allow = ["quick_service_files"]
+
+[[permission]]
+identifier = "deny-quick-service-files"
+description = "Denies the quick_service_files command without any pre-configured scope."
+commands.deny = ["quick_service_files"]

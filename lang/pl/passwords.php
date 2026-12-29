@@ -1,0 +1,25 @@
+<?php
+
+return array (
+  'forgot_title' => 'Zapomniane hasło',
+  'forgot_lead' => 'Podaj nam adres, na który się logujesz, a my wyślemy link.',
+  'forgot_action' => 'Wyślij link',
+  'forgot_link' => 'Zapomniałeś hasła?',
+  'back_to_sign_in' => 'Powrót do logowania',
+  'sent' => 'Jeśli ten adres ma tutaj konto, link jest już w drodze. Jest dobrze przez godzinę.',
+  'reset_title' => 'Nowe hasło',
+  'reset_lead' => 'Wybierz nowe hasło dla tego konta.',
+  'reset_action' => 'Ustaw hasło',
+  'new_password' => 'Nowe hasło',
+  'confirm_password' => 'Potwierdź hasło',
+  'reset_failed' => 'Ten link jest już nieaktualny. Poproś o nowy.',
+  'reset_done' => 'Twoje hasło zostało ustawione. Zaloguj się za jego pomocą.',
+  'mail_subject' => 'Zresetuj hasło :app',
+  'mail_greeting' => 'Witam',
+  'mail_intro' => 'Ktoś poprosił o zresetowanie hasła do tego konta.',
+  'mail_intro_support' => 'Osoba obsługująca :app poprosiła o ten link w Twoim imieniu, najprawdopodobniej dlatego, że poprosiłeś ją o pomoc w odzyskaniu dostępu do konta.',
+  'mail_action' => 'Wybierz nowe hasło',
+  'mail_expires' => 'Link przestaje działać po upływie :minutes minut.',
+  'mail_ignore' => 'Jeśli to nie byłeś ty, nic się nie stało i nic się nie stanie. Możesz to zignorować.',
+  'mail_ignore_support' => 'Jeśli żadna Twoja prośba o pomoc nie wyjaśnia tego, nie otwieraj linku — zamiast tego powiedz nam, ponieważ nikt nie powinien Ci go wysyłać.',
+);

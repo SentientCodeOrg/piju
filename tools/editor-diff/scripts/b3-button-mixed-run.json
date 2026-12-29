@@ -1,0 +1,19 @@
+{
+  "name": "b3-button-mixed-run",
+  "chrome": "description",
+  "seed": "- [x] a\n- b",
+  "steps": [
+    {
+      "select": "all"
+    },
+    {
+      "click": "[data-rich-do=\"checklist\"]"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "blur": true
+    }
+  ]
+}

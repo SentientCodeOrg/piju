@@ -1,0 +1,19 @@
+{
+  "name": "b2-k7-tab",
+  "chrome": "description",
+  "seed": "one",
+  "steps": [
+    {
+      "select": "end"
+    },
+    {
+      "key": "Tab"
+    },
+    {
+      "type": "x"
+    },
+    {
+      "blur": true
+    }
+  ]
+}

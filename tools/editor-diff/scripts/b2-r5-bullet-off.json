@@ -1,0 +1,16 @@
+{
+  "name": "b2-r5-bullet-off",
+  "chrome": "description",
+  "seed": "- a\n- b",
+  "steps": [
+    {
+      "select": "all"
+    },
+    {
+      "click": "[data-rich-do=\"insertUnorderedList\"]"
+    },
+    {
+      "blur": true
+    }
+  ]
+}

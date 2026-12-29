@@ -1,0 +1,27 @@
+{
+  "chrome": "description",
+  "seed": "onetwo",
+  "steps": [
+    {
+      "select": {
+        "text": "two"
+      }
+    },
+    {
+      "key": "ArrowLeft"
+    },
+    {
+      "key": "Enter"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "type": "X"
+    },
+    {
+      "blur": true
+    }
+  ],
+  "name": "p8-arrow-enter-para"
+}

@@ -1,0 +1,18 @@
+{
+  "chrome": "description",
+  "seed": "beta",
+  "steps": [
+    {
+      "select": {
+        "text": "beta"
+      }
+    },
+    {
+      "click": "[data-rich-do=\"highlight\"]"
+    },
+    {
+      "blur": true
+    }
+  ],
+  "name": "b1-t1-highlight"
+}

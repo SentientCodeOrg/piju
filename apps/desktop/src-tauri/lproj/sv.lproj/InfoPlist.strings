@@ -1,0 +1,4 @@
+"NSCalendarsFullAccessUsageDescription" = "PiJu visar händelser från de valda kalendrarna tillsammans med dina uppgifter. De stannar på denna Mac: PiJu lagrar eller laddar aldrig upp dem.";
+"NSCalendarsUsageDescription" = "PiJu visar händelser från de valda kalendrarna tillsammans med dina uppgifter. De stannar på denna Mac: PiJu lagrar eller laddar aldrig upp dem.";
+"NSRemindersFullAccessUsageDescription" = "PiJu läser påminnelser från den valda listan för att importera dem som uppgifter. Den markerar aldrig en påminnelse som färdig eller ändrar appen Påminnelser.";
+"NSRemindersUsageDescription" = "PiJu läser påminnelser från den valda listan för att importera dem som uppgifter. Den markerar aldrig en påminnelse som färdig eller ändrar appen Påminnelser.";

@@ -1,0 +1,13 @@
+{
+  "name": "b3-x4-click-first",
+  "chrome": "description",
+  "seed": "- [ ] a\n- [x] b",
+  "steps": [
+    {
+      "click": "li input"
+    },
+    {
+      "blur": true
+    }
+  ]
+}

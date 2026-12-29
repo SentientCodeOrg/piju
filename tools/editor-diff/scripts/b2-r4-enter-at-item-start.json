@@ -1,0 +1,27 @@
+{
+  "name": "b2-r4-enter-at-item-start",
+  "chrome": "description",
+  "seed": "- a\n- b",
+  "steps": [
+    {
+      "select": {
+        "text": "b"
+      }
+    },
+    {
+      "key": "ArrowLeft"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "key": "Enter"
+    },
+    {
+      "type": "x"
+    },
+    {
+      "blur": true
+    }
+  ]
+}

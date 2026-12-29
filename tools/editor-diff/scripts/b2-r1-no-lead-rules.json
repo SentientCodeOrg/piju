@@ -1,0 +1,34 @@
+{
+  "name": "b2-r1-no-lead-rules",
+  "chrome": "description",
+  "seed": "",
+  "steps": [
+    {
+      "focus": true
+    },
+    {
+      "type": "**b**"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "type": "~~s~~"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "type": "`c`"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "type": " end"
+    },
+    {
+      "blur": true
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- S1a: the hardened runtime (a signed build) silently refuses EventKit
+	     without it, and never shows the prompt. Read-only use: Mac calendars.
+	     S1b (reminders_import.rs) believed to ride the same key — Apple
+	     documents no separate Reminders entitlement — but this is UNVERIFIED
+	     until confirmed on a real signed, code-signed window. -->
+	<key>com.apple.security.personal-information.calendars</key>
+	<true/>
+</dict>
+</plist>

@@ -1,0 +1,18 @@
+{
+  "name": "b2-rules-template",
+  "template": true,
+  "about": "Copy to b2-rules-<row>.json, drop \"template\", and make it one §3 row: R1: an inline rule fires on its closing mark.",
+  "seed": "",
+  "chrome": "description",
+  "steps": [
+    {
+      "focus": true
+    },
+    {
+      "type": "say **hi** "
+    },
+    {
+      "blur": true
+    }
+  ]
+}

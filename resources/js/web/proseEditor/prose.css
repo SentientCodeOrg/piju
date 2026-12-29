@@ -1,0 +1,9 @@
+/*
+ * prosemirror.css turns ligatures off (`font-variant-ligatures: none`, `font-feature-settings: "liga" 0`);
+ * the old editor's input inherits them, so "caffè" and "Office" drew ff/ffi there and not here, and the lines
+ * came out wider. Loaded AFTER prosemirror.css (mount.ts), and the extra attribute outranks it either way.
+ */
+[data-rich-engine="prose"] .ProseMirror {
+  font-variant-ligatures: inherit;
+  font-feature-settings: inherit;
+}

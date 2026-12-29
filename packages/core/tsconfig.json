@@ -1,0 +1,40 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2023", "DOM"],
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "verbatimModuleSyntax": false,
+    "types": ["node"],
+
+    // ⚠️ THE CRASH GATE RUNS THIS SOURCE UNDER `node`'s OWN TYPE STRIPPING,
+    // which erases types and refuses anything that would emit code — parameter
+    // properties, enums, namespaces. Carried over from the phone's tsconfig
+    // with the source it guards: `store/__tests__/crash.test.ts` spawns a real
+    // `node` on `crash-child.ts`, and a parameter property anywhere it reaches
+    // fails there rather than here without this.
+    "erasableSyntaxOnly": true
+  },
+  "include": ["**/*.ts"],
+  "exclude": [
+    "node_modules",
+
+    // ⚠️ THE ONE FILE THAT IMPORTS ACROSS THE PACKAGE BOUNDARY, ON PURPOSE —
+    // see its own header. `resources/js/web/schedule/picker.ts`, one of the
+    // two originals it differentially sweeps against, drags the WHOLE web
+    // tree into this program: `tsc` follows the import wherever it leads,
+    // regardless of this "exclude" (which only keeps a file from being a
+    // ROOT of the program, never from being reached transitively). That web
+    // tree surfaced four errors of its own in `resources/js/web/rich/editor.ts`
+    // — a `Window` augmentation declared in a file this program never
+    // includes — and, worse, would fail this program's `erasableSyntaxOnly`
+    // for an enum or parameter property ANYWHERE reachable from `picker.ts`,
+    // for a reason that would read as nothing to do with core. `vitest` does
+    // not read this file — `npm run test:core` still runs every sweep in
+    // here in full; only `tsc --noEmit` skips it.
+    "when/__tests__/time.test.ts"
+  ]
+}

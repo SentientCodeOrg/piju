@@ -1,0 +1,735 @@
+/* ==========================================================================
+   The Gantt — shared by the Tasks timeline and the Projects timeline.
+   ==========================================================================
+
+   ⚠️ ONE BAR GEOMETRY, ONE STYLESHEET. App\Services\Tasks\TimelineWindow is the
+   only thing that decides where a bar sits, in either module; this file is the
+   only thing that decides what it looks like. Two charts drawn by two
+   implementations drift, and the drift is invisible until somebody compares a
+   project's plan with the board delivering it.
+
+   ⚠️ THE CLASS NAMES KEEP THE `tasks-` PREFIX even though Projects uses them
+   too. Renaming would touch the Tasks views, their rendering tests and the
+   drawer's `.tasks-row` contract, to say something the file header already
+   says. The prefix marks where the code came from, not who may use it.
+
+   ⚠️ EVERY COLOUR IS `var(--token, fallback)`. The tokens are defined in
+   dispatch-shell.css, which the Tasks layout loads and the Projects layouts do
+   not — and pulling a whole shell stylesheet into another module to colour a
+   chart would restyle the page around it. The fallbacks are the shell's own
+   values, so the chart looks the same in both places and neither page has to
+   adopt the other's furniture.
+
+   grid-template-columns is written inline by the view, because the column COUNT
+   comes from the data and repeat() cannot read a custom property. */
+
+.tasks-timeline-scroll {
+    /* ⚠️ The scroll lives HERE, not on the page. A chart as wide as a project
+       inside a page that scrolls sideways drags the masthead and the filter bar
+       out of view with it. */
+    overflow-x: auto;
+    overflow-y: hidden;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    -webkit-overflow-scrolling: touch;
+}
+
+/* ⚠️ THE COLUMN WIDTH IS A PROPERTY WITH A DEFAULT, and the default is what
+   Projects still draws: that module's own timeline writes the width straight
+   into its track list, so it never sets this and never changes. The Tasks
+   chart sets it inline from TimelineWindow::ZOOM_STEPS and timeline-zoom.js
+   rewrites it — one variable, and the whole grid re-lays, because every header
+   cell, every bar and the today line are placed by `grid-column` and none of
+   them names a pixel. */
+.tasks-gantt {
+    --gantt-col-w: 30px;
+    display: grid;
+    /* The bars are the rows; a fixed height keeps them readable when a section
+       heading sits between two of them. */
+    grid-auto-rows: 30px;
+    align-items: center;
+    position: relative;
+    min-width: min-content;
+}
+
+.tasks-gantt-corner,
+.tasks-gantt-name {
+    /* Sticky, so the task you are reading stays named however far right the
+       chart is scrolled — without this a Gantt is a wall of anonymous bars. */
+    position: sticky;
+    left: 0;
+    z-index: 3;
+    background: var(--surface);
+    border-right: 1px solid var(--line);
+    padding: 0 .6rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: .78rem;
+    color: var(--ink);
+    line-height: 30px;
+}
+
+/* ── The name, once it carries the ⋯ that opens the task's menu.
+   ────────────────────────────────────────────────────────────────────────
+   ⚠️ THE ELLIPSIS MOVES INWARD, and it has to. The rule above truncates the
+   BOX, so a button inside it was pushed past the right edge by any title long
+   enough to need truncating — clipped away exactly on the rows where the reader
+   most wants a way in. A flex row instead: the words take what is left and
+   truncate inside themselves, and the button keeps its 24px at the end.
+
+   ⚠️ THE CORNER IS NOT IN HERE. It shares everything above and has no button:
+   made flex with the rest, its one word would stop truncating. */
+.tasks-gantt-name {
+    display: flex;
+    align-items: center;
+    gap: .25rem;
+}
+
+.tasks-gantt-name > [data-task-title] {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tasks-gantt-name > .tasks-rowmenu { margin-left: auto; }
+
+/* ⚠️ AND IT HIDES AT REST HERE, the same exception the list's cluster makes.
+   The column is 190px of fixed width and a name long enough to need it is
+   already ending in an ellipsis — a second set of dots printed immediately
+   after the first reads as punctuation rather than as a control. A pointer
+   that can hover has a right-click as well; a pointer that cannot is not in
+   this query, and down there the button stays. */
+@media (hover: hover) and (pointer: fine) {
+    .tasks-gantt-name > .tasks-rowmenu { opacity: 0; }
+
+    .tasks-gantt-name:hover > .tasks-rowmenu,
+    .tasks-gantt-name > .tasks-rowmenu:focus-visible { opacity: 1; }
+}
+
+.tasks-gantt-corner {
+    z-index: 4;
+    font-size: .62rem;
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--faint);
+    border-bottom: 1px solid var(--line);
+}
+
+.tasks-gantt-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 30px;
+    border-bottom: 1px solid var(--line);
+    border-left: 1px solid var(--line);
+    /* ⚠️ .68rem AND NOT .58, WHICH IS 9.3px — the smallest type anywhere in the
+       module, on a label that names the column every bar in the chart is read
+       against. The ceiling is the column, not taste: a column is 30px and "Sun"
+       measured 19px at the old size, so there was 11px of headroom and this
+       spends about three of them. Measured after: 22px in 30. */
+    font-size: .68rem;
+    color: var(--faint);
+    background: var(--surface);
+    position: sticky;
+    top: 0;
+    z-index: 2;
+}
+
+.tasks-gantt-head.is-weekend { background: var(--surface-2); }
+.tasks-gantt-head-dow { text-transform: uppercase; letter-spacing: .04em; }
+.tasks-gantt-head-day { font-weight: 800; color: var(--muted); }
+
+/* ── What a column still has room to SAY, once the reader can change how wide
+   it is.
+   ────────────────────────────────────────────────────────────────────────
+   ⚠️ THE STEP IS THE SELECTOR, not the width, because CSS cannot branch on the
+   value of a custom property. `data-gantt-zoom` is the rung in force — written
+   by the view and rewritten by timeline-zoom.js — and the two rungs below the
+   natural one are the ones where the label stops fitting.
+
+   ⚠️ MEASURED, NOT CHOSEN. The header's own comment above records "Sun" at 19px
+   in a 30px column at .68rem. Step 1 is 20px and step 0 is 14, so the weekday
+   goes at both: at 20px it would touch its neighbours' borders and at 14 it
+   would be clipped mid-word. What is left is the date, which is the thing every
+   bar is actually read against.
+
+   ⚠️ AND AT THE FLOOR THE NUMBER SHRINKS RATHER THAN THE COLUMN LYING. Two
+   digits at .68rem want about 13px of a 14px column with no room for the 1px
+   border; .6rem is the smallest type in this file and it is spent here, on a
+   step the reader has asked for by name — the natural chart and every step
+   above it are untouched.
+
+   ⚠️ A WEEK COLUMN IS NOT IN EITHER RULE. Its ladder starts at 26px and its
+   label is "23/08" all the way down, which fits — that is the whole reason the
+   two units have different ladders. */
+.tasks-gantt[data-gantt-zoom="0"] .tasks-gantt-head-dow,
+.tasks-gantt[data-gantt-zoom="1"] .tasks-gantt-head-dow { display: none; }
+
+.tasks-gantt[data-gantt-unit="day"][data-gantt-zoom="0"] .tasks-gantt-head-day {
+    font-size: .6rem;
+}
+
+.tasks-gantt-section {
+    font-size: .62rem;
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--faint);
+    background: var(--surface-2);
+    line-height: 30px;
+    /* Below the today marker, deliberately: a heading band spans every column,
+       so an opaque one on top would chop the line into segments. */
+    z-index: 0;
+    position: relative;
+}
+
+/* The band is full width; its LABEL sticks to the left edge. Without this the
+   section name sits at the start of a grid scrolled far to the right, and every
+   heading vanishes the moment the reader scrolls. */
+.tasks-gantt-section > span {
+    position: sticky;
+    left: 0;
+    display: inline-block;
+    padding: 0 .6rem;
+    background: var(--surface-2);
+}
+
+/* ⓘ — what the band is FOR, in a tooltip.
+   ⚠️ THE BAND'S HEIGHT IS THE CHART'S ARITHMETIC. Every row here is placed on an
+   explicit `grid-row` and the today marker spans from the second to the last, so
+   a heading that grew a line would push every bar under it down. It used to be
+   one ellipsised line; it is a glyph now, because the board stopped spending a
+   line on the sentence too and one rule across three views beats a different
+   compromise on each. */
+.tasks-gantt-section-note {
+    display: inline-block;
+    vertical-align: baseline;
+    margin-left: .4rem;
+    font-size: .66rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--faint);
+    cursor: help;
+}
+
+.tasks-gantt-section-note:hover { color: var(--accent); }
+
+.tasks-gantt-bar {
+    height: 18px;
+    border-radius: 9px;
+    background: var(--bar-color, var(--accent));
+    color: var(--on-accent);
+    font-size: .66rem;
+    line-height: 18px;
+    padding: 0 .45rem;
+    margin: 0 1px;
+    cursor: pointer;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    position: relative;
+    z-index: 1;
+}
+
+.tasks-gantt-bar:hover { filter: brightness(1.08); }
+.tasks-gantt-bar:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+
+/* Done is hollow, not merely faded: a filled bar and a slightly-paler filled
+   bar are the same thing to anybody scanning quickly. */
+.tasks-gantt-bar.is-done {
+    background: transparent;
+    border: 1px dashed var(--line-strong);
+    color: var(--faint);
+    text-decoration: line-through;
+}
+
+/* A ring rather than a colour change: the bar's colour already says
+   priority, and overwriting it would trade one fact for another. */
+.tasks-gantt-bar.is-overdue { box-shadow: 0 0 0 2px var(--brick); }
+
+/* ⚠️ THE KEYBOARD REACHES A BAR TOO. `web/cursor/row.ts` walks `.tasks-row`, and a
+   bar wears that class — deliberately, it is how every delegated handler in the
+   module finds all four shapes — so a timeline can be arrowed through like a
+   list. The two rules for it are in tasks.css and paint CELLS, which a bar does
+   not have; without these the cursor moved with nothing on screen to follow.
+
+   ⚠️ AN OUTLINE, NOT THE INSET BAR THE LIST USES. A bar is a small coloured
+   block whose left edge means a start date; a marker drawn inside it would read
+   as part of the span. And an outline does not fight `is-overdue`'s box-shadow
+   above, which is the other ring a bar can be wearing. */
+.tasks-gantt-bar.is-cursor { outline: 2px solid var(--accent); outline-offset: 1px; }
+.tasks-gantt-bar.is-open { outline: 2px solid var(--accent-deep); outline-offset: 1px; }
+
+/* ⚠️ AND THE SAME TWO STATES ON THE REACT BAR, WHICH CAN WEAR NO CLASS AT ALL.
+   `MineTimelineBar.tsx` draws `/mine?view=timeline` and — from work-surfaces
+   page 12 — `/spaces/{space}` too, out of `@piju/ui`, which exposes no
+   `className`: that bar cannot wear `.tasks-gantt-bar` even in principle. It
+   marks itself `data-mine-timeline-bar` (`timelineDrag.ts`'s own
+   `MINE_TIMELINE_BAR_SELECTOR`) and `data-task-row` (`web/menu/row.ts`'s
+   `MENU_TARGETS`, which `web/cursor/row.ts`'s own `ROWS` reads as well), and
+   `classList.add` writes `is-cursor`/`is-open` straight onto it. The mechanism
+   is unchanged; these are only the selectors that let a class-less bar receive
+   what the two rules above draw — the same second spelling `app.css`'s
+   `[data-task-row].is-cursor` already is for `/search`'s React result row.
+
+   ⚠️ WITHOUT THEM THE BAR IS NOT UNSTYLED, IT IS STYLED AS A ROW OF A LIST,
+   which is why this is not optional the moment `TimelineHost.tsx` loads the
+   module. `[data-task-row].is-cursor` (app.css) paints `var(--accent-tint)`
+   with `!important` over the bar's own inline priority colour and adds the
+   list's 3px inset spine; that rule now excludes this bar by name, and these
+   two put back what Blade draws in its place.
+
+   ⚠️ `!important` ON FOUR LONGHANDS, AND MEASURED, NOT INSURANCE — app.css's
+   own `[data-task-row]` note, one property along. `MineTimelineBar.tsx` writes
+   `outlineStyle/Width/Color/Offset` INLINE for an overdue bar and again for a
+   critical one, because it has no `box-shadow` to keep the two rings apart the
+   way `.is-overdue` above does (the shorthand is refused in `@piju/ui`, and the
+   shadow quartet has no spread-only ring) — and an inline declaration beats
+   every selector in this file without the keyword. Without it the keyboard
+   cursor would be invisible on exactly the bars that already wear a ring,
+   which is worse than no cursor at all.
+
+   ⚠️ SO THE KEYBOARD RING WINS OVER THE OVERDUE AND CRITICAL ONES, for one bar
+   and only while the cursor rests on it. Blade shows both at once because its
+   overdue ring is a `box-shadow`; this bar has only `outline`, so one of them
+   has to yield, and "where am I" is the fact the reader pressed a key to get.
+
+   ⚠️ LONGHANDS, NOT THE `outline` SHORTHAND the two rules above use, and the
+   reason is the test rather than the browser. What has to be beaten is four
+   inline LONGHANDS; a shorthand does that in a browser, but the cascade test
+   that pins this (`web/app/mine/__tests__/TimelineHost.test.tsx`) reads the
+   answer back through jsdom's CSSOM, which does not expand `outline` and would
+   report the inline colour as the winner — a red test for a rule that works,
+   or worse, a green one for a rule that does not. */
+[data-mine-timeline-bar].is-cursor {
+    outline-style: solid !important;
+    outline-width: 2px !important;
+    outline-color: var(--accent) !important;
+    outline-offset: 1px !important;
+}
+
+/* ⚠️ AFTER THE CURSOR, AND STRONGER, for `app.css`'s own stated reason: the
+   commonest case is the panel showing the bar the keyboard is also on, and
+   that has to read as one state rather than two rings fighting. */
+[data-mine-timeline-bar].is-open {
+    outline-style: solid !important;
+    outline-width: 2px !important;
+    outline-color: var(--accent-deep) !important;
+    outline-offset: 1px !important;
+}
+
+.tasks-gantt-bar-label { pointer-events: none; }
+
+.tasks-gantt-today {
+    /* A line, not a fill: it marks an instant, and a shaded column would read
+       as a day with something in it. */
+    border-left: 2px solid var(--accent);
+    opacity: .55;
+    pointer-events: none;
+    z-index: 0;
+    /* ⚠️ align-self, because the grid centres its items and this one has no
+       content: without it the marker spans ten rows and is nought pixels tall,
+       which looks exactly like a marker that was never rendered. */
+    align-self: stretch;
+    height: 100%;
+}
+
+@media (max-width: 640px) {
+    /* A 190px name column on a 360px screen leaves no chart. The width itself
+       is a custom property so this can narrow it — the view writes the rest of
+       grid-template-columns inline, because the column COUNT comes from the
+       data and repeat() cannot read a property. */
+    /* ⚠️ 116 WAS THE NUMBER BEFORE THE NAME CARRIED A BUTTON. A 30px ⋯ inside
+       it — the size a coarse pointer gets — left about 70px for the words,
+       which is four or five characters and an ellipsis. The extra 30 buys the
+       button back and leaves the chart what it had. */
+    .tasks-gantt { --gantt-name-w: 146px; }
+
+    .tasks-gantt-corner,
+    .tasks-gantt-name { font-size: .72rem; padding: 0 .4rem; }
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   The Gantt — the same chart, with a grid of the board's columns beside it.
+   ───────────────────────────────────────────────────────────────────────────
+   ⚠️ EVERYTHING ABOVE THIS LINE SERVES BOTH VIEWS, and that is the point: one
+   chart drawn twice, so a week is the same width and a bar is the same shape on
+   both screens. Rules here are ADDITIVE and hang off `.tasks-gantt--full` or
+   off parts only this view renders. A rule on bare `.tasks-gantt` changes the
+   timeline too — which is the price of the shared primitive, and a cheaper one
+   than a second renderer.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* The frozen grid's own cells. They share the sticky background and the border
+   with `.tasks-gantt-name` above; what they do not share is `left: 0` — each
+   states its own offset inline, because a run of frozen columns has to stop
+   where the ones before it end. See app.partials.gantt. */
+.tasks-gantt-cell {
+    position: sticky;
+    z-index: 3;
+    /* ⚠️ STRETCH, AND IT IS WHAT KEEPS THE FROZEN GRID OPAQUE. The chart sets
+       `align-items: center` so a bar sits in the middle of its 30px row, and
+       every grid item inherits that — so a cell was as tall as whatever was in
+       it: 20px for an assignee disc, and ZERO for a cell with no answer.
+       Nothing then covered that column in that row, and a bar scrolled behind
+       the grid showed straight through it. Measured, not guessed: the priority
+       cell of a medium-priority row had no box at all. */
+    align-self: stretch;
+    background: var(--surface);
+    border-right: 1px solid var(--line);
+    padding: 0 .5rem;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: .74rem;
+    /* ⚠️ NOT `line-height: 30px`, WHICH IS WHAT THE NAME COLUMN USES. That is
+       how the name gets its height without a flex box; here the cell already
+       fills the row (`align-self: stretch`) and centres its contents, and a
+       30px line-height was INHERITED BY THE CHIPS — a label chip came out 35px
+       tall inside a 30px row and stood proud of it, top and bottom. Measured:
+       1.6px of its own padding on a 30px line box. */
+    line-height: 1.2;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: .25rem;
+    min-width: 0;
+}
+
+/* Whatever a cell holds sits on one line and is cut, never wrapped: a chip that
+   wraps makes the row two lines tall, and every bar on the chart is placed
+   against a row height the grid has already decided. */
+.tasks-gantt-cell > * { flex: none; }
+
+.tasks-gantt-cell .tasks-label {
+    line-height: 1.35;
+    max-width: 100%;
+    min-width: 0;
+}
+
+/* ⚠️ THE DISC KEEPS ITS OWN SIZE. `.tasks-gantt-cell > *` pins it against
+   flex's shrink, and without a line-height of its own the letters inside it
+   would ride on the cell's. */
+.tasks-gantt-cell .tasks-person,
+.tasks-gantt-cell .tasks-assign-none { line-height: 1; }
+
+/* A column heading in the frozen grid. Same furniture as the corner, one
+   weight lighter — the corner names the rows, these name the facts. */
+.tasks-gantt-corner--field {
+    font-weight: 600;
+    color: var(--muted);
+    /* Same reason as the cells below it: the header row is one band, and a
+       heading shorter than it would let the first row's bars show above it. */
+    align-self: stretch;
+}
+
+/* One custom field's answer, and a select's own colour where it has one. */
+.tasks-gantt-answer {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tasks-gantt-answer[style*="--answer-color"] {
+    border-left: 3px solid var(--answer-color-ink, var(--answer-color));
+    padding-left: .35rem;
+}
+
+.tasks-gantt-date.is-overdue { color: var(--brick-ink); font-weight: 700; }
+
+/* ── Sub-tasks, drawn under their parent.
+   ────────────────────────────────────────────────────────────────────────
+   ⚠️ THE INDENT IS ON THE NAME AND ON THE BAR, not on the row. There is no row
+   element to indent — every item states its own `grid-row` and they are
+   siblings of everything else in the grid — so "this belongs to the one above"
+   has to be said twice, in the two places the eye reads it. */
+.tasks-gantt-name.is-child { padding-left: 1.6rem; }
+
+.tasks-gantt-name.is-child > [data-task-title] {
+    color: var(--muted);
+}
+
+.tasks-gantt-bar.is-child {
+    height: 12px;
+    margin-top: 9px;
+    opacity: .92;
+}
+
+/* How many levels are still folded away inside a sub-task. The list states the
+   same count for the same reason: two levels are drawn, and what is deeper is
+   said out loud rather than hidden. */
+.tasks-gantt-deeper {
+    display: inline-flex;
+    align-items: center;
+    gap: .15rem;
+    margin-left: .35rem;
+    font-size: .68rem;
+    font-weight: 700;
+    color: var(--muted);
+    flex: none;
+}
+
+/* ── A parent's summary bar.
+   ────────────────────────────────────────────────────────────────────────
+   ⚠️ A BRACKET, NOT A BAR, AND THAT SHAPE IS AN ARGUMENT. This chart's oldest
+   rule is that an undated task is never parked at today, because a reader
+   cannot tell an invented bar from a real one. A summary does not break it: the
+   parent has no dates and this says nothing about the parent's own schedule —
+   it says "everything under this runs from here to here", which is true of the
+   children. Drawing it as a filled bar would make that a claim about the
+   parent; hollow, with feet at both ends, it reads as a span. */
+.tasks-gantt-bar.is-summary {
+    background: transparent;
+    border: 2px solid var(--bar-color, var(--accent));
+    border-bottom-width: 6px;
+    border-radius: 3px;
+    height: 14px;
+    margin-top: 8px;
+}
+
+.tasks-gantt-bar.is-summary .tasks-gantt-bar-label {
+    color: var(--ink);
+}
+
+/* ── A milestone.
+   ────────────────────────────────────────────────────────────────────────
+   ⚠️ A DIAMOND BECAUSE A MILESTONE IS A MOMENT. Task::isMilestone() has been on
+   the model since the type shipped and the bar has always carried
+   `tasks-kind--milestone`; nothing drew it, so a milestone was a bar one day
+   wide, which reads as a day of work. The square is rotated rather than clipped
+   so it keeps its own border and its focus outline. */
+.tasks-gantt--full .tasks-gantt-bar.tasks-kind--milestone {
+    background: transparent;
+    justify-content: flex-start;
+    overflow: visible;
+}
+
+.tasks-gantt--full .tasks-gantt-bar.tasks-kind--milestone::before {
+    content: "";
+    width: 13px;
+    height: 13px;
+    flex: none;
+    margin: 0 2px;
+    background: var(--bar-color, var(--accent));
+    border: 1px solid var(--surface);
+    transform: rotate(45deg);
+}
+
+/* ⚠️ THE LABEL SITS BESIDE THE DIAMOND, NOT INSIDE IT. A diamond is 13px and a
+   name is not going in it; the words run to the right, over the calendar, which
+   is where a milestone's name belongs — it names a date, not a duration. */
+.tasks-gantt--full .tasks-gantt-bar.tasks-kind--milestone .tasks-gantt-bar-label {
+    color: var(--ink);
+    padding-left: .2rem;
+    text-shadow: 0 0 3px var(--surface);
+}
+
+/* ── The arrows: which bar is waiting on which.
+   ────────────────────────────────────────────────────────────────────────
+   ⚠️ THE OVERLAY IS A GRID ITEM SPANNING THE WHOLE CHART, not an absolutely
+   positioned box that has to be told a size. `grid-area: 1 / 1 / -1 / -1` is
+   written by the view; this gives it the layer and takes it out of the pointer's
+   way. A web of lines over the bars that swallowed a click would break the one
+   gesture this chart has — and the drawer opens from a bar. */
+.tasks-gantt-arrows {
+    /* ⚠️ STRETCHED IN BOTH DIRECTIONS. The view spans this across every row and
+       every column; without these it would then be CENTRED at its own content
+       height, which for an empty <svg> is nothing — this chart sets
+       `align-items: center`, and that default has now caught three things in a
+       row. `overflow: visible` below is a second belt: an arrow leaving the box
+       is a drawing that is slightly wrong, not one that disappears. */
+    align-self: stretch;
+    justify-self: stretch;
+    /* Above the bars (z-index 1), below the frozen columns (3): an arrow
+       running back to an earlier task passes BEHIND the sticky grid, which is
+       what makes the grid read as a pane over the chart rather than as part of
+       it. */
+    z-index: 2;
+    pointer-events: none;
+    overflow: visible;
+    width: 100%;
+    height: 100%;
+}
+
+.tasks-gantt-arrow {
+    fill: none;
+    stroke: var(--muted);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+    /* ⚠️ THE HEAD IS A POLYGON AND TAKES THE SAME CLASS, so it needs a fill
+       where the line needs none. Stated as `fill: none` above and overridden
+       here rather than as two classes: the two halves of one arrow must never
+       be able to disagree about their colour. */
+    opacity: .55;
+}
+
+polygon.tasks-gantt-arrow {
+    fill: var(--muted);
+    stroke: none;
+}
+
+/* ⚠️ A LINK WHOSE OWN DATES CONTRADICT IT. The blocker finishes on or after the
+   day the thing it blocks begins — somebody moved one date and not the other.
+   Nothing refuses it and nothing is corrected: the chart's job is to make it
+   visible. Fully opaque, because this is the one arrow worth finding. */
+.tasks-gantt-arrow.is-violated {
+    stroke: var(--brick-ink);
+    opacity: 1;
+    stroke-width: 2;
+}
+
+polygon.tasks-gantt-arrow.is-violated {
+    fill: var(--brick-ink);
+    stroke: none;
+}
+
+/* How many of this bar's links have no far end on the chart — a task on another
+   board, or one whose dates put it outside the window. A number rather than an
+   arrow to nowhere: see App\Services\GanttLinks. */
+.tasks-gantt-more {
+    flex: none;
+    margin-left: auto;
+    margin-right: 3px;
+    padding: 0 4px;
+    border-radius: 7px;
+    background: var(--surface);
+    color: var(--muted);
+    font-size: .62rem;
+    font-weight: 800;
+    line-height: 13px;
+    opacity: .9;
+}
+
+/* ⚠️ ON A SUMMARY THE BADGE SITS INSIDE A HOLLOW BRACKET, so it takes the
+   chart's own background rather than the bar's — there is no bar colour behind
+   it to read against. */
+.tasks-gantt-bar.is-summary .tasks-gantt-more { background: var(--surface); }
+
+/* ── The streamlined chart: the same grid with two layers taken off.
+   ────────────────────────────────────────────────────────────────────────
+   ⚠️ THIS IS WHAT WAS A SECOND VIEW. The Gantt and the timeline were two tabs
+   over this one grid until the columns became foldable, and a folded Gantt is
+   the timeline. What differed was the two layers these rules take away — the
+   board's columns, and the arrows and their badges. gantt-detail.js.
+
+   ⚠️ THE TRACKS STAY, AT ZERO. Every extra column is written by the view as
+   `var(--gantt-cell-w, 110px)`, so one property closes all of them — and
+   because the tracks are still THERE, every bar keeps the `grid-column` the
+   server gave it and nothing has to be re-placed. The same trick the zoom plays
+   with `--gantt-col-w`.
+
+   ⚠️ AND THE CELLS ARE `display: none`, not merely narrow. A zero-width sticky
+   cell still paints its border and its background over the day behind it, in a
+   1px stripe down the chart; and its contents would spill, because a chip is
+   not clipped by a track that has no width. */
+.tasks-gantt--full.is-columns-off {
+    --gantt-cell-w: 0px;
+}
+
+.tasks-gantt--full.is-columns-off .tasks-gantt-cell,
+.tasks-gantt--full.is-columns-off .tasks-gantt-corner--field {
+    display: none;
+}
+
+/* ⚠️ THE BADGE GOES WITH THE ARROWS, and it is the one part of that layer CSS
+   has to take away: the overlay is emptied by gantt-deps.js, but the count of
+   links with no far end is rendered into the bar itself. A bar saying "2" on a
+   chart that draws no links is a number with nothing to explain it. */
+.tasks-gantt--full.is-links-off .tasks-gantt-more { display: none; }
+
+/* ── The grips: a bar's two ends, once it can be dragged.
+   ────────────────────────────────────────────────────────────────────────
+   ⚠️ REVEALED ON HOVER AND ON FOCUS, and never drawn on a bar that cannot be
+   dragged — the view renders neither on a summary, on a milestone, or for a
+   reader who may not edit. An affordance offered where the gesture is refused
+   is worse than none.
+
+   ⚠️ AND THEY OVERLAP THE BAR RATHER THAN SITTING BESIDE IT. A one-day bar is
+   30px at the natural zoom and 18px at the narrowest; two grips beside its
+   label would leave nothing to press for the drawer. Six pixels each, inside
+   the ends, and the body keeps the middle. */
+.tasks-gantt-grip {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 6px;
+    cursor: ew-resize;
+    opacity: 0;
+    background: var(--surface);
+    border-radius: 2px;
+}
+
+.tasks-gantt-grip { left: 1px; }
+.tasks-gantt-grip--end { left: auto; right: 1px; }
+
+.tasks-gantt-bar:hover .tasks-gantt-grip,
+.tasks-gantt-bar:focus-visible .tasks-gantt-grip { opacity: .55; }
+
+/* ⚠️ A COARSE POINTER GETS NEITHER. calendar-span.js records why: three finger
+   handles, a 300ms hold and a refused pan did not work on a phone, and dropping
+   the touch path was the call rather than a fourth attempt at it. On a touch
+   screen a bar opens the drawer, where the two dates are fields — so a grip
+   there would be a target that does nothing. */
+@media (pointer: coarse) {
+    .tasks-gantt-grip { display: none; }
+}
+
+/* While a gesture is in flight: the pointer says what it is doing and nothing
+   under it can be selected out from under the drag. */
+.tasks-gantt.is-gantt-dragging { cursor: grabbing; user-select: none; }
+.tasks-gantt.is-gantt-dragging .tasks-gantt-bar { transition: none; }
+
+/* ── The critical path: the run of work that cannot slip.
+   ────────────────────────────────────────────────────────────────────────
+   ⚠️ THE MARKS ARE ALWAYS IN THE MARKUP AND THIS IS THE SWITCH. Every bar the
+   server found on the path carries `is-critical`, and so does every arrow that
+   carries the slack between two of them; `is-critical-on` is what
+   gantt-critical.js puts on the chart. So turning the path on is one class and
+   no redraw — the same bargain the detail switch makes.
+
+   ⚠️ AND IT IS THE REST THAT CHANGES, not the path. Ringing the critical bars
+   and leaving everything else alone makes a chart with a few more outlines on
+   it; dimming everything else makes the path the only thing the eye lands on,
+   which is what somebody who pressed this button is looking for. The dimmed
+   bars are still there, still readable, still draggable. */
+.tasks-gantt.is-critical-on .tasks-gantt-bar:not(.is-critical) {
+    opacity: .3;
+}
+
+.tasks-gantt.is-critical-on .tasks-gantt-bar.is-critical {
+    outline: 2px solid var(--ink);
+    outline-offset: 1px;
+}
+
+/* ⚠️ A SUMMARY ON THE PATH KEEPS ITS BRACKET. It is already drawn as an
+   outline, so a second one around it would be two rectangles a pixel apart —
+   the bracket goes solid instead, which reads as the same emphasis. */
+.tasks-gantt.is-critical-on .tasks-gantt-bar.is-summary.is-critical {
+    outline: none;
+    border-color: var(--ink);
+}
+
+/* ⚠️ AND AN ARROW IS DIMMED THE SAME WAY, so a path of lit bars is not joined
+   by lines that lead off it. The critical ones go to full strength and take the
+   ink colour — never red, which on this chart means one thing already: a link
+   whose own dates contradict it. A violated link keeps that red even on the
+   path, because "this is impossible" outranks "this is tight". */
+.tasks-gantt.is-critical-on .tasks-gantt-arrow:not(.is-critical) { opacity: .15; }
+
+.tasks-gantt.is-critical-on path.tasks-gantt-arrow.is-critical:not(.is-violated) {
+    stroke: var(--ink);
+    stroke-width: 2;
+    opacity: 1;
+}
+
+.tasks-gantt.is-critical-on polygon.tasks-gantt-arrow.is-critical:not(.is-violated) {
+    fill: var(--ink);
+    opacity: 1;
+}

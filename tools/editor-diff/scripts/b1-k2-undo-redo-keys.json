@@ -1,0 +1,27 @@
+{
+  "name": "b1-k2-undo-redo-keys",
+  "chrome": "description",
+  "seed": "alpha beta",
+  "steps": [
+    {
+      "select": {
+        "text": "beta"
+      }
+    },
+    {
+      "key": "ControlOrMeta+b"
+    },
+    {
+      "key": "ControlOrMeta+z"
+    },
+    {
+      "key": "ControlOrMeta+Shift+z"
+    },
+    {
+      "key": "ControlOrMeta+z"
+    },
+    {
+      "blur": true
+    }
+  ]
+}

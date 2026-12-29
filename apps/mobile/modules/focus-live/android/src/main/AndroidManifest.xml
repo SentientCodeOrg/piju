@@ -1,0 +1,9 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- Android 16+: lets the Focus notification ask to be a Live Update (status-bar chip, lock screen). A normal permission, granted at install. -->
+  <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
+
+  <application>
+    <!-- The break flip: an inexact alarm at the focus end reposts the notification for the break, with no JS running. -->
+    <receiver android:name="app.piju.focuslive.FocusBreakReceiver" android:exported="false" />
+  </application>
+</manifest>

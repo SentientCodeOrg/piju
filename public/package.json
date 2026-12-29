@@ -1,0 +1,4 @@
+{
+    "_comment": "Every script under public/ is a BROWSER script, and Node must read them as CommonJS. The app's root package.json says \"type\": \"module\" (Laravel ships that, for Vite), which makes every .js here ESM \u2014 and in ESM top-level `this` is undefined, so the UMD-style tail `})(typeof window !== 'undefined' ? window : this)` hands the IIFE nothing and the export vanishes. This sits at public/ rather than public/assets/js/ because sw.js lives at the root of it. Browsers ignore this file entirely; only Node's resolver reads it.",
+    "type": "commonjs"
+}

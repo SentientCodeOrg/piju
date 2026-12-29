@@ -1,0 +1,148 @@
+{
+    "captured_from": "piju:tests/Feature/CaptureWireFixturesTest.php",
+    "status": 200,
+    "headers": {
+        "X-Tenant-Id": "1"
+    },
+    "body": {
+        "cursor": "eyJ2IjoxLCJ0IjoxLCJzIjpbMV0sIm0iOnsic3BhY2UiOlsiMjAyNi0wOS0yNFQwODoyNjo1NyswMDowMCIsWzFdXSwic2VjdGlvbiI6WyIyMDI2LTA5LTI0VDA4OjI2OjU3KzAwOjAwIixbMSwyXV0sInRhc2siOlsiMjAyNi0wOS0yNFQwODoyNjo1NyswMDowMCIsWzEsMl1dLCJoYWJpdHMiOlsiMWE2NDFhMDJhMGFhIixbXV0sImFjdGl2aXR5X3Njb3BlIjpbIjJiYTY0ODdkNWI0ZDE4MDI0MWZiZDA2NjliODJhMzIyYTE1NjdmNTMiLFtdXSwiYWN0aXZpdHlfcGVvcGxlIjpbIjZiYzNkODZhNDg1ZjkzYTIwYjM5NzFkNjk0ZWQ2YjA0MGVlZDFhNDMiLFtdXSwiaGFiaXRfbm90ZXMiOlsiOGZhOGU1NTg3NDcyIixbXV19LCJpIjoiMjAyNi0wOS0yNFQwODoyNjo1NyswMDowMCJ9",
+        "reset": false,
+        "more": false,
+        "spaces": [],
+        "sections": [],
+        "tasks": [],
+        "links": [
+            {
+                "task_id": 1,
+                "space_id": 1,
+                "section_id": null,
+                "rank": "i",
+                "is_home": true,
+                "is_listed": true
+            },
+            {
+                "task_id": 2,
+                "space_id": 1,
+                "section_id": null,
+                "rank": "j",
+                "is_home": true,
+                "is_listed": true
+            }
+        ],
+        "labels": [
+            {
+                "id": 1,
+                "space_id": 1,
+                "name": "Urgent",
+                "color": "#ff0000"
+            }
+        ],
+        "pins": [],
+        "personal_space_id": null,
+        "space_roles": [
+            {
+                "space_id": 1,
+                "role": "owner"
+            }
+        ],
+        "notes": [],
+        "note_folders": [],
+        "attachments": [],
+        "comments": [],
+        "saved_views": [],
+        "label_links": [],
+        "dependencies": [],
+        "followers": [
+            {
+                "task_id": 1,
+                "user_id": 1
+            },
+            {
+                "task_id": 2,
+                "user_id": 1
+            }
+        ],
+        "field_definitions": [],
+        "field_values": [],
+        "time_entries": [],
+        "tombstones": {
+            "space": [],
+            "section": [],
+            "task": [],
+            "note": [],
+            "comment": [],
+            "time_entry": []
+        },
+        "blocks": [],
+        "home_cards": {
+            "stacks": [
+                [
+                    "today_plan",
+                    "badges"
+                ],
+                [
+                    "approvals",
+                    "assigned",
+                    "mentions",
+                    "blocked"
+                ],
+                [
+                    "notes",
+                    "files"
+                ],
+                [
+                    "space1"
+                ]
+            ],
+            "stock": [
+                [
+                    "today_plan",
+                    "badges"
+                ],
+                [
+                    "approvals",
+                    "assigned",
+                    "mentions",
+                    "blocked"
+                ],
+                [
+                    "notes",
+                    "files"
+                ],
+                [
+                    "space1"
+                ]
+            ]
+        },
+        "focus_preferences": {
+            "focus_minutes": 25,
+            "break_minutes": 5,
+            "log_time": false,
+            "chosen": false,
+            "default_focus_minutes": 25,
+            "default_break_minutes": 5
+        },
+        "mine_links": [],
+        "mine_label_task": [],
+        "activity": [],
+        "activity_reset": true,
+        "activity_people": {
+            "1": "Owner"
+        },
+        "habit_notes": {
+            "day": "2026-09-24",
+            "notes": []
+        },
+        "activity_seen": {
+            "at": null
+        },
+        "compose_defaults": {
+            "priority": null,
+            "due": null,
+            "duration": null,
+            "work_start": null,
+            "work_end": null,
+            "chosen": false
+        }
+    }
+}

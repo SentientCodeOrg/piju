@@ -1,0 +1,681 @@
+/* ============================================================================
+   Tasks App Shell — what the product hangs inside the shared shell.
+
+   The shell itself is app-chrome.css: the 52px bar, the 100vh column, no
+   document scroll, the rail as its own scroll container. Everything here is
+   the part of that column only Tasks has — the board and the panes it scrolls,
+   the toolbar banded under the bar, the space name as a FIELD in the bar's
+   title, and the task drawer opening beside the work rather than over the
+   application.
+
+   ⚠️ LOADED AFTER app-chrome.css, and it overrides it in places.
+   tasks/layouts/admin.blade.php loads the pair in that order.
+   ============================================================================ */
+
+/* ============================================================================
+   ⚠️ NO LONGER `min-width: 960px`. This is the work surface's own half of the
+   app shell — the column that fills the window and the ONE pane inside it that
+   scrolls — and it applies on a phone too now, because app-chrome.css
+   stopped being desktop-only (`100dvh` answers what `100vh` could not).
+
+   Nothing here ever needed a width: every rule says "the leftover height
+   belongs to the pane", which is as true at 390px as at 1440. What DOES need
+   one is further down, where the rail, the drawer's offset and the
+   reading-measure cap live.
+
+   ⚠️ AND TasksScroller NEEDS NO CHANGE, which is what makes this safe. It
+   resolves `.tasks-pane` from the DOM per call rather than from a media query,
+   so keep-place.js and resources/js/web/drag/helpers.ts address the pane on a
+   phone the moment the pane is what scrolls there — the same answer they
+   already gave on a laptop. `agenda.js` used to address it too, as a third
+   (round 3, `697834c1` deleted it); its own DOM-touching code never actually ran on
+   any page this product serves (`web/drawer.ts`'s own top docblock — gated
+   on `[data-agenda-canvas]`, an attribute nothing emitted), so nothing here
+   lost real coverage.
+   ============================================================================ */
+
+/* ⚠️ `.tasks-shell--page`, NOT `.tasks-shell`. Seven elements on a board
+   carry `.tasks-shell`: the page's own shell and six overlays — the task
+   drawer, the space-settings off-canvas, the duplicate, merge and delete
+   modals, and quick add. Every one of them wears it so that the Dispatch
+   colour tokens declared on that class still reach them once UIkit has
+   moved them to <body>.
+
+   Written as `.tasks-shell` this rule stretched all seven into full-width
+   flex columns. What that looked like: the task drawer, 1440px wide with
+   its own background, painting the left half of the window over the board.
+
+   ⚠️ AND NOT `:not(.uk-modal):not(.uk-offcanvas)` EITHER, which was the
+   other way out. That fixes today's six and silently breaks on the seventh
+   overlay somebody adds. The page's shell says which one it is. */
+body.app .tasks-shell--page {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    min-width: 0;
+    width: 100%;
+    /* ⚠️ THE PADDING GOES, AND IT IS 11px OF REAL OVERFLOW, not tidying.
+       tasks.css gives this `padding: 0 .35rem 2.5rem` and box-sizing is set
+       on `.tasks-shell *` — DESCENDANTS, not the shell itself — so it is
+       content-box: `width: 100%` resolved to 1042px and the border box came
+       out 1053px inside a 1042px parent. Measured, that put the document's
+       scrollWidth 11px past the window with nothing visibly wrong on screen
+       to explain it. The gutter belongs to the pane now, and the 2.5rem
+       bottom belonged to a page that scrolled. */
+    padding: 0;
+}
+
+/* Trash's list scrolls in an ancestor outside TrashView, so sticky positioning
+   on the bar scrolls away. Keep the actions in the viewport instead. */
+body.app .tasks-shell--page:has([data-testid="trash-bulk-bar"]) {
+    padding-bottom: 8rem;
+}
+body.app .tasks-shell--page [data-testid="trash-bulk-bar"] {
+    position: fixed;
+    left: calc(var(--rail-width) + 2rem);
+    right: 2rem;
+    bottom: 1rem;
+    max-width: 1100px;
+    margin-inline: auto;
+    z-index: 20;
+    box-shadow: var(--shadow-md);
+}
+@media (max-width: 959px) {
+    body.app .tasks-shell--page [data-testid="trash-bulk-bar"] {
+        left: 1rem;
+        right: 1rem;
+        bottom: calc(var(--app-bottom-bar-h) + 1rem);
+    }
+}
+
+/* ⚠️ THE ONE SCROLL CONTAINER ON THE PAGE, and what TasksScroller resolves
+   to. Everything above it is `flex: 1; min-height: 0` for exactly this: so
+   that the height left over after the two bars lands here and the content
+   scrolls INSIDE it.
+
+   `overflow-y: auto` and not `scroll`: a list of three tasks should not draw
+   a dead scrollbar track down the side of the window. */
+body.app .tasks-pane {
+    flex: 1 1 auto;
+    min-height: 0;
+    min-width: 0;
+    width: 100%;
+    /* ⚠️ `position: relative` IS LOAD-BEARING, and it is the reason the
+       window stopped scrolling. A scroll container only clips descendants
+       for which it is an ancestor OF THEIR CONTAINING BLOCK — an
+       absolutely-positioned descendant whose nearest positioned ancestor is
+       somewhere ABOVE this element is laid out against the initial
+       containing block instead, escapes the clip entirely, and lengthens
+       the ROOT's scrollable area.
+
+       Measured on the list view: documentElement.scrollHeight was 1049px
+       against a 800px viewport, `window.scrollTo(0, 600)` moved the whole
+       shell 249px — bar and all — and nothing was visible down there to
+       explain it. Hiding the pane took it to 800px; making the pane a
+       containing block did the same without hiding anything.
+
+       It matters more than a stray scrollbar: keep-place.js restores a
+       position with `window.scrollTo`, and six places call
+       `scrollIntoView`. Any of them could have shoved the app bar off the
+       top of the window. */
+    position: relative;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 0 var(--app-pane-pad) var(--app-pane-pad);
+    /* Anchoring fights every script that re-places a row — resort.js used to
+       move a row under the reader and the browser would then "helpfully"
+       compensate, so the row they were watching walked off the screen.
+       `resort.js` is deleted now (`b2aced05`); the guard stays because any
+       script that re-places a row raises the identical problem. */
+    overflow-anchor: none;
+}
+
+/* ⚠️ A TOP GUTTER FOR A PANE THAT IS A STACK OF SECTIONS, and the plain
+   pane above deliberately has none. On a board the first thing under the
+   toolbar's rule is a table, whose own sticky head reads as a second band
+   — a gap there would leave it floating. Overview is sections, each with a
+   bottom margin and no top one, so its first heading sat hard against the
+   rule: two lines, no space between them. */
+/* ⚠️ A PANE WITH NO GUTTER, for a page whose one child paints its own
+   backgrounds edge to edge. The task page is the only one: its tinted bands
+   are the layout, and a gutter would leave them floating in a strip of
+   paper instead of bounding a region. The inset comes back as that panel's
+   own padding — see `--drawer-gutter` in tasks-drawer.css — so nothing ends
+   up closer to the edge than it was. */
+body.app .tasks-pane--stack {
+    padding-top: var(--app-pane-pad);
+}
+
+/* Shell stays full-width on purpose (see `.tasks-shell--page` in app.css);
+   this is the reading measure for `/t/{task}` only. */
+body.app .tasks-pane--task > * {
+    max-width: 900px;
+    width: 100%;
+    margin-inline: auto;
+}
+
+/* ⚠️ THE AIR BETWEEN THE SECTIONS OF A STACK, STATED ONCE. A stack pane is a
+   BLOCK — `body.app .tasks-pane` sets no `display`, and the panes outside
+   `body.app` (the record, the settings screens) get none either — so `gap` is
+   inert on it, and every page that wanted air between its sections either gave
+   each card its own margin or wrote a `gap` that silently did nothing.
+   app-activity.css carried exactly such a `gap: 14px` for the life of that page,
+   which is why the filter card and the first day of the record met with a seam
+   between two identical surfaces and nothing else.
+
+   ⚠️ AND IT IS NOT `display: flex`, WHICH IS WHAT `gap` WAS REACHING FOR. A
+   stack pane is also the SCROLL CONTAINER, so as flex items its children would
+   take `flex-shrink: 1` against its definite height and a long list would be
+   compressed instead of scrolling — the trap `.tasks-plan-body` carries
+   `flex: 0 0 auto` for on the planner. A margin between siblings is the same
+   air with nothing else attached to it.
+
+   ⚠️ ZERO BY DEFAULT, so this changes no page that does not ask. A page opts in
+   by naming its own gap on its own class — `.tasks-activity { --stack-gap: 14px }`
+   — which is one declaration in the file that owns that page rather than a
+   sibling-margin rule per page. */
+.tasks-pane--stack > * + * {
+    margin-top: var(--stack-gap, 0);
+}
+
+/* ⚠️ THE BOARD IS THE EXCEPTION AND SCROLLS ITSELF, sideways. A kanban whose
+   columns scroll vertically inside a pane that ALSO scrolls vertically is
+   two nested scrollbars answering the same gesture. So on the board the pane
+   stops scrolling and hands both axes to the board: horizontal on the strip,
+   vertical inside each column. */
+body.app .tasks-pane--board {
+    overflow: hidden;
+    padding-bottom: 0;
+    /* ⚠️ AND IT IS A COLUMN, which is what makes the height below an
+       answer rather than a second guess. The board is not the pane's only
+       child: the drag hint, the sort notice and the group notice are drawn
+       above it, they come and go — hint.js removes the hint the moment it is
+       dismissed — and every one of them pushes the board down. */
+    display: flex;
+    flex-direction: column;
+}
+
+/* --- Views inside the pane -------------------------------------------- */
+
+/* ⚠️ THE LEFTOVER HEIGHT, REPLACING `height: 100%` — which itself
+   replaced `calc(100vh - 300px)` and was wrong in the same way, one layer in.
+   100% is 100% OF THE PANE, and the board is not all the pane holds: measured
+   with the drag hint drawn, the board box ran 38px past the pane's own bottom
+   edge, which the pane's `overflow: hidden` then cut off — and 38px is
+   precisely the strip with `+ Add task` on it.
+
+   `flex: 1 1 auto` in the flex column above is what makes the notices' own
+   height part of the sum instead of something to subtract. Nothing estimates
+   the chrome, and a notice appearing or being dismissed re-lays the board out
+   for free. */
+body.app .tasks-board-scroll {
+    margin-top: 0;
+    flex: 1 1 auto;
+    min-height: 0;
+    min-width: 0;
+    padding-bottom: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    /* The gutter the pane gave up, so column one clears the rail and the
+       last column clears the window edge. */
+    padding-inline: var(--app-pane-pad);
+}
+
+body.app .tasks-board {
+    height: 100%;
+    min-height: 0;
+}
+
+/* ⚠️ A SECOND PANE THAT OWNS ITS OWN SCROLLING, and Notes is the one screen
+   that needs it: two columns, each with its own list to run down. A pane
+   scrolling under them would be a third scrollbar for one gesture. */
+body.app .tasks-pane--fill {
+    overflow: hidden;
+    padding-bottom: var(--app-pane-pad);
+}
+
+/* ⚠️ AND `calc(100vh - 260px)` GOES, which is the SAME MAGIC NUMBER the
+   board carried as `calc(100vh - 300px)` and wrong in the same way. The
+   chrome above it is 110px, not 260, so the note list stopped 150px short
+   of the bottom of the window and the reader beside it was a 210px card
+   floating in 790px of pane. In a filled pane the leftover height is the
+   answer and nothing has to estimate it.
+
+   `align-items: stretch` overrides the grid's own `start`: at `start` both
+   columns are as tall as their contents, which is exactly the dead space
+   being removed. */
+body.app .tasks-pane--fill > .tasks-notes {
+    margin-top: 0;
+    height: 100%;
+    min-height: 0;
+    align-items: stretch;
+}
+
+/* ============================================================================
+   The sub-bar — today's .tasks-toolbar, banded.
+   ============================================================================ */
+
+@media (min-width: 960px) {
+
+    /* ⚠️ NO HEIGHT, AND `flex: none`. The controls are one line; the panel a
+       picker opens is a row beneath them, inside this same element, so the band
+       grows when Filter is pressed and the pane below it shrinks by exactly as
+       much. That is the behaviour the flex chain buys and the reason there is
+       no --tasks-subbar-h to get wrong.
+
+       The 1rem bottom margin goes: the band ends where the work begins, and a
+       margin under a banded bar is a gap between the two. */
+    body.app .tasks-toolbar {
+        flex: 0 0 auto;
+        min-width: 0;
+        margin: 0;
+        padding: .35rem var(--app-pane-pad);
+        background: var(--surface);
+        border-bottom: 1px solid var(--line);
+    }
+
+    /* ⚠️ ONE LINE, AND IT IS THE ONE ON THE COLOUR CHANGE. There were two, 8px
+       apart, and neither of them was where the eye expects an edge: the band's
+       own border above (`--surface` giving way to the page's muted grey,
+       measured at 1280x900 as #fff over #f4f6fb) and the toolbar's internal
+       rule below it.
+
+       That internal rule is `.tasks-toolbar-break` — a zero-height flex item
+       whose 100% basis forces the wrap that puts an open picker panel on its
+       own row, and whose border was drawn "exactly where the controls end and
+       what they opened begins". With nothing open there is nothing under it,
+       and it read as a stray rule floating a padding's width inside the band.
+
+       ⚠️ THE COLOUR IS KEPT AND THE BORDER STAYS 1px. `transparent`, not `0`:
+       the break still occupies its line, so opening a panel moves nothing
+       sideways or down by a pixel. */
+    body.app .tasks-toolbar-break { border-top-color: transparent; }
+
+    /* ⚠️ AND IT COMES BACK WHEN THERE IS SOMETHING UNDER IT, which is the job
+       it was written for. An open panel is `--surface-2` against the band's
+       white — a tint, deliberately, because a card's shadow and radius are
+       wrong for a row — and a tint alone is too little to part two strips of
+       chrome. The panels are `hidden` when closed, so the DOM already says
+       which state this is; `:has(> … > …)` asks the exact chain the layout
+       rules above use, which keeps a UIkit drop nested deeper inside a panel
+       from counting as one. */
+    body.app .tasks-toolbar:has(> .tasks-picker > .tasks-picker-panel:not([hidden])) .tasks-toolbar-break {
+        border-top-color: var(--line);
+    }
+
+    /* ⚠️ AND THE WORK STARTS BELOW THE BAND, NOT AGAINST IT. The 1rem margin
+       the toolbar gave up was also the air over the first thing on the page,
+       and two views open with a bordered white card: the Timeline's scroller
+       and the Notes columns. Their top edge landed hard against the band's,
+       which put two hairlines a pixel apart and read as the card being part of
+       the bar. Every other view opens with a muted notice or a grid that brings
+       its own margin.
+
+       ⚠️ PADDING ON THE PANE, NOT A MARGIN ON THE CARD. Both cards are
+       `height: 100%` of their pane so that they scroll internally rather than
+       taking the page with them — and a margin on a box that is already exactly
+       full is height added to something that has none to give. A percentage
+       height resolves against the CONTENT box, so padding here is air the card
+       shortens itself by. */
+    body.app .tasks-pane--fill,
+    body.app .tasks-pane:has(> .tasks-timeline-scroll) {
+        padding-top: var(--app-pane-pad);
+    }
+}
+
+
+/* ============================================================================
+   The space name is a FIELD, so the bar's title holds an <input>.
+   ============================================================================ */
+
+
+@media (max-width: 959px) {
+
+    /* ⚠️ THE FACE PILE GOES, and it is the only control that does. It is a
+       PREVIEW of the access panel — the panel itself is still one press away on
+       the gear beside it — and at 59px it is the widest thing here that answers
+       a question nobody is asking on a phone. Everything that DOES something
+       stays: quick add, the pin, the gear, and the three global menus. */
+    .app-bar-actions .tasks-space-people { display: none; }
+}
+
+/* ============================================================================
+   The drawer sits beside the work, not over the application.
+
+   ⚠️ THE BUG THIS FIXES WAS TWO CLICKS. UIkit's off-canvas is `position: fixed`
+   with `top: 0`, so its overlay blankets the window — chrome included. With a
+   task open, `elementFromPoint()` over the "Board" tab returned the drawer, so
+   switching view took one press to close the drawer and a second to hit the
+   tab. Every task manager worth the name leaves its top chrome live while a
+   detail panel is open.
+
+   ⚠️ THE OFFSET IS MEASURED, NOT DECLARED. `--tasks-chrome-h` is published by
+   `chrome/AppBar.tsx` now (round 6, 2026-09-18, deleted `tasks/chrome-height.js`,
+   which published it before) because the toolbar's height is not a constant: the
+   filter, sort, group and detail pickers open their panel as a row inside it,
+   and that can happen WHILE the drawer is open. The fallback is the resting
+   height of the two bands, which is what a page with no script gets.
+   ============================================================================ */
+
+@media (min-width: 960px) {
+    /* ⚠️ `.uk-offcanvas`, THE CONTAINER — not `.uk-offcanvas-bar`, the panel.
+       UIkit's backdrop is a `::before` on the container and the bar is
+       absolutely positioned inside it, so moving the container takes both down
+       together. Offsetting the bar alone would leave the backdrop still
+       covering the chrome, which is the half that eats the click. */
+    body.app .uk-offcanvas {
+        top: var(--tasks-chrome-h, 110px);
+    }
+
+    /* ⚠️ WHAT THE BACKDROP PAINTS AND WHAT THE CONTAINER CATCHES ARE TWO
+       DIFFERENT BOXES, and the rule above was doing both jobs with one. The
+       container must start below the chrome — that is the two-click bug, and it
+       is about hit-testing. The PAINT owes nothing to that: a window dimmed
+       from 110px down, with a hard horizontal edge across it and the bar and
+       toolbar left bright above, reads as a half-drawn overlay rather than as
+       "the chrome is still live".
+
+       ⚠️ `pointer-events: none` IS THE HALF THAT KEEPS THE FIX. The pseudo
+       reaches over the app bar now, and without this it would swallow the press
+       on "Board" exactly as the full-height container used to. It costs nothing
+       below: a press on the backdrop lands on the CONTAINER — UIkit's own
+       handler is `self: true` on the off-canvas element — and the pseudo was
+       never the target of anything. */
+    body.app .uk-offcanvas-overlay::before {
+        top: calc(-1 * var(--tasks-chrome-h, 110px));
+        pointer-events: none;
+    }
+}
+
+/* ============================================================================
+   …and the drawer itself is full height again.
+
+   ⚠️ THE CONTAINER STAYS OFFSET; ONLY THE PANEL COMES BACK UP. Those are two
+   different jobs. The container is what `elementFromPoint()` returns over the
+   chrome and what UIkit closes the drawer on a press in, so it must start below
+   the toolbar or the two-click bug above returns. The panel is 480px against
+   the right edge and merely a box that is drawn — pulling it up by the same
+   measure gives it the whole window height without widening what the container
+   covers by a pixel. Verified: with a task open, "Board" still switches view on
+   one press.
+
+   ⚠️ WHAT THIS DOES COST is the chrome BEHIND the panel — Add task, the pin,
+   the gear and the three global menus are under it while a task is open. That
+   is a covered control rather than a dead one: the reader can see the panel
+   over them, which is the whole difference from the invisible backdrop that
+   caused the bug. Escape and ✕ are one press away.
+
+   ⚠️ THE DRAWER ONLY. The space-settings off-canvas is a FORM about the board
+   the chrome is naming — it belongs beside it, not over it — and the phone's
+   `#app-mobile-more` is not in this query at all.
+   ============================================================================ */
+
+@media (min-width: 960px) {
+    body.app #tasks-drawer .uk-offcanvas-bar {
+        top: calc(-1 * var(--tasks-chrome-h, 110px));
+    }
+}
+
+
+/* ============================================================================
+   SPLIT: the panel DOCKED beside the list rather than laid over it.
+
+   What Asana does in list view, and what this product now seeds: the detail
+   opens as a second column, the pane narrows to make room, the row that opened
+   it stays lit, and the arrow keys walk the list with the panel following.
+   Nothing is covered, so nothing has to be dismissed before the next act.
+
+   ⚠️ THERE IS NO UIkit COMPONENT INVOLVED, and that is the whole design. An
+   off-canvas locks the page behind it, traps focus inside it and closes on a
+   press outside — three behaviours that are exactly right for an overlay and
+   fatal for a panel whose entire point is that the reader's next click is on
+   the next row. So `TaskPanelHost.tsx` shows this one itself now (round 6,
+   2026-09-18, deleted `task-place.js`, which did this before), with two
+   classes, and never calls `UIkit.offcanvas().show()` while it is the place
+   in force. This
+   is the same arrangement `.tasks-drawer--page` already has: the panel keeps
+   `.uk-offcanvas-bar` because eighty rules across tasks.css and tasks-drawer.css
+   are qualified with it, and the handful of declarations that come with the
+   class are undone here.
+
+   ⚠️ WHICH MEANS UIkit's OWN OPEN STATE IS NOT AVAILABLE. `.uk-open` is set by
+   the component; a docked panel never has it, so every rule below is keyed on
+   `.is-split-open` instead — including the one that brings the bar in from
+   `right: -350px`, which is where uikit.min.css parks it.
+
+   ⚠️ AND THE NUMBER IS SHARED. `--tasks-split-w` is both the panel's width and
+   the room the pane makes for it; two literals would be a gap or an overlap at
+   the one width nobody tests.
+
+   ⚠️ 1100px, AND `place.ts`'s `WIDE_QUERY` HAS THE OTHER COPY — round 6
+   (2026-09-18) deleted `task-place.js`, which held a third copy until then.
+   Below it a 480px panel and a usable list cannot both fit, so `place.ts`'s
+   `effectivePlace()` folds the reader's split preference back to an overlay
+   — without rewriting the preference, because a window that is narrow today
+   is wide again when the laptop goes back on the desk.
+   ============================================================================ */
+
+@media (min-width: 1100px) {
+    body.app {
+        /* The starting width, and the one a double-click on the grip comes
+           back to. `TaskPanelHost.tsx` overrides it with an inline custom
+           property on <body> now — inline beats a media rule whatever the
+           width, which is why it re-clamps on resize rather than leaving the
+           cascade to do it. (Round 6, 2026-09-18, deleted `drawer-resize.js`,
+           which did this before.) */
+        --tasks-split-w: 480px;
+    }
+
+    /* ⚠️ ENTIRELY INSIDE THE PANEL, AND IT USED TO OVERHANG BY 3px. The
+       overhang was for an easier target and it cost the pane's own scrollbar:
+       `.tasks-notes-pane` scrolls itself (its rule was above and went with the
+       Notes pane's own markup in round 6 — the behaviour is React's) and draws its
+       scrollbar at the pane's right edge, which is exactly where the docked
+       panel begins — so the leftmost pixels of that scrollbar's track answered
+       with a panel resize instead of a scroll. Nine pixels on the panel's side
+       of the seam is target enough, and it covers nothing that is not ours.
+
+       ⚠️ IT IS THE PANEL'S OWN BOX IT SITS IN, which is what makes `left: 0`
+       the dragged edge: `#tasks-drawer.tasks-drawer--split` above is `position:
+       fixed` at `width: var(--tasks-split-w)`. Inside `.uk-offcanvas-bar` it
+       would scroll away with the task's fields — that box carries
+       `overflow-y: auto` from uikit.min.css. */
+    body.app #tasks-drawer.tasks-drawer--split .tasks-drawer-grip {
+        display: block;
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: 9px;
+        z-index: 1;
+        cursor: col-resize;
+        /* Without this a drag on a touch screen scrolls the page instead: the
+           browser claims the gesture before `pointermove` ever fires. */
+        touch-action: none;
+    }
+
+    /* ⚠️ THE LINE IS THE BAR'S BORDER, NOT THE GRIP'S. The grip is invisible
+       at rest — a second hairline beside the panel's own would be two seams —
+       and this paints over the existing one on hover and while dragging, so
+       what the reader sees thicken is the edge they are actually moving. */
+    body.app #tasks-drawer.tasks-drawer--split .tasks-drawer-grip::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: 3px;
+        background: var(--accent);
+        opacity: 0;
+        transition: opacity .12s ease;
+    }
+
+    body.app #tasks-drawer.tasks-drawer--split .tasks-drawer-grip:hover::before,
+    body.app #tasks-drawer.tasks-drawer--split .tasks-drawer-grip:focus-visible::before,
+    body.app.is-drawer-resizing #tasks-drawer.tasks-drawer--split .tasks-drawer-grip::before {
+        opacity: 1;
+    }
+
+    /* The keyboard half of the same control, which has no hover to go by. */
+    body.app #tasks-drawer.tasks-drawer--split .tasks-drawer-grip:focus-visible {
+        outline: none;
+    }
+
+    /* ⚠️ WHILE THE DRAG IS ON, NOTHING ELSE MAY ANSWER THE POINTER. The panel
+       and the pane both change width on every `pointermove`; a text selection
+       started on the way past turns the drag into a highlight, and any
+       transition on those widths makes the edge lag the cursor by its own
+       duration — which reads as the grip being dropped. */
+    body.app.is-drawer-resizing {
+        cursor: col-resize;
+        user-select: none;
+    }
+
+    body.app.is-drawer-resizing #tasks-drawer.tasks-drawer--split,
+    body.app.is-drawer-resizing .tasks-pane {
+        transition: none;
+    }
+
+    /* ⚠️ THE CONTAINER IS THE PANEL'S WIDTH, NOT THE WINDOW'S. UIkit's own
+       `.uk-offcanvas` is a full-width fixed box that the bar is positioned
+       inside — harmless while a backdrop is painted over everything anyway, and
+       an invisible sheet across the whole list here. `left: auto` undoes the
+       `left: 0` that would otherwise stretch it back. */
+    body.app #tasks-drawer.tasks-drawer--split {
+        left: auto;
+        right: 0;
+        width: var(--tasks-split-w);
+        top: var(--tasks-chrome-h, 110px);
+    }
+
+    /* ⚠️ `.is-split-open` AND NOT `.uk-open`: see the header. Specificity is
+       (1,2,0) against uikit.min.css's (0,1,0) `.uk-offcanvas { display: none }`,
+       so this needs no `!important`. */
+    body.app #tasks-drawer.tasks-drawer--split.is-split-open {
+        display: block;
+    }
+
+    /* ⚠️ THE BAR COMES BACK DOWN. The rule two blocks up pulls every drawer's
+       panel up by the chrome's height so an OVERLAY is full-window; a docked
+       panel must start below the toolbar, or it covers the filter and sort
+       controls it is meant to sit under.
+
+       ⚠️ AND IT COMES IN FROM THE RIGHT EDGE. uikit.min.css parks the bar at
+       `right: -350px` and only `.uk-open > .uk-offcanvas-bar` brings it back,
+       which is a class this panel never gets. */
+    body.app #tasks-drawer.tasks-drawer--split .uk-offcanvas-bar.tasks-drawer-bar {
+        top: 0;
+        left: auto;
+        right: 0;
+        width: 100%;
+        max-width: none;
+
+        /* A rule rather than a shadow: this is a column of the page now, and a
+           drop shadow says "laid over" — which is the one thing it is not. */
+        box-shadow: none;
+        border-left: 1px solid var(--line-strong);
+    }
+
+    /* ⚠️ THE PANE MAKES THE ROOM, NOT THE SHELL. The app bar and the toolbar
+       are chrome and stay the width of the window — the panel starts below them
+       — so shrinking `.tasks-shell--page` would have pulled the toolbar in
+       from an edge nothing is covering. `.tasks-pane` is the work, and the work
+       is what sits beside the panel.
+
+       ⚠️ `width`, AND NOT `padding-right`, WHICH WAS THE FIRST ANSWER AND WAS
+       WRONG. `.tasks-list` carries `min-width: calc(800px + fields × 110px)` —
+       1130px on a board with three custom fields — so it does not shrink to a
+       narrower content box. Padding does not clip: the list overflowed into the
+       500px of it, painted under the panel, and because it still fitted inside
+       the PADDING box neither the pane nor `.tasks-table-scroll` reported any
+       overflow to scroll. Measured at 1440px: the Labels column and every field
+       after it were drawn beneath the drawer, unreachable, with no scrollbar to
+       say so.
+
+       ⚠️ AND ONCE THE BOX IS HONESTLY NARROW, NOTHING ELSE IS NEEDED HERE.
+       `.tasks-table-scroll` around the list is already a horizontal scroller —
+       measured after this change at 1440px: 682px of box around 1130px of list,
+       scrolling. The pane itself keeps `overflow-x: hidden`; a second sideways
+       scroller around the first is two scrollbars answering one gesture. On a
+       1920px monitor the list clears the floor and neither one appears. */
+    body.app.tasks-split-open .tasks-pane {
+        width: calc(100% - var(--tasks-split-w));
+    }
+}
+
+/* ============================================================================
+   The document pages get the app pages' width.
+
+   Settings, Teams, Trash, Search, the Spaces list and a space's own settings
+   are not work surfaces — they keep the document scroll and the footer — but
+   they wear the same app bar, and the bar is what made the difference visible.
+
+   ⚠️ THE COLUMN IS CAPPED AND CENTRED BY TWO SEPARATE RULES, and both bind
+   here. `.app-shell-main` caps at `calc(1640px - var(--rail-width) - 2rem)`
+   (app-sidebar.css) and `.app-page` caps at 1400px (app-nav.css), each
+   with `margin: 0 auto`. `body.app` releases the first and only the work
+   surfaces carry that class — so measured on /tasks/spaces at a 1920px window
+   the rail ended at 238 and the page began at 394: 156px of empty paper down
+   the left of every page in the product that is not a board, against a bar that
+   runs edge to edge two pages over.
+
+   ⚠️ AND THE BAR'S OWN CENTRING GOES WITH THEM. app-chrome.css pads the
+   bar by `max(0px, (100% - 1188px) / 2)` so its title follows a 1180px reading
+   column that is centred under it. That column is gone from this product — see
+   `.tasks-shell--page` in tasks.css — so the term is now a push to the right
+   with nothing to line up against. What is left is the page's own gutter:
+   `.app-page`'s 2rem, plus the .35rem `.tasks-shell` carries inside it.
+
+   ⚠️ SCOPED TO `body.app-chrome`, WHICH IS EVERY TASKS PAGE, and safe to state
+   that broadly ONLY because this stylesheet is loaded by tasks/layouts/admin
+   and nowhere else. Newsletter, Forms, Petitions and Fundraising wear the same
+   body class and keep the reading measure.
+   ============================================================================ */
+
+@media (min-width: 960px) {
+    body.app-chrome:not(.app) .app-shell-main,
+    body.app-chrome:not(.app) .app-page {
+        max-width: none;
+        margin-inline: 0;
+    }
+
+    body.app-chrome:not(.app) .app-bar {
+        padding-inline: calc(2rem + .35rem);
+    }
+}
+
+/* ============================================================================
+   Printing a note (plan 2026-09-30 D7) — web and desktop both load this file.
+   Only the note: the rail, the bar, the list and every toolbar go, and the
+   pane takes the page. ⚠️ `!important` THROUGHOUT, because react-native-web
+   draws inline styles; and only selectors that exist in PRODUCTION —
+   classes, `[data-notes-list]` and `[data-print="hide"]` — never a testID.
+   The 100vh column and its scrollers let go, so a long note runs onto pages.
+   ============================================================================ */
+@media print {
+  .app-sidebar,
+  .app-bar,
+  .app-bottom-bar,
+  [data-notes-list],
+  #confirm-email-banner,
+  [data-print="hide"] {
+    display: none !important;
+  }
+
+  html,
+  body,
+  body * {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* A dark theme's palette is inline literals, not tokens to redefine: ink on paper. */
+  html,
+  body,
+  body * {
+    color: black !important;
+    background-color: transparent !important;
+  }
+}

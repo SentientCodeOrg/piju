@@ -1,0 +1,38 @@
+{
+  "name": "piju-desktop",
+  "version": "0.1.36",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npm run prepare:assets && vite",
+    "build": "npm run prepare:assets && vite build",
+    "test": "npm run prepare:assets && vitest run",
+    "test:e2e": "vitest run --config e2e/vitest.config.ts",
+    "typecheck": "tsc --noEmit",
+    "tauri": "tauri",
+    "bundle:macos": "tauri build --target universal-apple-darwin --bundles dmg",
+    "bundle:windows": "tauri build --target x86_64-pc-windows-msvc --bundles nsis",
+    "prepare:assets": "cd ../.. && php artisan lang:js && php artisan theme:css"
+  },
+  "dependencies": {
+    "@phosphor-icons/react": "^2.1.10",
+    "@piju/core": "*",
+    "@piju/ui": "*",
+    "@tauri-apps/api": "^2.11.1",
+    "@tauri-apps/plugin-deep-link": "^2.4.10",
+    "@tauri-apps/plugin-opener": "^2.5.5",
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.11.5",
+    "@testing-library/react": "^16.3.3",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.1.1",
+    "jsdom": "^30.0.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.0.0",
+    "vitest": "^5.0.0"
+  }
+}

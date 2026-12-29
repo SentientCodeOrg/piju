@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSCalendarsFullAccessUsageDescription": "PiJu viser kalenderbegivenheder ved siden af dine opgaver. De bliver på denne telefon: PiJu sender eller ændrer dem aldrig.",
+    "NSCalendarsUsageDescription": "PiJu viser kalenderbegivenheder ved siden af dine opgaver. De bliver på denne telefon: PiJu sender eller ændrer dem aldrig.",
+    "NSCameraUsageDescription": "PiJu bruger kameraet til at læse parringskoden i din browser og fotografere en side til planlægning med AI.",
+    "NSPhotoLibraryUsageDescription": "PiJu beder kun om et billede eller en video, når du vedhæfter det til en opgave."
+  }
+}

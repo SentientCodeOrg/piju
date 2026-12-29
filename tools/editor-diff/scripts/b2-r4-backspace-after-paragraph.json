@@ -1,0 +1,24 @@
+{
+  "name": "b2-r4-backspace-after-paragraph",
+  "chrome": "description",
+  "seed": "p\n\n- a",
+  "steps": [
+    {
+      "select": {
+        "text": "a"
+      }
+    },
+    {
+      "key": "ArrowLeft"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "key": "Backspace"
+    },
+    {
+      "blur": true
+    }
+  ]
+}

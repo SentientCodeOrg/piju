@@ -1,0 +1,28 @@
+{
+  "name": "b3-k6-enter-empty-leaves",
+  "chrome": "description",
+  "seed": "- [ ] one",
+  "steps": [
+    {
+      "select": "end"
+    },
+    {
+      "key": "Enter"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "key": "Enter"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "type": "after"
+    },
+    {
+      "blur": true
+    }
+  ]
+}

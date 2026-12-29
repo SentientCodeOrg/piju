@@ -1,0 +1,11 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "postit",
+  "description": "A native post-it (N2): events from main, and `postit_emit` to it (stamped with this window's own pair; its size, pin, drag and close go through it too, acting on this window alone). No window command of Tauri's own, which could name any window. Main owns the database.",
+  "windows": ["postit-*"],
+  "permissions": [
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "allow-postit-emit"
+  ]
+}

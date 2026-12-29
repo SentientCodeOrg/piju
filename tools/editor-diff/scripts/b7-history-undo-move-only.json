@@ -1,0 +1,13 @@
+{
+  "name": "b7-history-undo-move-only",
+  "seed": "one\n\ntwo",
+  "chrome": "note",
+  "steps": [
+    { "select": "end" },
+    { "type": " more" },
+    { "wait": 600 },
+    { "key": "ControlOrMeta+Shift+ArrowUp" },
+    { "key": "ControlOrMeta+z" },
+    { "blur": true }
+  ]
+}

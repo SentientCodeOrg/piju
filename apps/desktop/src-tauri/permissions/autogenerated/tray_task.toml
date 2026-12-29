@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-tray-task"
+description = "Enables the tray_task command without any pre-configured scope."
+commands.allow = ["tray_task"]
+
+[[permission]]
+identifier = "deny-tray-task"
+description = "Denies the tray_task command without any pre-configured scope."
+commands.deny = ["tray_task"]

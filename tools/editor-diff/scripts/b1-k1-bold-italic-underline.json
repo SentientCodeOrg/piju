@@ -1,0 +1,34 @@
+{
+  "name": "b1-k1-bold-italic-underline",
+  "chrome": "description",
+  "seed": "alpha beta gamma",
+  "steps": [
+    {
+      "select": {
+        "text": "alpha"
+      }
+    },
+    {
+      "key": "ControlOrMeta+b"
+    },
+    {
+      "select": {
+        "text": "beta"
+      }
+    },
+    {
+      "key": "ControlOrMeta+i"
+    },
+    {
+      "select": {
+        "text": "gamma"
+      }
+    },
+    {
+      "key": "ControlOrMeta+u"
+    },
+    {
+      "blur": true
+    }
+  ]
+}
