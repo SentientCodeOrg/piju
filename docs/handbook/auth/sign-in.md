@@ -74,7 +74,9 @@ them on the sign-in host without a new `auth_paths` entry.
 > cookie — so that request arrives with NO SESSION: no token to check, nothing
 > to check it against. It parks the posted fields under a random key for five
 > minutes and 303s the browser to the GET callback, which IS a top-level
-> navigation and does carry the session; every check happens there. Do not
+> navigation and does carry the session; every check happens there. The POST
+> stays outside the `web` group: a session started there would set a cookie
+> over the one holding the flow. Do not
 > "fix" it by moving the session cookie to `SameSite=None`.
 
 > ⚠️ **A VERIFIED ADDRESS ALREADY HERE ATTACHES, AND IT IS THE ONE PLACE THIS

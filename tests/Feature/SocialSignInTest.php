@@ -881,6 +881,10 @@ class SocialSignInTest extends TestCase
             'user' => '{"name":{"firstName":"Ada","lastName":"Lovelace"},"email":"relay@privaterelay.appleid.com"}',
         ]);
 
+        // The browser sent no cookie, so any session set here would replace the
+        // one holding the flow, and every real Apple sign-in would be refused.
+        $this->assertSame([], $bounce->headers->getCookies());
+
         // 303, not 302: "go and GET this instead" is what makes the browser
         // send the cookie it withheld from the POST.
         $bounce->assertStatus(303);

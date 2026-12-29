@@ -223,8 +223,13 @@ Route::get('/login/{provider}/callback', [SocialController::class, 'callback'])
  *
  * ⚠️ THROTTLED, BECAUSE IT WRITES. It is unauthenticated by nature and the
  * write it makes is a cache entry; without a limit it is a way to fill one.
+ *
+ * ⚠️ AND OUTSIDE THE `web` GROUP. Its session middleware, finding no cookie,
+ * would start a fresh session and SET it, replacing the one that holds the
+ * flow: the GET above then finds nothing, for everybody, every time.
  */
 Route::post('/login/{provider}/callback', [SocialController::class, 'form'])
+    ->withoutMiddleware('web')
     ->where('provider', $providers)
     ->middleware('throttle:60,1')
     ->name('social.form');
