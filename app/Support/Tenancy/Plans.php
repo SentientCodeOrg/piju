@@ -62,8 +62,8 @@ final class Plans
      * that quotes a price says so, naming this month.
      *
      * ⚠️ ONE DATE, READ BY THE LANDING PAGE, THE PLAN PICKER AND THE PAYMENTS
-     * TAB. The owner's word on 2026-09-03: a free public beta now, billing from
-     * January 2027. Three screens each carrying their own "January 2027" is
+     * TAB. The owner's word on 2026-12-29: a free public beta now, billing from
+     * June 2027. Three screens each carrying their own "June 2027" is
      * three screens to forget when the month moves; {@see billingMonth()} is
      * how each of them prints it. `PlansBillingTest` refuses a date in the past
      * while {@see CHARGING} is still false, and a date in the future once it is
@@ -71,7 +71,7 @@ final class Plans
      * without the other is the day a screen describes a charge that never
      * arrives, or a free beta that has already ended.
      */
-    public const BILLING_FROM = '2027-01-01';
+    public const BILLING_FROM = '2027-06-01';
 
     /**
      * ⚠️ `max_teams` AND `max_admins` ARE THE COLUMN NAMES, kept even though the
@@ -190,8 +190,8 @@ final class Plans
     }
 
     /**
-     * The month billing begins, written for a reader — "January 2027",
-     * "gennaio 2027", "enero de 2027".
+     * The month billing begins, written for a reader — "June 2027",
+     * "giugno 2027", "junio 2027".
      *
      * ⚠️ THE LOCALE IS PASSED IN, not read from the container: this class is
      * reached from places with no container, and Carbon's own locale is not
