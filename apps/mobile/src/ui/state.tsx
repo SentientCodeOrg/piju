@@ -388,7 +388,10 @@ export function AppProvider({ children }: { children: React.ReactNode }): React.
     void (async () => {
       const opened = await openStore();
       const held = await loadPairing(store);
+      const queued = await queuedProfilePreferences(opened).then((q) => q !== null, () => false);
 
+      // ⚠️ NO `await` BELOW: the store and the pairing must land in one render,
+      // or `Shell` draws the sign-in screen in between on every cold start.
       if (alive) {
         setDb(opened);
         setLocale(held?.locale ?? (held ? 'en' : deviceLocale(deviceLanguage())));
@@ -398,7 +401,7 @@ export function AppProvider({ children }: { children: React.ReactNode }): React.
         languagesNow.current = held?.languages;
         setLanguages(held?.languages);
         // A restart with a preference still queued: whatever the server answers meanwhile is dropped, so ask again once it has drained.
-        if (await queuedProfilePreferences(opened).then((q) => q !== null, () => false)) owed.current = true;
+        if (queued) owed.current = true;
         setPairing(held);
         if (held) {
           backgroundSync.register();

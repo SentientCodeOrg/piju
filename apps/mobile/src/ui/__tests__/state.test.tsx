@@ -88,6 +88,20 @@ vi.mock('@piju/core/wire/transport', () => ({
   publicTransport: () => async () => { throw new Error('unused in this suite'); },
 }));
 
+// A phone's store takes longer than a frame to answer; node's never does.
+vi.mock('@piju/core/store/queue', async (original) => {
+  const real = await original<typeof import('@piju/core/store/queue')>();
+
+  return {
+    ...real,
+    queuedProfilePreferences: async (held: Db) => {
+      await new Promise((done) => setTimeout(done, 30));
+
+      return real.queuedProfilePreferences(held);
+    },
+  };
+});
+
 vi.mock('expo-web-browser', () => ({}));
 vi.mock('../push', () => ({ drawNotificationsInForeground: vi.fn(), enablePush: vi.fn(async () => false) }));
 // Local reminders name `expo-notifications`; their own suite is reminder-notify.test.ts.
@@ -138,6 +152,23 @@ it('reconciles Focus once the store opens, and syncs notifications with the answ
   expect(reconcileRun.mock.calls[0]?.[3]).toBe('Focus timer');
   await waitFor(() => expect(syncFocusNotifications).toHaveBeenCalledTimes(1));
   expect(syncFocusNotifications.mock.calls[0]?.[2]).toBe('phase');
+});
+
+// The sign-in screen flashed on every cold start: the store was handed down one
+// read before the pairing was, and `Shell` draws the door while there is none.
+it('never says unpaired on its way to a held pairing', async () => {
+  pairingHeld.value = { baseUrl: 'https://piju.test', token: 't' };
+  const seen: string[] = [];
+  const Watch = (): null => {
+    seen.push(useApp().pairing ? 'paired' : 'unpaired');
+
+    return null;
+  };
+
+  render(<AppProvider><Watch /></AppProvider>);
+
+  await waitFor(() => expect(seen).toContain('paired'));
+  expect(seen).not.toContain('unpaired');
 });
 
 it('reconciles again on every foreground (AppState "active")', async () => {
