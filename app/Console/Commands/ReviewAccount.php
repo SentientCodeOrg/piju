@@ -60,7 +60,13 @@ class ReviewAccount extends Command
 
         $db = DB::connection('pgsql_provisioning');
         $userId = (int) $db->table('users')->where('email', $email)->value('id');
-        $db->table('users')->where('id', $userId)->update(['timezone' => self::TIMEZONE, 'language_preference' => 'en']);
+        // Confirmed here: nobody opens this address's mail, and an unconfirmed
+        // account is locked out after `piju.verification.grace_days`.
+        $db->table('users')->where('id', $userId)->update([
+            'timezone' => self::TIMEZONE,
+            'language_preference' => 'en',
+            'email_verified_at' => now(),
+        ]);
         $tenantId = (int) $db->table('tenant_users')->where('user_id', $userId)->value('tenant_id');
 
         TenantContext::apply([$tenantId], $tenantId, $userId);

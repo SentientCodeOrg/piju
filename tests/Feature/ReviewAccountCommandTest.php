@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Note;
 use App\Models\User;
+use App\Services\Auth\EmailConfirmations;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -31,6 +32,10 @@ class ReviewAccountCommandTest extends TestCase
         $this->assertSame(1, DB::table('tasks')->whereNotNull('completed_at')->count());
         $this->assertSame(1, Note::count());
         $this->assertSame(2, DB::table('habits')->where('user_id', $user->id)->count());
+
+        // A review can outlast the days an unconfirmed account is given.
+        $this->travel(60)->days();
+        $this->assertFalse(app(EmailConfirmations::class)->past($user));
 
         $this->post('/login', ['email' => 'review@piju.test', 'password' => self::PASSWORD]);
         $this->assertAuthenticatedAs($user);
