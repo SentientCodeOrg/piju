@@ -22,6 +22,8 @@ jobs:
   checks:
     if: inputs.action == 'build-beta'
     runs-on: ubuntu-latest
+    env:
+      APP_ENV: testing
     steps:
       - name: Require the workflow to run from its release tag
         run: test "$GITHUB_REF" = "refs/tags/$RELEASE_TAG"
@@ -77,6 +79,8 @@ jobs:
         with: { php-version: '8.5', extensions: pdo_pgsql, coverage: none }
       - run: composer install --no-interaction --prefer-dist
         if: matrix.platform == 'macos'
+        env:
+          APP_ENV: testing
       - run: npm ci
       - name: Require updater signing material
         shell: bash
