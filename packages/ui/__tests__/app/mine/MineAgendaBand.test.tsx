@@ -96,6 +96,17 @@ describe('parity review #10 — gutterPx, defaulting to 62, replaces the hardcod
     expect(screen.getByTestId('band-gutter').style.flexBasis).toBe('62px');
   });
 
+  it('a word too long for a narrow gutter shrinks the label instead of breaking', () => {
+    draw({ gutterPx: 46, allDayLabel: 'Tutto il giorno' });
+    // react-native-web writes a text size in rem.
+    expect(parseFloat(screen.getByTestId('band-gutter').style.fontSize) * 16).toBeCloseTo(10.11, 1);
+  });
+
+  it('a label that fits keeps its size', () => {
+    draw({ gutterPx: 46 });
+    expect(parseFloat(screen.getByTestId('band-gutter').style.fontSize) * 16).toBeCloseTo(11.2, 1);
+  });
+
   it('a narrow-screen gutterPx (46, the measured 390px value) reaches the gutter', () => {
     draw({ gutterPx: 46 });
     expect(screen.getByTestId('band-gutter').style.flexBasis).toBe('46px');

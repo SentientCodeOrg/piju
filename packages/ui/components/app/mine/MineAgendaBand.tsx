@@ -151,6 +151,10 @@ export function MineAgendaBand(props: MineAgendaBandProps): React.ReactElement {
   const tokens = useTokens();
   const part = (name: string): string | undefined => (props.testID === undefined ? undefined : `${props.testID}-${name}`);
   const gutterPx = props.gutterPx ?? 62;
+  // A phone's 46px gutter broke Italian's "giorno" as "giorn/o": the longest word sets the size.
+  // ponytail: .6em a letter is a guess at the bold face; measure the text if a script outgrows it.
+  const longestWord = Math.max(...props.allDayLabel.split(/\s+/).map((word) => word.length), 1);
+  const gutterFontSize = Math.max(8, Math.min(11.2, (gutterPx - 9.6) / (longestWord * 0.6)));
   // `.tasks-calendar-add:hover { background: var(--accent); color: var(--on-
   // accent); }` (app.css:3374) — the reveal-on-hover itself is already carried
   // by `[data-mine-agenda-add]`'s own CSS bridge (app.css:2070-2088), but that
@@ -177,7 +181,7 @@ export function MineAgendaBand(props: MineAgendaBandProps): React.ReactElement {
       paddingRight: 9.6,
       textAlign: 'right',
       fontFamily: tokens['font-sans'],
-      fontSize: 11.2,
+      fontSize: gutterFontSize,
       lineHeight: 11.2,
       fontWeight: '700',
       color: tokens.faint,
