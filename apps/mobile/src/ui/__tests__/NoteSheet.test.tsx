@@ -1274,3 +1274,18 @@ it('a create that fails says so, makes no note, and the next change tries again'
   await waitFor(() => expect(held.create).toHaveBeenCalledTimes(2));
   expect(held.create.mock.calls[1]![2]).toMatchObject({ body: 'ab' });
 });
+
+it('offers Report only where the workspace has somebody else in it', async () => {
+  const offered = () => held.menu.flatMap((group) => group.items).some((item) => item.key === 'report');
+  held.row = { body: 'Stored', space_id: null };
+  held.app = { transport: vi.fn(async () => ({ status: 200, headers: {}, body: {} })), offline: false };
+  held.people = [{ id: 1, name: 'Ada', initials: 'A' }];
+  const { unmount } = render(<NoteSheet note={note} onClose={vi.fn()} />);
+  await screen.findByTestId('note-sheet-menu');
+  expect(offered()).toBe(false);
+
+  unmount();
+  held.people = [{ id: 1, name: 'Ada', initials: 'A' }, { id: 2, name: 'Sam', initials: 'S' }];
+  render(<NoteSheet note={note} onClose={vi.fn()} />);
+  await vi.waitFor(() => expect(offered()).toBe(true));
+});

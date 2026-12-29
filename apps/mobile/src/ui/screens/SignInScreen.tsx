@@ -105,6 +105,8 @@ export function SignInScreen({ onUseEmail, onUseACode }: {
             scans. Hiding the shortest path behind a link, under the three
             longest, is the wrong way round. */}
         <Button label={strings.useACode} onPress={onUseACode} />
+
+        <Text style={[text.small, styles.accept]}>{strings.termsAccept}</Text>
       </View>
 
       <View style={styles.legal}>
@@ -130,6 +132,7 @@ const styles = themed(() => ({
   wordmark: { fontFamily: font.display, fontSize: 34, lineHeight: 40, color: colour.ink },
   pitch: { fontFamily: font.display, fontSize: 22, lineHeight: 30, color: colour.inkSoft },
   choices: { gap: space.md, paddingBottom: space.xl },
+  accept: { textAlign: 'center' },
   legal: { flexDirection: 'row', justifyContent: 'center', gap: space.lg, paddingBottom: space.md },
   legalLink: { textDecorationLine: 'underline' },
   providerRow: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: space.sm },

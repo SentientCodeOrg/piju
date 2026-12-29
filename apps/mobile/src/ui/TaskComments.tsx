@@ -18,6 +18,7 @@ import { knock } from './haptics';
 import { Glyph, ICON } from './icons';
 import { taskAttachmentProjection } from './task-attachment-adapter';
 import { useReduceMotion } from './reduceMotion';
+import { strings } from './strings';
 import { CORNER, ContextMenu, pointOf, type Anchor } from './sheets/ContextMenu';
 import { RichEditorView, belowFloor, type RichEditorHandle } from './editor/RichEditorView';
 
@@ -67,7 +68,7 @@ function reactionTitle(who: string[], more: number, emoji: string, labels: Label
 }
 
 /** Local projection only: the composer and durable command stay in DrawerSheet. */
-export function TaskComments({ comments, today, locale, clock = '24h', canComment, isOwner, onReact, onOpenFile, onEdit, onDelete, tenantId, spaceId, people, photos, editing: editingProp, setEditing: setEditingProp }: {
+export function TaskComments({ comments, today, locale, clock = '24h', canComment, isOwner, onReact, onOpenFile, onEdit, onDelete, onReport, tenantId, spaceId, people, photos, editing: editingProp, setEditing: setEditingProp }: {
   comments: CommentLine[];
   today: string;
   locale: string;
@@ -100,6 +101,8 @@ export function TaskComments({ comments, today, locale, clock = '24h', canCommen
   onEdit?: (commentId: number, body: string) => Promise<unknown>;
   /** D4: `comment.delete`. Undefined draws no Delete row. */
   onDelete?: (commentId: number) => Promise<unknown>;
+  /** Somebody else's line, sent to the product's team. Undefined draws no Report row. */
+  onReport?: (comment: CommentLine) => void;
   /**
    * The open edit, held by a host that draws the comments as several lists (`TaskActivity`), so it
    * follows the comment instead of the list and only one is ever open. Both or neither; absent,
@@ -323,8 +326,9 @@ export function TaskComments({ comments, today, locale, clock = '24h', canCommen
         );
 
         // A hold opens a menu only where SOMETHING on it can act — a reaction,
-        // an edit or a delete; one with none of the three does nothing.
-        const holdable = reactable || editable || deletable;
+        // an edit, a delete or a report; one with none of them does nothing.
+        const reportable = comment.mine !== true && onReport !== undefined;
+        const holdable = reactable || editable || deletable || reportable;
         if (!holdable || isEditing) return row;
 
         return (
@@ -398,6 +402,10 @@ export function TaskComments({ comments, today, locale, clock = '24h', canCommen
                 },
               },
             ],
+            }] : []),
+            ...(holdingRow.comment.mine !== true && onReport ? [{
+              key: 'report',
+              items: [{ key: 'report', label: strings.report, danger: true, onPress: () => onReport(holdingRow.comment!) }],
             }] : []),
           ]}
           onClose={() => setHolding(null)}

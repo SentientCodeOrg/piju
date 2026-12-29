@@ -28,7 +28,6 @@ it is public.
       `PIJU_UPLOAD_KEY_PASSWORD` from `~/.gradle/gradle.properties`. The
       keystore stays outside the repository, with a backup in a second place.
       Google holds the app signing key; a lost upload key can be reset.
-- [ ] **Reporting content.** See "User-generated content" below.
 - [ ] **Push (optional for 1.0).** No Firebase project exists, so nothing is
       pushed to Android. Task reminders and the Focus timer are scheduled on the
       phone and work without it. Turning it on needs `google-services.json`,
@@ -53,16 +52,20 @@ PiJu must uninstall it before it can install the one from Play.
 
 Google counts as user-generated anything one user adds and another can see, with
 no exemption for a private workspace. Comments, mentions and shared notes fit
-that. The
+that. What the
 [policy](https://support.google.com/googleplay/android-developer/answer/9876937)
-asks for three things that PiJu does not have today:
+asks for, and where it is:
 
-- the terms accepted before a person can post (they are linked, not accepted);
-- a way to report content and people from inside the app;
-- a way to block a person, where one user can address another, as a mention does.
-
-Decide what to build before the production request. The terms already forbid
-unlawful use and harassment (section 5).
+- **Terms accepted before posting:** the sign-in screen says that continuing
+  accepts the terms, above their link. If Google wants an explicit act, make it a
+  box to tick.
+- **Reporting:** hold somebody else's comment, or open a note's menu, and choose
+  Report. The text goes to every superadmin by email and to `/system/bugs`.
+  Somebody has to read those and act.
+- **Blocking a person:** not there, on purpose. The policy asks for it where one
+  user can address another, as a mention does. Other work apps offer removal from
+  the workspace instead, and hiding a colleague's comments can lose work. If a
+  reviewer insists, add "hide this person".
 
 ## App content
 
@@ -132,6 +135,10 @@ it. On the web: https://piju.app/support/ gives the steps and says what stays
 > Tap "Use email or username" and sign in with the account given here. There is
 > no second factor. It holds a sample project, tasks due around today, a note
 > and two habits.
+>
+> To report content, hold a comment written by somebody else, or open the menu
+> of a shared note, and choose Report. An admin can remove a person from the
+> workspace.
 >
 > AI assist is off unless a workspace admin turns it on. Before the first
 > request the app names Anthropic, says what is sent and asks for permission.

@@ -56,3 +56,8 @@ it('links the privacy policy and terms from the foot of the screen', () => {
   fireEvent.click(screen.getByLabelText('Terms of service'));
   expect(openBrowserAsync).toHaveBeenLastCalledWith('https://piju.app/terms/');
 });
+
+it('says that continuing accepts the terms, above their link', () => {
+  render(<SignInScreen onUseEmail={vi.fn()} onUseACode={vi.fn()} />);
+  expect(screen.getByText('By continuing you accept the terms of service.')).toBeTruthy();
+});

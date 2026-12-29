@@ -90,6 +90,7 @@ import { TaskAttachments, type AttachmentNotice } from '../TaskAttachments';
 import { personalNoteWords, taskCommentStrings } from '../task-attachment-strings';
 import { Toggle } from '@piju/ui/components/settings/Toggle';
 import { TaskActivity } from '../TaskActivity';
+import { reportContent } from '../reportContent';
 import { useTaskPresence } from '../live/useTaskPresence';
 import { clearSavedCommentDraft, submitCommentDraft } from '../task-comment-write';
 
@@ -2326,6 +2327,7 @@ export function DrawerSheet({ tenantId, taskId: opened, clientToken, onClose, on
               },
               onEdit: (commentId, body) => editComment(app.db, tenantId, commentId, body).then(() => app.touch()),
               onDelete: (commentId) => deleteComment(app.db, tenantId, commentId).then(() => app.touch()),
+              onReport: (comment) => reportContent(app.transport, tenantId, { kind: 'comment', id: comment.id, author: comment.who, text: comment.body }),
             }}
           />
         </ScrollView>

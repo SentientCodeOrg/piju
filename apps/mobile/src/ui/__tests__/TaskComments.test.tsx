@@ -511,3 +511,17 @@ it('a host that holds the edit draws its box with its draft, and offers no secon
   expect(setEditing).toHaveBeenCalledWith(null);
   view.unmount();
 });
+
+it('offers Report on somebody else\'s comment, to a reader who may not react too, and never on one\'s own', () => {
+  const onReport = vi.fn();
+  const theirs = { ...comment, mine: false };
+  const { unmount } = render(<TaskComments comments={[theirs]} today="2026-09-24" locale="en" canComment={false} onReport={onReport} />);
+  act(() => host.press.at(-1)!.onLongPress?.(undefined));
+  fireEvent.click(screen.getByText('Report'));
+  expect(onReport).toHaveBeenCalledWith(theirs);
+
+  unmount();
+  host.press.length = 0;
+  render(<TaskComments comments={[{ ...theirs, mine: true }]} today="2026-09-24" locale="en" canComment={false} onReport={onReport} />);
+  expect(host.press).toHaveLength(0);
+});
