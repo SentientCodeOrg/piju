@@ -138,6 +138,8 @@ it('draws a short item as one readable line, at least a line tall; a long one ke
   // 15 min at 48px/h is 12px: floored to its one line, clock + title + length, no facts row.
   expect(chip('task:7:5')).toMatchObject({ compactChips: true, agendaAt: true, agendaWhen: true });
   expect(box('task:7:5')).toBe('18px');
+  // The length says its units: a bare "1 30" reads as nothing.
+  expect(screen.getByTestId(`plan-clock-canvas-${TOMORROW}-block-block:7:2`).textContent).toContain('1h 30m');
   // 30 min is 24px — one line, its own height.
   expect(chip('block:7:1')).toMatchObject({ compactChips: true, agendaAt: true });
   expect(box('block:7:1')).toBe('24px');

@@ -8,6 +8,7 @@ import React from 'react';
 import { Text } from 'react-native';
 
 import { mineLabels } from '@piju/ui/mine-labels';
+import { planCloseT } from '@piju/ui/plan-close-labels';
 import { Glyph, ICON } from '../icons';
 import { colour } from '../theme';
 import type { MineCalendarChipVocabulary } from '@piju/ui/components/app/mine/MineCalendarChip';
@@ -24,6 +25,7 @@ import type { MineCalendarChipVocabulary } from '@piju/ui/components/app/mine/Mi
  */
 export function chipWords(locale: string): MineCalendarChipVocabulary {
   const mine = mineLabels(locale).vocabulary;
+  const t = planCloseT(locale);
 
   return {
     rowMenu: mine.rowMenu ?? '',
@@ -37,6 +39,8 @@ export function chipWords(locale: string): MineCalendarChipVocabulary {
     priorityHigh: mine.priorityHigh ?? '',
     priorityMedium: mine.priorityMedium ?? '',
     priorityLow: mine.priorityLow ?? '',
+    durationUnitHour: t('duration_unit_hour'),
+    durationUnitMinute: t('duration_unit_minute'),
   };
 }
 
