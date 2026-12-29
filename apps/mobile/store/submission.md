@@ -12,6 +12,22 @@ Never write the review account's password in this repository: it is public.
 - [ ] Nobody can be charged yet. Once a paid plan unlocks something the app
       shows, guideline 3.1.3(b) asks for the same purchase inside the app.
 
+## Apple keys
+
+One key from developer.apple.com serves both sign-in and push.
+
+1. Identifiers, App ID `app.piju.mobile`: turn on Sign in with Apple.
+2. Identifiers, new Services ID, for example `app.piju.signin`. Under Sign in
+   with Apple choose the App ID above, domain `piju.app`, return URL
+   `https://piju.app/login/apple/callback`.
+3. Keys, new key with Apple Push Notifications service (sandbox and production)
+   and Sign in with Apple. The `.p8` can be downloaded once.
+4. Set on the production server, by the steps in
+   `docs/handbook/workflow/deploying.md`: `APPLE_CLIENT_ID` (the Services ID),
+   `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY`, `APNS_TEAM_ID`,
+   `APNS_KEY_ID`, `APNS_PRIVATE_KEY`. A private key goes on one line, in
+   quotes, with `\n` for each line break.
+
 ## App Privacy
 
 Nothing is used for tracking. Everything below is linked to the person and
