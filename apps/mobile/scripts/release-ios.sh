@@ -70,6 +70,13 @@ echo "-- build number $PIJU_BUILD_NUMBER"
 echo "-- prebuilding ios/"
 npx expo prebuild -p ios --clean --no-install
 
+# expo-dev-launcher adds two local-network keys and strips them again in a build
+# phase, but that phase can run before Xcode writes the final Info.plist: build
+# 2611 shipped with both. Drop them at the source; no release code uses them.
+for key in NSBonjourServices NSLocalNetworkUsageDescription; do
+  /usr/libexec/PlistBuddy -c "Delete :$key" ios/PiJu/Info.plist 2>/dev/null || true
+done
+
 echo "-- pod install"
 (cd ios && LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 pod install)
 
