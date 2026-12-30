@@ -1,5 +1,5 @@
 import { useEffect, useSyncExternalStore } from 'react';
-import { answerConfirm, readPendingConfirm, subscribeConfirm } from '../../../../resources/js/web/chrome/confirmStore';
+import { answerConfirm, answerOther, readPendingConfirm, subscribeConfirm } from '../../../../resources/js/web/chrome/confirmStore';
 import { workLabels } from '../screens/workLabels';
 import { DeleteConfirmHost } from '../views/shared';
 
@@ -35,5 +35,6 @@ export function ConfirmSlot() {
     body={[body, pending.title ? pending.question ?? '' : ''].filter(line => line !== '')} costs={pending.costs}
     confirmLabel={pending.confirm} danger={pending.tone === 'danger'}
     icon={pending.icon ? <i className={`fas ${pending.icon}`} aria-hidden="true" /> : undefined}
+    otherLabel={pending.other?.label} onOther={answerOther}
     onConfirm={() => answerConfirm(true)} onCancel={() => answerConfirm(false)} />;
 }

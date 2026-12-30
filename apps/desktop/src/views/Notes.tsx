@@ -74,6 +74,7 @@ import type { Db } from '@piju/core/store/db';
 import { PRESENCE_EVERY, later, type FreshNote } from '@piju/core/store/freshNote';
 import { readMark, storedWorkspaces, writeMark } from '@piju/core/store/store';
 import { entries } from '@piju/core/store/queue';
+import { reportContent } from '../../../../resources/js/web/reportContent';
 import { confirmThen } from '../../../../resources/js/web/seams';
 import { flash } from '../chrome/FlashHost';
 import { DESKTOP_BASE_URL } from '../session/session';
@@ -496,6 +497,9 @@ export function Notes({
   }, [storedFolders, folderShares]);
   const words = surfaceLabels(desktopLocale()).notes;
 
+  // "Report" is for what somebody else wrote: nothing to report in a workspace of one.
+  const shared = (prose?.people.length ?? 0) > 1;
+
   useEffect(() => {
     if (!online || !transport || !selected || selected.id <= 0) return undefined;
     let active = true;
@@ -870,6 +874,7 @@ export function Notes({
     duplicate: t('note_duplicate'),
     moveToSpace: t('note_move_to_space'),
     toTask: t('note_to_task'),
+    report: t('report'),
   };
 
   /**
@@ -2137,6 +2142,8 @@ export function Notes({
       onCopyLink={selected && selected.id > 0 && (pane.kind === 'read' || pane.kind === 'edit')
         ? () => { void navigator.clipboard?.writeText(`${DESKTOP_BASE_URL}/notes/${selected.id}/open`).then(() => flash(t('link_copied'), 'success')).catch(() => {}); }
         : undefined}
+      onReport={online && transport && shared && selected && selected.id > 0 && (pane.kind === 'read' || pane.kind === 'edit')
+        ? () => reportContent({ kind: 'note', id: selected.id }, body => send('/api/v1/content-reports', { ...body })) : undefined}
       onHistory={online && transport && selected && selected.id > 0 && (pane.kind === 'read' || pane.kind === 'edit') ? () => noteHistory.open(selected.id) : undefined}
       onSaveTemplate={online && transport && selected && selected.id > 0 && selected.canEdit && (pane.kind === 'read' || pane.kind === 'edit') ? () => saveAsTemplate(selected) : undefined}
       {...(online && transport && selected && selected.id > 0 && selected.canEdit && (pane.kind === 'read' || pane.kind === 'edit') ? paneActs(selected) : {})}

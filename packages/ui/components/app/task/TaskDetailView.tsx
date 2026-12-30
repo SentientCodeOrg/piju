@@ -1389,6 +1389,8 @@ export interface TaskDetailHistoryProps {
   moreChangesLabel: (count: number) => string;
   onEditComment: (id: number) => void;
   onDeleteComment: (id: number) => void;
+  /** Absent draws no Report on any comment. */
+  onReportComment?: (id: number) => void;
   onToggleCommentPin: (id: number, pinned: boolean) => void;
   onToggleReaction: (commentId: number, emoji: string, mine: boolean) => void;
   onAddReaction: (commentId: number) => void;
@@ -8542,6 +8544,7 @@ function HistoryFeed(
       icon={props.icon}
       onEdit={props.onEditComment}
       onDelete={props.onDeleteComment}
+      onReport={props.onReportComment}
       onTogglePin={props.onToggleCommentPin}
       onToggleReaction={props.onToggleReaction}
       onAddReaction={props.onAddReaction}

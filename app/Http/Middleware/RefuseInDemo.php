@@ -50,6 +50,7 @@ final class RefuseInDemo
         \App\Http\Controllers\WorkspacePeopleController::class => ['add', 'role', 'suspend', 'remove'],
         \App\Http\Controllers\InvitationController::class => ['take', 'decline', 'accept'],
         \App\Http\Controllers\BugReportController::class => ['store'],
+        \App\Http\Controllers\ContentReportController::class => ['store'],
         // C: publishing, uploads, URL fetches.
         \App\Http\Controllers\SpacePublishController::class => '*',
         \App\Http\Controllers\NoteShareController::class => '*',

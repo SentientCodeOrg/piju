@@ -19,6 +19,7 @@ import { getCurrentWindow } from '@tauri-apps/api/window';
 import type { AllNotes, NotesScreenFolder } from '@piju/core/view/allNotes';
 import type { Transport } from '@piju/core/wire/types';
 import type { DesktopCommand } from './actions/commands';
+import { ConfirmSlot } from './chrome/ConfirmSlot';
 import { flash, FlashHost } from './chrome/FlashHost';
 import { installDesktopContextMenu } from './chrome/contextMenu';
 import { DesktopTheme } from './DesktopTheme';
@@ -172,7 +173,7 @@ async function start(): Promise<void> {
   linksViaMain(note => { void call('postit', note); });
   installTooltips();
   root = createRoot(document.getElementById('root')!);
-  root.render(<StrictMode><DesktopTheme><FlashHost /><NoteWindow /></DesktopTheme></StrictMode>);
+  root.render(<StrictMode><DesktopTheme><FlashHost /><NoteWindow /><ConfirmSlot /></DesktopTheme></StrictMode>);
   await toMain('note:ask');
 }
 

@@ -5426,6 +5426,14 @@ return [
 
         'confirm_delete' => 'Eliminare? Non si può annullare.',
         'confirm_delete_comment' => 'Eliminare questo commento?',
+        'report' => 'Segnala',
+        'report_title' => 'Segnalare questo contenuto?',
+        'report_body' => 'Gli amministratori dell’area di lavoro ricevono il testo, il nome dell’autore, il tuo nome e il tuo indirizzo email. Se l’ha scritto un amministratore, o non ce ne sono altri, la segnalazione va al team di :app.',
+        'report_to_admins' => 'Agli amministratori',
+        'report_to_team' => 'Al team di :app',
+        'report_sent_admins' => 'Segnalazione inviata agli amministratori dell’area di lavoro.',
+        'report_sent_team' => 'Segnalazione inviata al team di :app.',
+        'report_failed' => 'Non è stato possibile inviare la segnalazione. Controlla la connessione e riprova.',
         'confirm_delete_attachment' => 'Eliminare questo file?',
         'confirm_delete_forever' => 'Non si può annullare.',
 
@@ -6612,6 +6620,12 @@ return [
     'waiver_mail_note' => 'Nota: :note',
     'waiver_mail_renew' => 'Puoi fare domanda di nuovo dalla scheda Piano dell\'area di lavoro, con lo stesso modulo.',
     'waiver_mail_action' => 'Apri la scheda Piano',
+    'report_mail_subject' => 'Contenuto segnalato in :workspace',
+    'report_mail_comment' => ':reporter ha segnalato un commento di :author in :workspace.',
+    'report_mail_note' => ':reporter ha segnalato una nota di :author in :workspace.',
+    'report_mail_next' => 'Come amministratore decidi tu cosa fare: parlarne con l’autore, far eliminare il contenuto o rimuovere la persona dall’area di lavoro. L’autore non è stato avvisato.',
+    'report_mail_says' => 'Ecco il testo segnalato:',
+    'report_mail_action' => 'Apri :app',
 
     // ── Esportare un'area di lavoro ─────────────────────────────────────
     'workspace_export_heading' => 'Esporta quest\'area di lavoro',

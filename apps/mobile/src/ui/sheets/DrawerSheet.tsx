@@ -2327,7 +2327,7 @@ export function DrawerSheet({ tenantId, taskId: opened, clientToken, onClose, on
               },
               onEdit: (commentId, body) => editComment(app.db, tenantId, commentId, body).then(() => app.touch()),
               onDelete: (commentId) => deleteComment(app.db, tenantId, commentId).then(() => app.touch()),
-              onReport: (comment) => reportContent(app.transport, tenantId, { kind: 'comment', id: comment.id, author: comment.who, text: comment.body }),
+              onReport: (comment) => reportContent(app.transport, tenantId, { kind: 'comment', id: comment.id }),
             }}
           />
         </ScrollView>

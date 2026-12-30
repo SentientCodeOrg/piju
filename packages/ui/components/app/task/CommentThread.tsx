@@ -214,6 +214,8 @@ export interface CommentItem {
   viewer_can_delete: boolean;
   viewer_can_pin: boolean;
   viewer_can_react: boolean;
+  /** Somebody else wrote it, so the reader may report it. Absent draws no Report. */
+  viewer_can_report?: boolean;
 }
 
 export interface CommentThreadLabels {
@@ -236,6 +238,8 @@ export interface CommentThreadLabels {
   attachments: AttachmentListLabels;
   /** Drawn when `comments` is empty. */
   empty: string;
+  /** `app.js.report` — drawn only with `onReport`. */
+  report?: string;
   /** `app.comment_unknown_author` — drawn in place of a name when `author` is `null`. */
   unknownAuthor: string;
 }
@@ -246,6 +250,7 @@ export interface CommentThreadProps {
   icon: (glyph: string) => React.ReactNode;
   onEdit: (id: number) => void;
   onDelete: (id: number) => void;
+  onReport?: (id: number) => void;
   /**
    * ⚠️ `pinned` IS THE STATE WANTED, NOT THE STATE ON SCREEN — unlike
    * `StepList.onStep`, whose `done` convention this used to copy. That
@@ -701,6 +706,19 @@ export function CommentThread(props: CommentThreadProps): React.ReactElement {
                     testID={rowTestID !== undefined ? `${rowTestID}-pin` : undefined}
                   >
                     <Text style={styles.actionText}>{comment.pinned ? props.labels.unpin : props.labels.pin}</Text>
+                  </Pressable>
+                )}
+                {comment.viewer_can_report === true && props.onReport !== undefined && (
+                  <Pressable
+                    role="button"
+                    accessibilityLabel={props.labels.report}
+                    onPress={() => props.onReport?.(comment.id)}
+                    style={({ hovered, focused }) => (hovered || focused ? [styles.action, styles.actionOn] : styles.action)}
+                    onFocus={() => setFocusedId(comment.id)}
+                    onBlur={() => setFocusedId((was) => (was === comment.id ? null : was))}
+                    testID={rowTestID !== undefined ? `${rowTestID}-report` : undefined}
+                  >
+                    <Text style={styles.actionText}>{props.labels.report}</Text>
                   </Pressable>
                 )}
               </View>

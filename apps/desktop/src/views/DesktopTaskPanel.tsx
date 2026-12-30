@@ -73,6 +73,7 @@ import type { RowPort } from '../actions/rowMenuPort';
 import { MineRowMenu, RowMenuDialogs, becomeElsewhere, placeFor, useRowMenuDismiss, useRowMenuFacts, type MadeRef, type RowMenuState } from './MineRowMenu';
 import { loadEditorModule } from '../../../../resources/js/web/editorBox';
 import { AddPicker, type AddPickerOption } from '../../../../resources/js/web/app/task/AddPicker';
+import { reportContent } from '../../../../resources/js/web/reportContent';
 import { TaskDialogHost } from '../../../../resources/js/web/app/task/TaskDialogHost';
 import { RichBox, type RichBoxHandle } from '../rich/RichBox';
 import { setBoxUploads } from '../../../../resources/js/web/rich/uploads';
@@ -978,6 +979,8 @@ function Host({ data, panel, today, labels, inPanel, onOpenTask, onOpenFocus, on
     viewer_can_delete: writes && (comment.mine === true || data.isOwner !== false),
     // A pin is the server's: only a comment it has, read online (`viewer_can_pin` is the commenter's right).
     viewer_can_pin: canComment && pins.has(comment.id),
+    // The server reads the comment by its id, so one still waiting to be sent has nothing to report.
+    viewer_can_report: comment.mine !== true && comment.id > 0,
     // NULL reactions is an old server: no react control at all.
     viewer_can_react: canComment && comment.reactions !== null && comment.reactions !== undefined,
   }));
@@ -1457,7 +1460,7 @@ function Host({ data, panel, today, labels, inPanel, onOpenTask, onOpenFocus, on
           commentLabels: {
             edit: t('edit'), delete: words.deleteFile, pin: t('comment_pin'), unpin: t('comment_unpin'), pinned: t('comment_pinned'), personal: globalT('personal_note'), mentioned: t('comment_mentioned'),
             react: words.commentAddReaction, attachments: { open: t('preview'), delete: words.deleteFile, empty: null },
-            empty: words.noComments, unknownAuthor: words.somebody,
+            empty: words.noComments, report: t('report'), unknownAuthor: words.somebody,
           },
           // The activity feed is the server's, read online; newest first on the wire.
           timeline: history.timeline,
@@ -1480,6 +1483,7 @@ function Host({ data, panel, today, labels, inPanel, onOpenTask, onOpenFocus, on
             draft={editing.body} onDraft={patch => onDraftChange?.(patch)} send={send} prose={prose}
             onCancel={() => onDraftChange?.({ editComment: undefined })} /> : undefined,
           onDeleteComment: id => setDeletingComment(id),
+          onReportComment: id => { if (online && rowPort) reportContent({ kind: 'comment', id }, body => viaPath('content-reports', { ...body })); else offline(); },
           onToggleCommentPin: (id, pinned) => { void viaPath(`comments/${id}/pin`, { pinned }); },
           onToggleReaction: (commentId, emoji, mine) => { void send({ type: 'comment.react', tenantId, commentId, emoji, on: !mine }); },
           onAddReaction: () => undefined,

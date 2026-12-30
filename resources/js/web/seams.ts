@@ -42,6 +42,8 @@ export interface ConfirmRequest {
   /** A Font Awesome name for the agreeing button — `fa-trash` and its kind. */
   icon?: string;
   danger?: boolean;
+  /** A second way to say yes — `ConfirmDialogOptions.other`. `onCancel` fires for it too. */
+  other?: { label: string; onPress: () => void };
   onConfirm: () => void;
   /**
    * The way back, for a caller that changed something before it asked.

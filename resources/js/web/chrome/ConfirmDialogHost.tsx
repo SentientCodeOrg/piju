@@ -94,6 +94,7 @@ import { ConfirmDialog } from '@piju/ui/components/app/ConfirmDialog';
 import { t } from '../t';
 import {
   answerConfirm,
+  answerOther,
   readConfirmAnswered,
   readPendingConfirm,
   subscribeConfirm,
@@ -428,6 +429,8 @@ export function ConfirmDialogHost(): React.ReactElement | null {
           icon={iconNode}
           danger={pending.tone === 'danger'}
           closeLabel={t('close')}
+          otherLabel={pending.other?.label}
+          onOther={answerOther}
           onConfirm={onConfirmAct}
           onCancel={onCancel}
           busy={busy}

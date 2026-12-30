@@ -6585,6 +6585,14 @@ return [
 
         'confirm_delete' => 'Delete this? It cannot be undone.',
         'confirm_delete_comment' => 'Delete this comment?',
+        'report' => 'Report',
+        'report_title' => 'Report this?',
+        'report_body' => 'The workspace admins receive the text, its author, and your name and email address. If an admin wrote it, or there is no other admin, the report goes to the :app team.',
+        'report_to_admins' => 'Tell the admins',
+        'report_to_team' => 'Tell :app',
+        'report_sent_admins' => 'Report sent to the workspace admins.',
+        'report_sent_team' => 'Report sent to the :app team.',
+        'report_failed' => 'The report could not be sent. Check your connection and try again.',
         'confirm_delete_attachment' => 'Delete this file?',
         'confirm_delete_forever' => 'It cannot be undone.',
 
@@ -7924,6 +7932,12 @@ return [
     'waiver_mail_note' => 'Note: :note',
     'waiver_mail_renew' => 'You may apply again from the plan tab of the workspace, with the same form.',
     'waiver_mail_action' => 'Open the plan tab',
+    'report_mail_subject' => 'Content reported in :workspace',
+    'report_mail_comment' => ':reporter reported a comment by :author in :workspace.',
+    'report_mail_note' => ':reporter reported a note by :author in :workspace.',
+    'report_mail_next' => 'As an admin you decide what to do: talk to its author, have it deleted, or remove the person from the workspace. The author has not been told.',
+    'report_mail_says' => 'This is what was reported:',
+    'report_mail_action' => 'Open :app',
 
     // ── Exporting a workspace ────────────────────────────────────────────
     'workspace_export_heading' => 'Export this workspace',

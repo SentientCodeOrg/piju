@@ -122,6 +122,8 @@ Route::middleware(['auth:sanctum', SetApiActionLocale::class])->group(function (
         ->middleware('ability:' . DeviceTokens::READ);
     Route::middleware(['ability:' . DeviceTokens::WRITE, 'idempotent'])->group(function () use ($shares): void {
         Route::post('/v1/bug-reports', [\App\Http\Controllers\BugReportController::class, 'store']);
+        Route::post('/v1/content-reports', [\App\Http\Controllers\ContentReportController::class, 'store'])
+            ->middleware('throttle:10,1,content-report');
         $notes = \App\Http\Controllers\NoteController::class;
         Route::post('/v1/spaces/{space}/notes/folders', [$notes, 'storeFolder'])->whereNumber('space');
         Route::post('/v1/spaces/{space}/notes/reorder', [$notes, 'reorder'])->whereNumber('space');

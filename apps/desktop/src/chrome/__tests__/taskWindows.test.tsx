@@ -202,6 +202,8 @@ describe('Centred: a task in its own window', () => {
     // Offline, an allowed path is sent nowhere and answers null — past the gate.
     await fromWindow('task:call', { method: 'row', nonce: 11, args: ['post', card, 'comments/5/pin', { pinned: true }] });
     expect((await reply(11)).error).toBeUndefined();
+    await fromWindow('task:call', { method: 'row', nonce: 15, args: ['post', card, 'content-reports', { kind: 'comment', id: 5, to: 'admins' }] });
+    expect((await reply(15)).error).toBeUndefined();
     for (const [nonce, method] of [[12, 'constructor'], [13, '__proto__'], [14, 'toString']] as const) {
       await fromWindow('task:call', { method, nonce, args: [] });
     }

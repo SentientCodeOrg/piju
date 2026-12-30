@@ -56,6 +56,20 @@ The workspace column and sort exist only for a reader in more than one.
 > preselection the reader can see and change — the POST still validates
 > `tenant_id` through `ChoosesWorkspace`.
 
+## Reporting what somebody wrote
+
+"Report" on a comment or a note (`App\Services\ContentReports`, one endpoint for
+web, desktop and phones) emails the workspace's admins, less the reporter. It
+goes to the superadmins as a bug report instead when the reporter asks for that,
+when **an admin wrote it**, or when no other admin can be reached: a report must
+never land only with the person it is about. The author is not told.
+
+- The client sends the row's id, never its text. The server reads the row through
+  `visibleTo()`, so nobody can report what they cannot read, or invent it.
+- **The letter carries the text**, which an admin outside a private space could
+  not otherwise read. That is the reporter's choice, and the dialog says so.
+- The answer's `to` says who received it. Show that, not what was asked for.
+
 ## Joining, and product-wide settings
 
 **Joining a workspace is an invitation** (`App\Services\Invitations`):

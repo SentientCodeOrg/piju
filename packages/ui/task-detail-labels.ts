@@ -37,6 +37,7 @@ export function taskDetailLabels(locale: string) {
     /** `:names is writing…|:names are writing…` — the live notices, composed by `useTaskPresence`. */
     typing: t('someone_typing'), editing: t('someone_editing_description'),
     deleteFile: t('delete'),
+    report: t('report'),
     moreActions: t('more_actions'),
     waitingFor: t('blocked_by'),
     waitingOnThis: t('blocking'),

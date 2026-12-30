@@ -548,3 +548,19 @@ describe('the panel', () => {
     expect(screen.getByTestId('piju-confirm-dialog').style.borderRadius).toBe('14px');
   });
 });
+
+describe('a second yes', () => {
+  it('is drawn only when asked for, and runs its own act while the question itself answers no', async () => {
+    render(<ConfirmDialogHost />);
+    const onPress = vi.fn();
+    const answered = open({ title: 'Report this?', confirm: 'Tell the admins', other: { label: 'Tell PiJu', onPress } });
+
+    fireEvent.click(screen.getByText('Tell PiJu'));
+
+    await expect(answered).resolves.toBe(false);
+    expect(onPress).toHaveBeenCalledTimes(1);
+
+    void open();
+    expect(screen.queryByText('Tell PiJu')).toBeNull();
+  });
+});

@@ -1274,6 +1274,8 @@ final class NotesScreen
                 ]),
                 'pinned' => $selected->isPinned(),
                 'canWrite' => $canWrite,
+                // "Report" is for what somebody else wrote: nothing to report in a workspace of one.
+                'canReport' => DB::table('tenant_users')->where('tenant_id', (int) $selected->tenant_id)->limit(2)->count() > 1,
                 // D6: which AI actions the menu draws, for this note's workspace.
                 'ai' => \App\Services\Ai\AiSettings::noteActionsFor((int) $selected->tenant_id) + ['spaceId' => (int) $selected->space_id],
                 'labels' => $selected->labels->map(static fn ($one): array => self::labelChip($one))->values()->all(),

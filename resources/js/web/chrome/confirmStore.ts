@@ -40,6 +40,11 @@ export interface ConfirmDialogOptions {
   /** A Font Awesome name for the agreeing button — `fa-trash` and its kind. */
   icon?: string;
   tone?: 'danger';
+  /**
+   * A second way to say yes, between Cancel and the agreeing button. The
+   * question itself resolves `false`; `onPress` is what this one does.
+   */
+  other?: { label: string; onPress: () => void };
 }
 
 interface PendingConfirm {
@@ -84,6 +89,16 @@ export function answerConfirm(agreed: boolean): void {
   pending = null;
   notify();
   resolve(agreed);
+}
+
+/** The open question's second yes, if it has one — see `ConfirmDialogOptions.other`. */
+export function answerOther(): void {
+  const other = pending?.answered === false ? pending.options.other : undefined;
+
+  if (other === undefined) return;
+
+  answerConfirm(false);
+  other.onPress();
 }
 
 /** The open question's own options, or `null` while nothing is being asked. */

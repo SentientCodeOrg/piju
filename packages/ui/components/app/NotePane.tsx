@@ -415,6 +415,8 @@ export interface NotePaneLabels {
   moveToSpace?: string;
   /** `app.js.note_to_task` — drawn only with `onToTask`. */
   toTask?: string;
+  /** `app.js.report` — drawn only with `onReport`. */
+  report?: string;
 }
 
 /**
@@ -492,6 +494,8 @@ export interface NotePaneProps {
   onMoveToSpace?: () => void;
   /** Turn the note into a task (the note goes to the bin). Writers only, online-only. */
   onToTask?: () => void;
+  /** Report the note to the workspace's admins or the product's team — absent draws no such row. */
+  onReport?: () => void;
   /** AI on the note (D6). Absent draws nothing. */
   ai?: NotePaneAi;
   /** A new address, killing the old one. The container asks first. */
@@ -1300,6 +1304,9 @@ export function NotePane(props: NotePaneProps): React.ReactElement {
     if (props.onSaveTemplate !== undefined) {
       rows.push({ key: 'save-template', icon: 'fas fa-copy', label: labels.saveTemplate ?? '', run: props.onSaveTemplate });
     }
+    if (props.onReport !== undefined) {
+      rows.push({ key: 'report', icon: 'fas fa-flag', label: labels.report ?? '', run: props.onReport });
+    }
     if (note.canWrite) {
       rows.push({ key: 'delete', icon: 'fas fa-trash-can', label: labels.delete, run: props.onDelete, danger: true });
     }
@@ -1933,7 +1940,7 @@ export function NotePane(props: NotePaneProps): React.ReactElement {
               own gate. Sharing and writing are different questions — an owner
               can do both today, but conflating them here would mean the day
               one of those rules moves, the other silently moves with it. */}
-          {(note.canWrite || note.canShare || props.onDownload !== undefined || props.onDownloadDocx !== undefined || props.onDownloadOdt !== undefined || props.onDownloadRtf !== undefined || props.onPrint !== undefined || props.onOpenWindow !== undefined || props.onHistory !== undefined || props.onCopyLink !== undefined || props.onSaveTemplate !== undefined || props.onDuplicate !== undefined || props.onMoveToSpace !== undefined || props.onToTask !== undefined || props.ai !== undefined) && (
+          {(note.canWrite || note.canShare || props.onDownload !== undefined || props.onDownloadDocx !== undefined || props.onDownloadOdt !== undefined || props.onDownloadRtf !== undefined || props.onPrint !== undefined || props.onOpenWindow !== undefined || props.onHistory !== undefined || props.onCopyLink !== undefined || props.onSaveTemplate !== undefined || props.onDuplicate !== undefined || props.onMoveToSpace !== undefined || props.onToTask !== undefined || props.onReport !== undefined || props.ai !== undefined) && (
             // ⚠️ `data-print="hide"`: the notes print stylesheet's hook — a
             // real attribute in production, never a testID.
             <View style={styles.tools} dataSet={{ print: 'hide' }}>

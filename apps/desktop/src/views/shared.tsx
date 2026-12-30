@@ -215,7 +215,7 @@ export function ModalLayer({ labels, onCancel, children, maxWidth = 420 }: { lab
   </View>, document.body);
 }
 
-export function DeleteConfirmHost({ labels, busy, title, titleId, body, costs, confirmLabel, icon, danger = true, onConfirm, onCancel }: {
+export function DeleteConfirmHost({ labels, busy, title, titleId, body, costs, confirmLabel, icon, danger = true, otherLabel, onOther, onConfirm, onCancel }: {
   labels: WorkLabels; busy: boolean; title: string; titleId: string;
   /** Extra note paragraph and cost lines — absent is the plain confirm this host always drew. */
   body?: string[]; costs?: string[];
@@ -224,6 +224,8 @@ export function DeleteConfirmHost({ labels, busy, title, titleId, body, costs, c
   icon?: ReactNode;
   /** False for a confirm that loses nothing to the bin — the milestone one. */
   danger?: boolean;
+  /** A second way to say yes — `ConfirmDialogOptions.other`. */
+  otherLabel?: string; onOther?(): void;
   onConfirm(): void; onCancel(): void;
 }) {
   return <ModalLayer labels={labels} onCancel={onCancel}>
@@ -238,6 +240,8 @@ export function DeleteConfirmHost({ labels, busy, title, titleId, body, costs, c
       icon={icon ?? null}
       danger={danger}
       closeLabel={labels.cancel}
+      otherLabel={otherLabel}
+      onOther={onOther}
       onConfirm={onConfirm}
       onCancel={onCancel}
       busy={busy}

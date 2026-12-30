@@ -18,7 +18,6 @@ import { knock } from './haptics';
 import { Glyph, ICON } from './icons';
 import { taskAttachmentProjection } from './task-attachment-adapter';
 import { useReduceMotion } from './reduceMotion';
-import { strings } from './strings';
 import { CORNER, ContextMenu, pointOf, type Anchor } from './sheets/ContextMenu';
 import { RichEditorView, belowFloor, type RichEditorHandle } from './editor/RichEditorView';
 
@@ -101,7 +100,7 @@ export function TaskComments({ comments, today, locale, clock = '24h', canCommen
   onEdit?: (commentId: number, body: string) => Promise<unknown>;
   /** D4: `comment.delete`. Undefined draws no Delete row. */
   onDelete?: (commentId: number) => Promise<unknown>;
-  /** Somebody else's line, sent to the product's team. Undefined draws no Report row. */
+  /** Somebody else's line, for the workspace's admins or the product's team. Undefined draws no Report row. */
   onReport?: (comment: CommentLine) => void;
   /**
    * The open edit, held by a host that draws the comments as several lists (`TaskActivity`), so it
@@ -327,7 +326,7 @@ export function TaskComments({ comments, today, locale, clock = '24h', canCommen
 
         // A hold opens a menu only where SOMETHING on it can act — a reaction,
         // an edit, a delete or a report; one with none of them does nothing.
-        const reportable = comment.mine !== true && onReport !== undefined;
+        const reportable = comment.mine !== true && comment.id > 0 && onReport !== undefined;
         const holdable = reactable || editable || deletable || reportable;
         if (!holdable || isEditing) return row;
 
@@ -403,9 +402,9 @@ export function TaskComments({ comments, today, locale, clock = '24h', canCommen
               },
             ],
             }] : []),
-            ...(holdingRow.comment.mine !== true && onReport ? [{
+            ...(holdingRow.comment.mine !== true && holdingRow.comment.id > 0 && onReport ? [{
               key: 'report',
-              items: [{ key: 'report', label: strings.report, danger: true, onPress: () => onReport(holdingRow.comment!) }],
+              items: [{ key: 'report', label: labels.report, danger: true, onPress: () => onReport(holdingRow.comment!) }],
             }] : []),
           ]}
           onClose={() => setHolding(null)}

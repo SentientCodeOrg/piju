@@ -30,6 +30,7 @@ import type { LivePort, WhisperListener } from './live/socket';
 import { openerOver } from './live/taskLive';
 import { roomsSettled } from './live/room';
 import { announceForkKept } from '@piju/core/store/queue';
+import { ConfirmSlot } from './chrome/ConfirmSlot';
 import { flash, FlashHost } from './chrome/FlashHost';
 import { installDesktopContextMenu } from './chrome/contextMenu';
 import type { MainPlace } from './chrome/taskWindows';
@@ -200,6 +201,7 @@ function TaskWindow() {
           takeFresh={fresh => call<boolean>('fresh', fresh)} /></div>
         : <div className="piju-task-panel-loading" role="status">{taskWords.loading}</div>}
     </DrawerFrame>
+    <ConfirmSlot />
   </>;
 }
 

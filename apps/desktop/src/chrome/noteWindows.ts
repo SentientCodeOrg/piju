@@ -206,6 +206,11 @@ function refuse(): never {
 
 /** The pane's own share requests and its presence ping (D5), for this note alone. */
 const SHARE_PATH = (id: number) => new RegExp(`^/api/v1/notes/${id}/(share(/regenerate|/delete)?|presence)$`);
+/** "Report", about this note and no other. */
+const reportsThis = (asked: Parameters<Transport>[0], id: number) => {
+  const body = asked.body as { kind?: unknown; id?: unknown } | undefined;
+  return asked.method === 'POST' && asked.path === '/api/v1/content-reports' && body?.kind === 'note' && body.id === id;
+};
 
 type Method = (at: NoteWindowHost, label: string, entry: Entry, args: unknown[]) => unknown;
 
@@ -236,7 +241,7 @@ const METHODS: Record<string, Method> = {
   },
   transport: async (at, _label, entry, [request]) => {
     const asked = request as Parameters<Transport>[0] | undefined;
-    if (!at.transport || !asked || !['GET', 'POST'].includes(asked.method) || !SHARE_PATH(entry.id).test(asked.path)) refuse();
+    if (!at.transport || !asked || !['GET', 'POST'].includes(asked.method) || !(SHARE_PATH(entry.id).test(asked.path) || reportsThis(asked, entry.id))) refuse();
     const answer = await at.transport(asked);
     return { status: answer.status, body: answer.body };
   },

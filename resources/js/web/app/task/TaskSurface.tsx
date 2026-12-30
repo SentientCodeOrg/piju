@@ -198,6 +198,7 @@ import { t, tChoice } from '../../t';
 import { offerCompleteChildren, offerUndoNewSubtask } from '../../undo';
 import { byteLength, KEEPALIVE_CEILING } from '../../liveSave';
 import type { RoomEvent } from '../../proseEditor/types';
+import { reportContent } from '../../reportContent';
 import { post, put, read, type WriteResult } from '../../write';
 import { admitUnreachable, commandQueue } from '../../offline/commandQueue/admit';
 
@@ -5269,6 +5270,8 @@ export default function TaskSurface(props: TaskSurfaceProps): React.ReactElement
     viewer_can_delete: comment.viewer_can_delete,
     viewer_can_pin: comment.viewer_can_pin,
     viewer_can_react: comment.viewer_can_react,
+    // Only its writer may edit a comment, so everybody else is who may report it.
+    viewer_can_report: !comment.viewer_can_edit,
   }));
 
   const sortWord = newestFirst ? t('newest_first') : t('oldest_first');
@@ -6197,6 +6200,7 @@ export default function TaskSurface(props: TaskSurfaceProps): React.ReactElement
                   react: t('comment_add_reaction'),
                   attachments: ATTACHMENT_LABELS,
                   empty: t('no_comments'),
+                  report: t('report'),
                   unknownAuthor: t('comment_unknown_author'),
                 },
                 timeline,
@@ -6218,6 +6222,7 @@ export default function TaskSurface(props: TaskSurfaceProps): React.ReactElement
                 commentEditingId: editingComment,
                 commentEditor: commentEditorNode,
                 onDeleteComment: onDeleteComment,
+                onReportComment: (id) => reportContent({ kind: 'comment', id }),
                 onToggleCommentPin: onToggleCommentPin,
                 onToggleReaction: onToggleReaction,
                 onAddReaction: onAddReaction,

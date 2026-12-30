@@ -64,8 +64,7 @@ import { NoteAiPanel, noteAiMenu, useNoteAi, type NoteAiKind, type NoteAiPort } 
 import { embedsAttachmentImage } from '@piju/core/prose/attachmentImages';
 import { SharedTokens } from '../SharedTokens';
 import { shareExport, sharePublicly, type ExportFormat, type Host } from '../noteShare';
-import { reportContent } from '../reportContent';
-import { strings } from '../strings';
+import { reportContent, reportWords } from '../reportContent';
 import { MoreMenu, TitleMenu } from '../MoreMenu';
 import { attachToNote } from '../attach';
 import { deviceRandomBytes } from '../platform';
@@ -967,7 +966,7 @@ export function NoteSheet({ note: opened, onClose, onMakeTasks, onOpenJournal }:
       ],
     }] : []),
     // A note does not say who wrote it, so it is offered wherever the workspace has somebody else in it.
-    ...(online && people.length > 1 ? [{ key: 'report', items: [{ key: 'report', label: strings.report, danger: true, onPress: () => reportContent(app.transport, note.tenantId, { kind: 'note', id: note.id, text: `${title}\n\n${source}` }) }] }] : []),
+    ...(online && note.id > 0 && people.length > 1 ? [{ key: 'report', items: [{ key: 'report', label: reportWords().report, danger: true, onPress: () => reportContent(app.transport, note.tenantId, { kind: 'note', id: note.id }) }] }] : []),
     // Owner: Delete lives last in ⋯, not as its own head button.
     ...(canEdit && !drafting ? [{ key: 'delete', items: [{ key: 'delete', label: noteWords.delete, glyph: 'bin' as const, danger: true, onPress: confirmDelete }] }] : []),
   ];

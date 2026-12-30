@@ -61,8 +61,8 @@ export type MainPlace = 'split' | 'side' | 'page';
 /** How long main waits for a window to flush or close — a dead webview's backstop; Rust's quit backstop reads it (`lib.rs`). */
 export const WINDOW_WAIT_MS = 8_000;
 
-/** The drawer's own POSTs (`DesktopTaskPanel`'s `viaPath`): the timer, a comment's pin, a time block done. */
-const POST_PATHS = /^(timer\/(stop|discard)|comments\/\d+\/pin|blocks\/\d+\/complete)$/;
+/** The drawer's own POSTs (`DesktopTaskPanel`'s `viaPath`): the timer, a comment's pin or report, a time block done. */
+const POST_PATHS = /^(timer\/(stop|discard)|comments\/\d+\/pin|blocks\/\d+\/complete|content-reports)$/;
 
 export interface TaskWindowHost {
   db: Db;

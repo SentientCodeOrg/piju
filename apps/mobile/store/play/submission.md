@@ -60,8 +60,11 @@ asks for, and where it is:
   accepts the terms, above their link. If Google wants an explicit act, make it a
   box to tick.
 - **Reporting:** hold somebody else's comment, or open a note's menu, and choose
-  Report. The text goes to every superadmin by email and to `/system/bugs`.
-  Somebody has to read those and act.
+  Report. By default the workspace's admins receive it by email; the reporter can
+  send it to our team instead, and so does the server when an admin wrote the text
+  or there is no other admin. Those reach every superadmin by email and
+  `/system/bugs`. Somebody has to read them and act: the policy holds the
+  developer responsible, whoever runs the workspace.
 - **Blocking a person:** not there, on purpose. The policy asks for it where one
   user can address another, as a mention does. Other work apps offer removal from
   the workspace instead, and hiding a colleague's comments can lose work. If a
@@ -137,8 +140,8 @@ it. On the web: https://piju.app/support/ gives the steps and says what stays
 > and two habits.
 >
 > To report content, hold a comment written by somebody else, or open the menu
-> of a shared note, and choose Report. An admin can remove a person from the
-> workspace.
+> of a shared note, and choose Report: it goes to the workspace's admins or, if
+> you prefer, to our team. An admin can remove a person from the workspace.
 >
 > AI assist is off unless a workspace admin turns it on. Before the first
 > request the app names Anthropic, says what is sent and asks for permission.

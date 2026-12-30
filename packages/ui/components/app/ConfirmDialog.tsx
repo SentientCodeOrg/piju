@@ -86,6 +86,9 @@ export interface ConfirmDialogProps {
   danger: boolean;
   /** The ✕'s accessible name — "Close", already translated by the host. */
   closeLabel: string;
+  /** A second way to say yes, drawn between Cancel and the agreeing button. Absent draws none. */
+  otherLabel?: string;
+  onOther?: () => void;
   onConfirm: () => void;
   onCancel: () => void;
   /** True once an answer has been given; disables both buttons (point 8). */
@@ -171,6 +174,7 @@ export function ConfirmDialog(props: ConfirmDialogProps): React.ReactElement {
     },
     foot: {
       flexDirection: 'row',
+      flexWrap: 'wrap',
       justifyContent: 'flex-end',
       gap: 8,
     },
@@ -315,6 +319,16 @@ export function ConfirmDialog(props: ConfirmDialogProps): React.ReactElement {
           disabled={props.busy}
           testID={id('cancel')}
         />
+
+        {props.otherLabel !== undefined && (
+          <Button
+            label={props.otherLabel}
+            tone="ghost"
+            onPress={() => props.onOther?.()}
+            disabled={props.busy}
+            testID={id('other')}
+          />
+        )}
 
         {/*
          * Point 7: `danger` picks brick over forest — not `system/Button.tsx`,

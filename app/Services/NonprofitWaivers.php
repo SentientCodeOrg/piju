@@ -2,13 +2,12 @@
 
 namespace App\Services;
 
-use App\Models\User;
 use App\Notifications\WaiverNotice;
-use App\Support\Locales;
 use App\Support\Tenancy\Plans;
 use App\Support\Tenancy\Reporting;
 use App\Support\Tenancy\TenantContext;
 use App\Support\Tenancy\Waivers;
+use App\Support\Tenancy\WorkspaceAdmins;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Http\UploadedFile;
@@ -392,68 +391,15 @@ final class NonprofitWaivers
 
     /**
      * Every admin of the workspace, in their own language.
-     *
-     * Read over reporting: the caller may be a superadmin in none of these
-     * workspaces, or a command with no context at all.
      */
     private function notifyAdmins(int $tenantId, string $kind, ?CarbonInterface $until = null, ?string $note = null): void
     {
-        $db = DB::connection(Reporting::CONNECTION);
+        $workspace = (string) DB::connection(Reporting::CONNECTION)->table('tenants')->where('id', $tenantId)->value('name');
 
-        $workspace = $db->table('tenants')->where('id', $tenantId)->value('name');
-
-        $adminIds = $db->table('tenant_users')
-            ->where('tenant_id', $tenantId)
-            ->where('role', 'admin')
-            ->whereNull('suspended_at')
-            ->pluck('user_id')
-            ->map(static fn ($id): int => (int) $id)
-            ->all();
-
-        if ($adminIds === []) {
-            return;
-        }
-
-        $users = User::query()->whereIn('id', $adminIds)->where('is_active', true)->get();
-
-        // ⚠️ THROUGH `Locales`, NEVER OFF THE COLUMN. Two things are lost by
-        // reading `language_preference` raw, and this call site lost both.
-        //
-        // The one that shows: somebody who has chosen NO language reads their
-        // WORKSPACE's language before the installation's — the fallback the
-        // profile tab's blank option has promised in three languages since it
-        // was written. Read raw, that middle answer does not exist and an
-        // Italian workspace's admins got a waiver letter in English.
-        //
-        // The one that does not: the value is concatenated onto `lang/` by the
-        // translation FileLoader, so a separator or a dot in it is a traversal
-        // rather than a language. Every writer of the column validates today,
-        // so this was not exploitable — but the helper is the guard, and a
-        // guard that call sites may skip is one deploy away from not being one.
-        // {@see \App\Services\SecurityMail::passwordChanged()} is the same call.
-        //
-        // ⚠️ AND IT IS THE `OverReporting` SPELLING, WHICH IS THE HALF THAT IS
-        // EASY TO GET WRONG. `settings` is RLS-protected, and the plain
-        // {@see Locales::forWorkspace()} reads it on the REQUEST connection —
-        // so for a superadmin in none of these workspaces, or the expiry
-        // command with no context at all, the workspace's language row is
-        // invisible, the fallback answers "chose nothing", and the letter
-        // degrades silently to `config('app.locale')`. Read that way the fix
-        // above would look applied and change nothing.
-        // {@see Locales::forPeopleOverReporting()} crosses to `pgsql_reporting`
-        // once for the whole list, and only when somebody in it needs it to.
-        $locales = Locales::forPeopleOverReporting(
+        WorkspaceAdmins::write(
             $tenantId,
-            $users->mapWithKeys(static fn (User $person): array => [
-                (int) $person->getKey() => $person->language_preference,
-            ])->all()
+            WorkspaceAdmins::reachable($tenantId),
+            static fn (): WaiverNotice => new WaiverNotice($kind, $workspace, $until, $note)
         );
-
-        foreach ($users as $user) {
-            $user->notify(
-                (new WaiverNotice($kind, (string) $workspace, $until, $note))
-                    ->locale($locales[(int) $user->getKey()])
-            );
-        }
     }
 }

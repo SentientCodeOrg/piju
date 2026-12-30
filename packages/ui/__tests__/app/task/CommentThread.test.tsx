@@ -562,3 +562,22 @@ describe('a personal note', () => {
     expect(screen.getByTestId('comments-1-delete')).toBeTruthy();
   });
 });
+
+describe('report', () => {
+  const labels = { ...defaultProps().labels, report: 'Report' };
+
+  it('is offered on somebody else\'s comment only, and names it', () => {
+    const onReport = vi.fn();
+    draw({ labels, onReport, comments: [comment({ id: 1 }), comment({ id: 2, viewer_can_report: true })] });
+
+    const offered = screen.getAllByText('Report');
+    expect(offered).toHaveLength(1);
+    fireEvent.click(offered[0]);
+    expect(onReport).toHaveBeenCalledWith(2);
+  });
+
+  it('is not drawn where nobody listens', () => {
+    draw({ labels, comments: [comment({ viewer_can_report: true })] });
+    expect(screen.queryByText('Report')).toBeNull();
+  });
+});

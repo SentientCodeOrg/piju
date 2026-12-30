@@ -181,6 +181,7 @@ import { confirmThen, flash as say, liveSave, noteAct, openNoteMenu, richEditor,
 import type { NotePresence } from '@piju/core/wire/online';
 import { useFlash } from '../../system/useFlash';
 import { t } from '../../t';
+import { reportContent } from '../../reportContent';
 import { post, read, upload } from '../../write';
 
 /* -------------------------------------------------------------- the wire */
@@ -439,6 +440,8 @@ export interface NotePaneWire {
     workspace: string | null;
     pinned: boolean;
     canWrite: boolean;
+    /** Somebody else is in the note's workspace, so there may be something to report. */
+    canReport?: boolean;
     labels: NoteLabelWire[];
     deleteForm: { action: string; confirm: string };
     pinForm: { action: string; label: string };
@@ -4279,6 +4282,7 @@ export default function Notes(props: Props): React.ReactElement {
                     duplicate: t('note_duplicate'),
                     moveToSpace: t('note_move_to_space'),
                     toTask: t('note_to_task'),
+                    report: t('report'),
                   }}
                   icon={icon}
                   onSelectBoard={onSelectBoard}
@@ -4314,6 +4318,8 @@ export default function Notes(props: Props): React.ReactElement {
                     ? () => noteActFlushed('space', currentNoteId(paneForView.note?.id ?? 0)) : undefined}
                   onToTask={paneForView.note !== null && paneForView.note.id > 0 && paneForView.note.canWrite
                     ? () => noteActFlushed('task', currentNoteId(paneForView.note?.id ?? 0)) : undefined}
+                  onReport={paneForView.note !== null && paneForView.note.id > 0 && paneForView.note.canReport === true
+                    ? () => reportContent({ kind: 'note', id: currentNoteId(paneForView.note?.id ?? 0) }) : undefined}
                   ai={paneForView.note !== null && paneForView.note.id > 0 ? noteAiMenu(paneForView.note.ai, paneForView.note.canWrite, t, {
                     summarise: () => noteAi.start(currentNoteId(paneForView.note?.id ?? 0), 'summary'),
                     rewrite: (mode) => noteAi.start(currentNoteId(paneForView.note?.id ?? 0), 'rewrite', mode),

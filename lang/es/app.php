@@ -5385,6 +5385,14 @@ return [
 
         'confirm_delete' => '¿Eliminar? No se puede deshacer.',
         'confirm_delete_comment' => '¿Eliminar este comentario?',
+        'report' => 'Denunciar',
+        'report_title' => '¿Denunciar este contenido?',
+        'report_body' => 'Los administradores del área de trabajo reciben el texto, su autor, tu nombre y tu correo electrónico. Si lo escribió un administrador, o no hay ningún otro, la denuncia llega al equipo de :app.',
+        'report_to_admins' => 'A los administradores',
+        'report_to_team' => 'Al equipo de :app',
+        'report_sent_admins' => 'Denuncia enviada a los administradores del área de trabajo.',
+        'report_sent_team' => 'Denuncia enviada al equipo de :app.',
+        'report_failed' => 'No se pudo enviar la denuncia. Revisa tu conexión e inténtalo de nuevo.',
         'confirm_delete_attachment' => '¿Eliminar este archivo?',
         'confirm_delete_forever' => 'No se puede deshacer.',
 
@@ -6572,6 +6580,12 @@ return [
     'waiver_mail_note' => 'Nota: :note',
     'waiver_mail_renew' => 'Puedes solicitarla de nuevo desde la pestaña Plan del área de trabajo, con el mismo formulario.',
     'waiver_mail_action' => 'Abrir la pestaña Plan',
+    'report_mail_subject' => 'Contenido denunciado en :workspace',
+    'report_mail_comment' => ':reporter ha denunciado un comentario de :author en :workspace.',
+    'report_mail_note' => ':reporter ha denunciado una nota de :author en :workspace.',
+    'report_mail_next' => 'Como administrador, tú decides qué hacer: hablar con su autor, pedir que se elimine o quitar a la persona del área de trabajo. No se ha avisado al autor.',
+    'report_mail_says' => 'Este es el texto denunciado:',
+    'report_mail_action' => 'Abrir :app',
 
     // ── Exportar un área de trabajo ──────────────────────────────────────
     'workspace_export_heading' => 'Exportar esta área de trabajo',

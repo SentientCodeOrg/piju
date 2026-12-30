@@ -148,6 +148,8 @@ foreach ($locales as $locale) {
         'blocking_hint', 'activity_tab', 'task_history_all', 'task_history_load_older', 'activity_load_failed', 'desktop_activity_more_changes_one', 'desktop_activity_more_changes', 'edit', 'comment_mentioned', 'no_activity', 'newest_first', 'oldest_first',
         'sort_order', 'post_comment', 'comment_edit_cancel', 'comment_edit_save', 'personal_task',
         'previous_month', 'this_month', 'next_month', 'confirm_delete_comment',
+        // "Report" on somebody's comment or note, on every client.
+        'report', 'report_title', 'report_body', 'report_to_admins', 'report_to_team', 'report_sent_admins', 'report_sent_team', 'report_failed',
         // The composer's personal-note switch and the row's badge (dev-docs/2026-11-10-personal-notes-on-a-task.md, D5).
         'personal_note', 'personal_note_hint',
         // The Reminders cell beside Due (dev-docs/2026-09-25-multiple-task-reminders.md, R2).

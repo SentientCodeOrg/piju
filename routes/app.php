@@ -196,6 +196,12 @@ use App\Http\Controllers\MineItemController;
         Route::post('/bug-reports', [BugReportController::class, 'store'])
             ->name('bug-reports.store');
 
+        // "Report" on somebody's comment or note: to the workspace's admins, or
+        // to the product's team. One budget with the API mirror, as it mails people.
+        Route::post('/content-reports', [\App\Http\Controllers\ContentReportController::class, 'store'])
+            ->middleware('throttle:10,1,content-report')
+            ->name('app.content-reports.store');
+
         // ⚠️ WHAT THE "NEW SPACE" DIALOG MAY OFFER, for ONE workspace, and a
         // literal segment for the reason the picture route below gives. It
         // answers JSON — the teams of that workspace and the module's roster in
