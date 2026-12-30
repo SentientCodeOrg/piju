@@ -61,7 +61,8 @@ The workspace column and sort exist only for a reader in more than one.
 "Report" on a comment or a note (`App\Services\ContentReports`, one endpoint for
 web, desktop and phones) emails the workspace's admins, less the reporter. It
 goes to the superadmins as a bug report instead when the reporter asks for that,
-when **an admin wrote it**, or when no other admin can be reached: a report must
+when **another admin wrote it** (for a note, had a hand in it: its creator, its
+last editor and its kept versions all count), or when no other admin can be reached: a report must
 never land only with the person it is about. The author is not told.
 
 - The client sends the row's id, never its text. The server reads the row through

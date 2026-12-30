@@ -26,7 +26,8 @@ export function reportContent(what: ReportedContent, send: (body: ReportBody) =>
   const go = (to: ReportBody['to']): void => {
     void send({ ...what, to }).then((answer) => {
       if (answer !== null) flash(t(answer.to === 'admins' ? 'report_sent_admins' : 'report_sent_team'), 'success');
-    });
+      // A desktop window's own call rejects when main refuses or takes too long.
+    }).catch(() => flash(t('report_failed'), 'danger'));
   };
 
   confirmThen({

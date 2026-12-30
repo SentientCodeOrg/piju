@@ -5,6 +5,7 @@ vi.mock('../t', () => ({ t: (key: string, params?: { app?: string }) => `${key} 
 
 import { answerConfirm, answerOther, forgetPendingConfirm, readPendingConfirm } from '../chrome/confirmStore';
 import { reportContent } from '../reportContent';
+import { forgetFlashes, readFlashes } from '../chrome/flashStore';
 
 beforeEach(() => forgetPendingConfirm());
 
@@ -31,4 +32,11 @@ it('sends each yes to its own reader, once', async () => {
   await Promise.resolve();
   expect(send).toHaveBeenCalledTimes(2);
   expect(send).toHaveBeenLastCalledWith({ kind: 'comment', id: 9, to: 'team' });
+});
+
+it('says it failed when the call itself rejects', async () => {
+  forgetFlashes();
+  reportContent({ kind: 'comment', id: 9 }, () => Promise.reject(new Error('timed out')));
+  answerConfirm(true);
+  await vi.waitFor(() => expect(readFlashes().map((one) => one.message)).toEqual(['report_failed PiJu']));
 });

@@ -48,9 +48,9 @@ final class ContentReports
     {
         $tenantId = (int) $what->tenant_id;
         $reporterId = (int) $reporter->getKey();
-        $authorId = (int) ($what instanceof Comment ? $what->user_id : $what->created_by);
-        $author = $authorId === 0 ? null : User::query()->find($authorId);
-        $authorName = $author === null ? null : PersonName::of($author);
+        $writerIds = $this->writers($what, $reporterId);
+        $authorName = User::query()->whereIn('id', $writerIds)->orderBy('id')->get()
+            ->map(static fn (User $one): string => PersonName::of($one))->implode(', ') ?: null;
 
         $text = trim(TaskMentions::plain($what instanceof Comment
             ? (string) $what->body
@@ -58,8 +58,7 @@ final class ContentReports
 
         $admins = WorkspaceAdmins::reachable($tenantId);
         $others = $admins->reject(static fn (User $one): bool => (int) $one->getKey() === $reporterId);
-        $aboutAnAdmin = $authorId !== $reporterId
-            && $admins->contains(static fn (User $one): bool => (int) $one->getKey() === $authorId);
+        $aboutAnAdmin = $others->contains(static fn (User $one): bool => in_array((int) $one->getKey(), $writerIds, true));
 
         if ($to === self::TEAM || $aboutAnAdmin || $others->isEmpty()) {
             $this->tellTheTeam($reporter, $what, $authorName, $text, $request);
@@ -78,10 +77,30 @@ final class ContentReports
             // The thing itself where they may open it, else the people they run.
             $what->newQuery()->visibleTo((int) $admin->getKey())->whereKey($what->getKey())->exists()
                 ? $this->address($what)
-                : Hosts::application('/workspace/people'),
+                : Hosts::application('/workspace/people?workspace=' . $tenantId),
         ));
 
         return self::ADMINS;
+    }
+
+    /**
+     * Everybody who may have written the words, less the reporter unless there is nobody else.
+     *
+     * ⚠️ A NOTE HAS MANY. Whoever may write in its space edits it, so its creator
+     * alone would let an admin's own words be reported to that admin.
+     *
+     * @return list<int>
+     */
+    private function writers(Comment|Note $what, int $reporterId): array
+    {
+        $ids = $what instanceof Comment
+            ? collect([$what->user_id])
+            : DB::table('note_versions')->where('note_id', $what->getKey())->distinct()->pluck('written_by')
+                ->push($what->created_by, $what->updated_by);
+        $ids = $ids->filter()->map(static fn ($id): int => (int) $id)->unique();
+        $others = $ids->reject(static fn (int $id): bool => $id === $reporterId);
+
+        return ($others->isEmpty() ? $ids : $others)->values()->all();
     }
 
     /** The bug-report queue: a letter to every superadmin, and a row on `/system/bugs`. */

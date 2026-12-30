@@ -15,6 +15,7 @@ use App\Services\TaskService;
 use App\Services\TaskSpaceService;
 use App\Services\TenantProvisioner;
 use App\Support\Tenancy\TenantContext;
+use App\Support\Tenancy\WorkspaceAdmins;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
@@ -90,7 +91,7 @@ class ContentReportTest extends TestCase
                 $this->assertStringContainsString('Rita (rita@reports.test)', $said);
                 $this->assertStringContainsString('Walt', $said);
                 // Neither admin is in the space, so the button does not lead to a 404.
-                $this->assertStringEndsWith('/workspace/people', $mail->actionUrl);
+                $this->assertStringEndsWith('/workspace/people?workspace=' . $this->workspace, $mail->actionUrl);
                 // No placeholder reaches the reader.
                 $this->assertDoesNotMatchRegularExpression('/:[a-z]/', $mail->subject . $mail->actionText . $said);
 
@@ -142,6 +143,54 @@ class ContentReportTest extends TestCase
 
             return in_array('Plans', $said, true) && in_array('Bad plans', $said, true);
         });
+    }
+
+    public function test_a_note_an_admin_had_a_hand_in_never_goes_to_the_admins(): void
+    {
+        // The reporter's own note, last saved by the reporter: only a kept version says the admin wrote in it.
+        $note = $this->as(self::READER, function (): int {
+            $id = (int) Note::create([
+                'tenant_id' => $this->workspace, 'space_id' => $this->space, 'title' => 'Plans', 'body' => 'Insult',
+                'created_by' => self::READER, 'updated_by' => self::READER,
+            ])->id;
+            DB::table('note_versions')->insert([
+                'tenant_id' => $this->workspace, 'note_id' => $id, 'title' => 'Plans', 'body' => 'Insult',
+                'written_by' => self::ADMIN, 'written_at' => now(), 'created_at' => now(),
+            ]);
+
+            return $id;
+        });
+
+        $this->report('note', $note, 'admins')->assertOk()->assertJson(['to' => 'team']);
+
+        $this->assertTeamOnly('Author: Ada');
+    }
+
+    public function test_the_letter_keeps_every_character_whole(): void
+    {
+        $said = (new ContentReported('note', 'W', 'R', 'A', "全部 Ålesund\n\nTwo", 'https://x.test'))->toMail(new User())->introLines;
+
+        $this->assertSame(['全部 Ålesund', 'Two'], array_slice($said, -2));
+    }
+
+    public function test_one_letter_that_fails_does_not_stop_the_others(): void
+    {
+        $sent = [];
+        $people = User::query()->whereIn('id', [self::ADMIN, self::SECOND_ADMIN])->orderBy('id')->get()->toBase();
+        $letter = static function (User $admin) use (&$sent): ContentReported {
+            if ((int) $admin->getKey() === self::ADMIN) {
+                throw new \RuntimeException('refused');
+            }
+            $sent[] = (int) $admin->getKey();
+
+            return new ContentReported('note', 'W', 'R', 'A', 'x', 'https://x.test');
+        };
+
+        WorkspaceAdmins::write($this->workspace, $people, $letter);
+        $this->assertSame([self::SECOND_ADMIN], $sent);
+
+        $this->expectExceptionMessage('refused');
+        WorkspaceAdmins::write($this->workspace, $people->take(1), $letter);
     }
 
     public function test_somebody_who_cannot_read_it_cannot_report_it(): void

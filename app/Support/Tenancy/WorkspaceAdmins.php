@@ -7,6 +7,7 @@ use App\Support\Locales;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Throwable;
 
 /**
  * The people who run a workspace, for a letter.
@@ -36,7 +37,8 @@ final class WorkspaceAdmins
     }
 
     /**
-     * One letter each, in their own language.
+     * One letter each, in their own language. One that cannot be sent is logged
+     * and the others still go; it throws only when none could be.
      *
      * ⚠️ THROUGH `Locales`, NEVER OFF THE COLUMN. Somebody who has chosen NO
      * language reads their WORKSPACE's before the installation's, and the value
@@ -63,8 +65,19 @@ final class WorkspaceAdmins
             ])->all()
         );
 
+        $failed = [];
+
         foreach ($people as $person) {
-            $person->notify($letter($person)->locale($locales[(int) $person->getKey()]));
+            try {
+                $person->notify($letter($person)->locale($locales[(int) $person->getKey()]));
+            } catch (Throwable $e) {
+                report($e);
+                $failed[] = $e;
+            }
+        }
+
+        if ($failed !== [] && count($failed) === $people->count()) {
+            throw $failed[0];
         }
     }
 }

@@ -54,7 +54,8 @@ class ContentReported extends Notification
             ->line(__('app.report_mail_says'));
 
         // One line each: the envelope draws a line as text, so a break inside one is lost.
-        foreach (preg_split('/\R+/', $this->text, -1, PREG_SPLIT_NO_EMPTY) ?: [] as $line) {
+        // ⚠️ `u`: without it `\R` matches the byte 0x85 inside a character ("全", "Å") and cuts it in two.
+        foreach (preg_split('/\R+/u', $this->text, -1, PREG_SPLIT_NO_EMPTY) ?: [] as $line) {
             $mail->line($line);
         }
 
