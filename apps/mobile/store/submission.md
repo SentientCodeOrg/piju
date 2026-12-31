@@ -67,6 +67,11 @@ Gambling, Contests, Advertising: No.
 >
 > The app is free and sells nothing. Account deletion: Profile, then
 > "Delete your account".
+>
+> People can report a comment or a note that someone else wrote: touch and hold
+> the comment, or open the note's menu, then choose "Report". The report goes to
+> the workspace's admins or to our team. The demo account works alone, so it
+> shows no content from other people.
 
 Create the account just before submitting, because its dates are relative to
 that day: `php artisan piju:review-account <email>` on the production server. A
