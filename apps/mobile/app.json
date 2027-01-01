@@ -54,7 +54,6 @@
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
-      "./plugins/with-expo-widgets-memo.js",
       "./plugins/with-expo-widgets-open-home.js",
       "./plugins/with-quick-action-cold-start.js",
       "./plugins/with-android-release-signing.js",

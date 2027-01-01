@@ -73,8 +73,8 @@
         "yjs": "^13.6.33"
     },
     "overrides": {
-        "react-native": "0.88.1",
-        "react-native-worklets": "0.13.0"
+        "react-native": "0.88.2",
+        "react-native-worklets": "0.13.3"
     },
     "workspaces": [
         "apps/mobile",

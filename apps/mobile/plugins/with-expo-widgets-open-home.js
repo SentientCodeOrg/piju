@@ -1,9 +1,8 @@
-// expo-widgets 58.0.6 gives an Android widget layout no way to open the app: the
-// converter drops every `clickable` modifier and a Button only broadcasts back to
-// the widget's receiver (ExpoWidgetEmittableTree.kt, WidgetInteractionAction.kt).
-// So the Kotlin that wraps EVERY render in its root Column is patched to make that
-// root open `piju://home` — iOS's `widgetURL`. The tick buttons are clickable
-// children and keep their own broadcast: a touch goes to the deepest clickable view.
+// Makes the root Column that wraps EVERY Android widget render open `piju://home` —
+// iOS's `widgetURL`. Written when expo-widgets had no launch action; since 58.0.33 a
+// layout can ask for one itself with the `openURL` modifier, which this patch predates.
+// The tick buttons are clickable children and keep their own broadcast: a touch goes to
+// the deepest clickable view.
 // Patched in the converter, not by overriding the generated TodayProvider: every
 // redraw after a snapshot or a tick goes through `WidgetsUpdater`, which builds its
 // own ExpoWidgetsPeekWidget and never asks the provider, so a provider-level
@@ -14,7 +13,8 @@
 // live (`source` names the kind here, so a per-kind URL is one `when` away if one
 // ever needs another place).
 // ponytail: Home only; a per-row task link would need the same patch keyed by a
-// prop the converter does not carry. Delete this once expo-widgets has a launch action.
+// prop the converter does not carry. Delete this once every Android layout's root
+// carries `openURL('piju://home')`.
 const fs = require('fs');
 const path = require('path');
 

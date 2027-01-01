@@ -210,8 +210,7 @@ Each plugin names the upstream condition that lets it be deleted:
 
 | Plugin | Why |
 |---|---|
-| `with-expo-widgets-memo.js` | expo-widgets 58.0.6's widget runtime has no React `memo`, and @expo/ui calls it at load. Without the patch every widget draws "Please adopt containerBackground API". |
-| `with-expo-widgets-open-home.js` | Makes a tap on the Android widget open Home. expo-widgets offers no launch action. |
+| `with-expo-widgets-open-home.js` | Makes a tap on the Android widget open Home. Written before expo-widgets had the `openURL` modifier (58.0.33); it can go once every layout's root uses that. |
 | `with-quick-action-cold-start.js` | Under SDK 58's scene life cycle, expo-quick-actions misses the shortcut that cold-starts the app. |
 
 **Widget draws WidgetKit's generic error?** Reproduce off the device:

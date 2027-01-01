@@ -24,7 +24,7 @@ it('patches the root of every render to open Home, once, leaving the buttons the
   expect(root.indexOf('root.modifier = GlanceModifier.fillMaxSize().clickable(')).toBeLessThan(root.indexOf('root.children += toPeekNodes'));
   expect(source.match(/with-expo-widgets-open-home\.js/g)).toHaveLength(1);
   // A Button is still its own clickable, with the widget interaction as its action.
-  expect(source).toContain('it.modifier = if (props.enabled && action != null) {\n      modifier.clickable(action)');
+  expect(source).toContain('action != null -> GlanceModifier.clickable(action).then(it)');
 
   expect(plugin(config)).toBe(config);
   expect(readFileSync(tree, 'utf8')).toBe(source);
