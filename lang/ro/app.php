@@ -1506,6 +1506,7 @@ return array (
   'saved_view_delete_body' => 'Numele și aranjamentul lui sunt uitate. Nicio sarcină nu este atinsă.',
   'merge_error_dependency_gone' => 'O sarcină de care depinde aceasta nu mai există.',
   'stats' => 'Statistici',
+  'get_apps' => 'Descărcați aplicațiile',
   'stats_dateline' => 'Ce ai terminat și cât de ferm',
   'stats_counts_note' => 'Fiecare număr de aici contează o sarcină pe care ai închis-o singur, în orice spațiu la care poți ajunge. Închiderea unei sarcini de două ori - redeschisă, apoi terminată din nou - contează de două ori, deoarece ambele erau de lucru.',
   'habits' => 'Obiceiuri',

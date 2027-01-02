@@ -136,9 +136,14 @@ class ChromePropsTest extends TestCase
                 ->where('chrome.bar.actions.0.key', 'activity')
                 ->where('chrome.bar.actions.0.badge.url', '/activity/unseen')
                 ->where('chrome.bar.actions.0.badge.title', __('app.js.activity_unseen', ['count' => ':count']))
-                ->has('chrome.user.links', 2)
+                ->has('chrome.user.links', 3)
                 ->where('chrome.user.links.0.key', 'stats')
                 ->where('chrome.user.links.1.key', 'guide')
+                // Another site: a new tab, never an Inertia visit to its `/`.
+                ->where('chrome.user.links.2.key', 'apps')
+                ->where('chrome.user.links.2.href', config('app.website') . '/#downloads')
+                ->where('chrome.user.links.2.external', true)
+                ->where('chrome.user.links.2.inertia', false)
                 ->where('chrome.rail.more', [])
                 // The account, the workspace, the product — the product for a superadmin only.
                 ->has('chrome.rail.bottom', 3)

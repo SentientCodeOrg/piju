@@ -160,6 +160,8 @@ class TasksNavigation extends ModuleNavigation
             'stats'    => ['label' => 'app.stats',    'icon' => 'fas fa-chart-line',     'path' => '/stats',    'placement' => 'menu', 'external' => false, 'url_helper' => null],
             // The guide: read-mostly, so 'menu' like Stats. Its label lives in guide.php.
             'guide'    => ['label' => 'guide.nav',    'icon' => 'fas fa-book-open',      'path' => '/guide',    'placement' => 'menu', 'external' => false, 'url_helper' => null],
+            // The store links live on piju.app, so this leaves the app: no path of its own.
+            'apps'     => ['label' => 'app.get_apps', 'icon' => 'fas fa-mobile-screen',  'path' => '',          'placement' => 'menu', 'external' => true, 'url_helper' => 'getAppsUrl'],
             // ⚠️ AFTER Stats. Habits and Stats say what THIS reader kept doing;
             // Activity says what everybody did — same tense, wider question.
             //

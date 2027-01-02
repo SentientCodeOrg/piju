@@ -1506,6 +1506,7 @@ return array (
   'saved_view_delete_body' => 'Nimi ja sen järjestys unohdetaan. Tehtävään ei puututa.',
   'merge_error_dependency_gone' => 'Tehtävää, josta tämä riippuu, ei ole enää olemassa.',
   'stats' => 'Tilastot',
+  'get_apps' => 'Lataa sovellukset',
   'stats_dateline' => 'Mitä olet saanut valmiiksi ja kuinka vakaasti',
   'stats_counts_note' => 'Jokainen numero tässä laskee itse tekemäsi tehtävän missä tahansa tilassa, johon pääset. Tehtävän sulkeminen kahdesti – uudelleen avaaminen ja sitten uudelleen lopettaminen – lasketaan kahdesti, koska molemmat olivat työtä.',
   'habits' => 'Tottumukset',

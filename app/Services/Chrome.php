@@ -543,7 +543,8 @@ final class Chrome
             'label' => __($item['label']),
             'icon' => (string) $item['icon'],
             'href' => $href,
-            'inertia' => self::isReact($href),
+            // Another site's `/` is not our Home, which is all the path says.
+            'inertia' => empty($item['external']) && self::isReact($href),
             'external' => (bool) ($item['external'] ?? false),
             'shortcut' => $item['shortcut'] ?? null,
             // ⚠️ THE ACTIVITY ITEM'S COUNT IS FETCHED, NOT RENDERED, AND THIS

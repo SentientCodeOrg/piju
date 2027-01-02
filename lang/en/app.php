@@ -2231,6 +2231,7 @@ return [
     // page's "done this week" chip counts (that one is assigned_to = me), so
     // the wording has to be unambiguous about whose work it means.
     'stats' => 'Stats',
+    'get_apps' => 'Get the apps',
     'stats_dateline' => 'What you have finished, and how steadily',
     'stats_counts_note' => 'Every number here counts a task you closed yourself, on any space you can reach. Closing a task twice — reopened, then finished again — counts twice, because both were work.',
 

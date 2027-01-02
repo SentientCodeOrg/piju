@@ -1762,6 +1762,7 @@ return [
     // "completati questa settimana" della home (quello è assigned_to = io), e
     // quindi il testo deve dire senza ambiguità di chi è il lavoro.
     'stats' => 'Statistiche',
+    'get_apps' => 'Scarica le app',
     'stats_dateline' => 'Cosa hai completato, e con quanta costanza',
     'stats_counts_note' => 'Ogni numero qui conta un task che hai chiuso tu, in qualsiasi spazio a cui puoi accedere. Chiudere due volte lo stesso task — riaperto e poi completato di nuovo — conta due volte, perché entrambe le volte era lavoro.',
 

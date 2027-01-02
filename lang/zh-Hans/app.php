@@ -1506,6 +1506,7 @@ return array (
   'saved_view_delete_body' => '名称及其安排被遗忘,没有任务被触及.',
   'merge_error_dependency_gone' => '这个任务已经不存在了。',
   'stats' => '点数',
+  'get_apps' => '下载应用',
   'stats_dateline' => '你所完成的, 和如何稳定',
   'stats_counts_note' => '这里的每一个数字都算上一个你关闭自己的任务,你能够到达的任何空间。 关闭一个任务两次——重新开放,然后再次完成——都算上两次,因为两者都是工作。',
   'habits' => '行为能力',

@@ -1506,6 +1506,7 @@ return array (
   'saved_view_delete_body' => '이름과 그 배열은 잊어 버린 것입니다. 작업이 터치되지 않습니다.',
   'merge_error_dependency_gone' => '이 작업을 더 이상 존재하지 않습니다.',
   'stats' => '통계 정보',
+  'get_apps' => '앱 다운로드',
   'stats_dateline' => '당신이 완료 한, 그리고 어떻게 꾸준히',
   'stats_counts_note' => '모든 숫자는 당신이 도달 할 수있는 모든 공간에 자신을 닫은 작업을 계산합니다. 두 번 작업을 종료 - 다시 열, 다음 다시 완료 - 두 번 계산, 둘 다 작동하기 때문에.',
   'habits' => '하비즈',

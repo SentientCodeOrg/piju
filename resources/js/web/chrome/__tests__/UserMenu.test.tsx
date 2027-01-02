@@ -245,6 +245,18 @@ describe('UserMenu', () => {
     expect(container.querySelector('.fa-user-edit')?.closest('a')?.hasAttribute('data-inertia')).toBe(true);
   });
 
+  it('opens an external link in a new tab, and every other one in place', () => {
+    const link = { icon: 'fas fa-book-open', inertia: false, badge: null };
+    const { getByText } = render(<UserMenu user={user({ links: [
+      { ...link, key: 'guide', label: 'Guide', href: '/guide', external: false },
+      { ...link, key: 'apps', label: 'Get the apps', href: 'https://piju.app/#downloads', external: true },
+    ] })} />);
+
+    expect(getByText('Guide').closest('a')?.getAttribute('target')).toBeNull();
+    expect(getByText('Get the apps').closest('a')?.getAttribute('target')).toBe('_blank');
+    expect(getByText('Get the apps').closest('a')?.getAttribute('href')).toBe('https://piju.app/#downloads');
+  });
+
   it('draws no security link when the account has no security route', () => {
     const { container, queryByText } = render(<UserMenu user={user({ urls: { ...user().urls, security: null } })} />);
 

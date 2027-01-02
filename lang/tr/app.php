@@ -1506,6 +1506,7 @@ return array (
   'saved_view_delete_body' => 'Adı ve düzeni unutuldu. Hiçbir göreve dokunulmuyor.',
   'merge_error_dependency_gone' => 'Bunun bağlı olduğu bir görev artık mevcut değil.',
   'stats' => 'İstatistikler',
+  'get_apps' => 'Uygulamaları indirin',
   'stats_dateline' => 'Neyi bitirdin ve ne kadar istikrarlı bir şekilde',
   'stats_counts_note' => 'Buradaki her sayı, ulaşabileceğiniz herhangi bir alanda kendi kapattığınız bir görevi sayar. Bir görevi iki kez kapatmak (yeniden açıp tekrar bitirmek) iki kez sayılır, çünkü her ikisi de işti.',
   'habits' => 'Alışkanlıklar',

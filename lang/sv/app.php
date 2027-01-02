@@ -1506,6 +1506,7 @@ return array (
   'saved_view_delete_body' => 'Namnet och dess arrangemang är glömt. Ingen uppgift berörs.',
   'merge_error_dependency_gone' => 'En uppgift som denna är beroende av finns inte längre.',
   'stats' => 'Statistik',
+  'get_apps' => 'Hämta apparna',
   'stats_dateline' => 'Vad du har avslutat, och hur stadigt',
   'stats_counts_note' => 'Varje nummer här räknar en uppgift du stängt själv, på vilket utrymme du kan nå. Att stänga en uppgift två gånger – öppnas igen och sedan avslutas igen – räknas två gånger, eftersom båda var arbete.',
   'habits' => 'Vanor',

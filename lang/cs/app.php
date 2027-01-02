@@ -1506,6 +1506,7 @@ return array (
   'saved_view_delete_body' => 'Jméno a jeho uspořádání je zapomenuto. Žádný úkol se nedotkne.',
   'merge_error_dependency_gone' => 'Úkol, na kterém tento závisí, již neexistuje.',
   'stats' => 'Statistiky',
+  'get_apps' => 'Stáhněte si aplikace',
   'stats_dateline' => 'Co jste dokončili a jak stabilně',
   'stats_counts_note' => 'Každé číslo zde počítá úkol, který jste sami uzavřeli, na libovolném místě, kam dosáhnete. Zavřít úkol dvakrát – znovu otevřený a znovu dokončený – se počítá dvakrát, protože oba byly práce.',
   'habits' => 'Návyky',

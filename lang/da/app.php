@@ -1506,6 +1506,7 @@ return array (
   'saved_view_delete_body' => 'Navnet og dets arrangement er glemt. Ingen opgave berøres.',
   'merge_error_dependency_gone' => 'En opgave, som denne afhænger af, eksisterer ikke længere.',
   'stats' => 'Statistik',
+  'get_apps' => 'Hent apps',
   'stats_dateline' => 'Hvad du har afsluttet, og hvor stabilt',
   'stats_counts_note' => 'Hvert tal her tæller en opgave, du selv har lukket, på ethvert sted, du kan nå. At lukke en opgave to gange - genåbnet og derefter færdig igen - tæller to gange, fordi begge dele var arbejde.',
   'habits' => 'Vaner',

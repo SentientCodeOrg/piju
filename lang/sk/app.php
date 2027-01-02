@@ -1506,6 +1506,7 @@ return array (
   'saved_view_delete_body' => 'Meno a jeho usporiadanie sú zabudnuté. Nedotkne sa žiadnej úlohy.',
   'merge_error_dependency_gone' => 'Úloha, na ktorej závisí, už neexistuje.',
   'stats' => 'Štatistiky',
+  'get_apps' => 'Stiahnite si aplikácie',
   'stats_dateline' => 'Čo ste dokončili a ako stabilne',
   'stats_counts_note' => 'Každé číslo tu počíta úlohu, ktorú ste sami uzavreli, na akomkoľvek mieste, kam sa dostanete. Dvojité zatvorenie úlohy – znovu otvorenie a následné ukončenie – sa počíta dvakrát, pretože obe boli pracovné.',
   'habits' => 'Návyky',

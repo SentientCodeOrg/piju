@@ -72,7 +72,7 @@ function AccountLink({
   children,
 }: {
   Link: UserMenuLink;
-  url: { href: string; inertia: boolean };
+  url: { href: string; inertia: boolean; external?: boolean };
   className: string;
   ariaLabel?: string;
   children: React.ReactNode;
@@ -86,7 +86,7 @@ function AccountLink({
   }
 
   return (
-    <a href={url.href} className={className} aria-label={ariaLabel}>
+    <a href={url.href} target={url.external ? '_blank' : undefined} className={className} aria-label={ariaLabel}>
       {children}
     </a>
   );

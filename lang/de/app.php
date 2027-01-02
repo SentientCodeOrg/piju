@@ -1506,6 +1506,7 @@ return array (
   'saved_view_delete_body' => 'Der Name und seine Anordnung geraten in Vergessenheit. Keine Aufgabe wird berührt.',
   'merge_error_dependency_gone' => 'Eine Aufgabe, von der diese abhängt, existiert nicht mehr.',
   'stats' => 'Statistiken',
+  'get_apps' => 'Apps herunterladen',
   'stats_dateline' => 'Was du geschafft hast, und wie stetig',
   'stats_counts_note' => 'Jede Zahl hier zählt eine Aufgabe, die Sie selbst abgeschlossen haben, auf jedem Feld, das Sie erreichen können. Das zweimalige Schließen einer Aufgabe – erneut öffnen und dann erneut beenden – zählt doppelt, da beides Arbeit war.',
   'habits' => 'Gewohnheiten',

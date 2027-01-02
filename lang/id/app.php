@@ -1506,6 +1506,7 @@ return array (
   'saved_view_delete_body' => 'Nama dan susunannya dilupakan. Tidak ada tugas yang disentuh.',
   'merge_error_dependency_gone' => 'Tugas yang menjadi sandarannya sudah tidak ada lagi.',
   'stats' => 'Statistik',
+  'get_apps' => 'Unduh aplikasi',
   'stats_dateline' => 'Apa yang telah Anda selesaikan, dan seberapa mantapnya',
   'stats_counts_note' => 'Setiap angka di sini menghitung tugas yang Anda selesaikan sendiri, di ruang mana pun yang dapat Anda jangkau. Menutup tugas dua kali — dibuka kembali, lalu diselesaikan lagi — dihitung dua kali, karena keduanya merupakan pekerjaan.',
   'habits' => 'Kebiasaan',

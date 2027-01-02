@@ -1506,6 +1506,7 @@ return array (
   'saved_view_delete_body' => 'De naam en de indeling ervan zijn vergeten. Geen enkele taak wordt aangeraakt.',
   'merge_error_dependency_gone' => 'Een taak waarvan deze afhankelijk is, bestaat niet meer.',
   'stats' => 'Statistieken',
+  'get_apps' => 'Download de apps',
   'stats_dateline' => 'Wat je hebt voltooid, en hoe gestaag',
   'stats_counts_note' => 'Elk getal hier telt een taak die je zelf hebt afgesloten, op elk veld dat je kunt bereiken. Twee keer een taak afsluiten – opnieuw openen en vervolgens weer voltooien – telt twee keer, omdat het allebei werk was.',
   'habits' => 'Gewoonten',

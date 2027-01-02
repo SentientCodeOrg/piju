@@ -1759,6 +1759,7 @@ return [
     // "hechos esta semana" de la portada (ese es assigned_to = yo), así que el
     // texto tiene que decir sin ambigüedad de quién es el trabajo.
     'stats' => 'Estadísticas',
+    'get_apps' => 'Descarga las apps',
     'stats_dateline' => 'Lo que has completado, y con cuánta constancia',
     'stats_counts_note' => 'Cada número de aquí cuenta una tarea que cerraste tú, en cualquier espacio al que puedas llegar. Cerrar dos veces la misma tarea — reabierta y terminada de nuevo — cuenta dos veces, porque ambas fueron trabajo.',
 

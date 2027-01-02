@@ -179,6 +179,10 @@ class TasksNavigationTest extends TestCase
     public function testEverySidebarItemHasAResolvablePath(): void
     {
         foreach (TasksNavigation::items() as $key => $item) {
+            if ($item['external']) {
+                continue; // another site's page: nothing here lights up
+            }
+
             $path = TasksNavigation::prefix() . $item['path'];
             $this->assertSame($key, TasksNavigation::resolve($path)['sidebar'], $path);
         }

@@ -65,11 +65,17 @@ final class Guide
     /** The page on piju.app (WordPress). */
     public static function publicUrl(string $key, string $locale): string
     {
+        return self::publicHome($locale) . 'guide/' . ($key === 'index' ? '' : $key . '/');
+    }
+
+    /** The front page of piju.app in `$locale`, or in English where it has none. */
+    public static function publicHome(string $locale): string
+    {
         $prefix = in_array($locale, (array) config('piju.guide_locales', ['en']), true) && $locale !== 'en'
             ? '/' . $locale
             : '';
 
-        return rtrim((string) config('app.website'), '/') . $prefix . '/guide/' . ($key === 'index' ? '' : $key . '/');
+        return rtrim((string) config('app.website'), '/') . $prefix . '/';
     }
 
     /** @return array{0: string, 1: string} title, body */

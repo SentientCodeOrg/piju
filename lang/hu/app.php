@@ -1506,6 +1506,7 @@ return array (
   'saved_view_delete_body' => 'A név és elrendezése feledésbe merült. Egyetlen feladat sem érintett.',
   'merge_error_dependency_gone' => 'A feladat, amelytől ez függ, már nem létezik.',
   'stats' => 'Statisztikák',
+  'get_apps' => 'Alkalmazások letöltése',
   'stats_dateline' => 'Mit végzett, és milyen állandóan',
   'stats_counts_note' => 'Itt minden szám egy olyan feladatot számol, amelyet Ön maga zárt le, minden elérhető helyen. Egy feladat kétszeri lezárása – újranyitva, majd ismét befejezve – kétszer számít, mert mindkettő munka volt.',
   'habits' => 'Szokások',

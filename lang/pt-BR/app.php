@@ -1506,6 +1506,7 @@ return array (
   'saved_view_delete_body' => 'O nome e sua disposição são esquecidos. Nenhuma tarefa é tocada.',
   'merge_error_dependency_gone' => 'Uma tarefa da qual esta depende não existe mais.',
   'stats' => 'Estatísticas',
+  'get_apps' => 'Baixe os aplicativos',
   'stats_dateline' => 'O que você terminou e com que firmeza',
   'stats_counts_note' => 'Cada número aqui conta uma tarefa que você mesmo fechou, em qualquer espaço que você possa alcançar. Fechar uma tarefa duas vezes – reaberta e depois finalizada novamente – conta duas vezes, porque ambas deram trabalho.',
   'habits' => 'Hábitos',

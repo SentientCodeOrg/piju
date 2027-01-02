@@ -1506,6 +1506,7 @@ return array (
   'saved_view_delete_body' => 'Le nom et sa disposition sont oubliés. Aucune tâche n\'est touchée.',
   'merge_error_dependency_gone' => 'Une tâche dont dépend celui-ci n’existe plus.',
   'stats' => 'Statistiques',
+  'get_apps' => 'Télécharger les applications',
   'stats_dateline' => 'Ce que tu as accompli et avec quelle régularité',
   'stats_counts_note' => 'Chaque numéro ici compte une tâche que vous avez vous-même clôturée, sur n\'importe quel espace que vous pouvez atteindre. Fermer une tâche deux fois – rouverte, puis terminée à nouveau – compte deux fois, car les deux étaient du travail.',
   'habits' => 'Habitudes',

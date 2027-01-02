@@ -2,6 +2,7 @@
 
 use App\Services\TasksNavigation;
 use App\Support\Formatter;
+use App\Support\Guide;
 use App\Support\SpacePath;
 use App\Support\Settings;
 use Illuminate\Support\Facades\Artisan;
@@ -66,6 +67,14 @@ if (!function_exists('buildLocalUrl')) {
         $frag = $fragment !== '' ? ('#' . ltrim($fragment, '#')) : '';
 
         return $path . $qs . $frag;
+    }
+}
+
+if (!function_exists('getAppsUrl')) {
+    /** Where piju.app offers the iPhone and desktop apps, in the reader's language. */
+    function getAppsUrl(): string
+    {
+        return Guide::publicHome(app()->getLocale()) . '#downloads';
     }
 }
 
